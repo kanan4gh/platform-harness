@@ -1,10 +1,19 @@
 """remind_tasklist_update.py(PostToolUseフック)のユニットテスト。"""
 
+import ast
 import importlib.util
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
-HOOK_PATH = Path(__file__).parents[2] / ".claude" / "hooks" / "remind_tasklist_update.py"
+import pytest
+
+HOOKS_DIR = Path(__file__).parents[2] / ".claude" / "hooks"
+HOOK_PATH = HOOKS_DIR / "remind_tasklist_update.py"
+SYSTEM_PYTHON = Path("/usr/bin/python3")
+XCODE_SELECT = Path("/usr/bin/xcode-select")
 
 spec = importlib.util.spec_from_file_location("remind_tasklist_update", HOOK_PATH)
 assert spec is not None and spec.loader is not None
@@ -107,3 +116,289 @@ def test_check_recovers_after_broken_state(tmp_path: Path) -> None:
     result = hook.check(edit_event("/repo/src/foo.py"), tmp_path)
     assert result is None
     assert read_count(tmp_path) == 1
+
+
+# --- Python 3.9 互換 ---
+# フックは uv を経由せず、PATH 上の python3 で起動される(macOS 標準は 3.9)。
+# 読み込み時のエラーは main() の fail-open では防げないため、テストで検出する。
+
+
+def has_future_annotations(tree: ast.Module) -> bool:
+    return any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "__future__"
+        and any(alias.name == "annotations" for alias in node.names)
+        for node in tree.body
+    )
+
+
+def skip_unless_system_python_runs() -> None:
+    if not SYSTEM_PYTHON.is_file():
+        pytest.skip(f"{SYSTEM_PYTHON} がない")
+    # Command Line Tools がない macOS では、起動するだけでインストールのダイアログが出る
+    if sys.platform == "darwin":
+        found = subprocess.run([str(XCODE_SELECT), "-p"], capture_output=True, check=False)
+        if found.returncode != 0:
+            pytest.skip("Command Line Tools がなく、python3 を起動できない")
+    version = subprocess.run(
+        [str(SYSTEM_PYTHON), "-c", "import sys; print(sys.version_info >= (3, 9))"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    if version.stdout.strip() != "True":
+        pytest.skip(f"{SYSTEM_PYTHON} が 3.9 より古い")
+
+
+@pytest.fixture(params=["current", "system"])
+def python(request: pytest.FixtureRequest) -> str:
+    if request.param == "current":
+        return sys.executable
+    skip_unless_system_python_runs()
+    return str(SYSTEM_PYTHON)
+
+
+def run_hook(
+    stdin: str,
+    launch_root: Path | None,
+    *,
+    cwd: Path | None = None,
+    python: str = sys.executable,
+) -> str:
+    """フックを別プロセスで起動し、終了コード0でstderrが空であることを確かめてstdoutを返す。"""
+    env = {key: value for key, value in os.environ.items() if key != "CLAUDE_PROJECT_DIR"}
+    if launch_root is not None:
+        env["CLAUDE_PROJECT_DIR"] = str(launch_root)
+    result = subprocess.run(
+        [python, str(HOOK_PATH)],
+        input=stdin,
+        capture_output=True,
+        encoding="utf-8",
+        env=env,
+        cwd=cwd,
+        check=False,
+    )
+    assert (result.returncode, result.stderr) == (0, "")
+    return result.stdout
+
+
+def run_edit(
+    file_path: Path | str, launch_root: Path | None, python: str = sys.executable
+) -> str:
+    return run_hook(json.dumps(edit_event(str(file_path))), launch_root, python=python)
+
+
+def assert_reminded(stdout: str) -> None:
+    output = json.loads(stdout)["hookSpecificOutput"]
+    assert output["hookEventName"] == "PostToolUse"
+    assert output["additionalContext"] == hook.REMINDER
+
+
+def test_hook_scripts_are_loadable_on_python39() -> None:
+    scripts = sorted(HOOKS_DIR.glob("*.py"))
+    assert scripts
+    for path in scripts:
+        # feature_version は注釈の `X | None` を検出しないため、future import も要求する
+        tree = ast.parse(path.read_text(encoding="utf-8"), feature_version=(3, 9))
+        assert has_future_annotations(tree), f"{path.name}: future import がない"
+
+
+def test_hook_process_reminds_on_fifth_edit(tmp_path: Path, python: str) -> None:
+    make_active_steering(tmp_path)
+    target = tmp_path / "src" / "foo.py"
+    for expected in range(1, hook.REMIND_THRESHOLD):
+        assert run_edit(target, tmp_path, python) == ""
+        assert read_count(tmp_path) == expected
+    assert_reminded(run_edit(target, tmp_path, python))
+    assert read_count(tmp_path) == 0
+
+
+def test_hook_process_steering_edit_resets_counter(tmp_path: Path, python: str) -> None:
+    make_active_steering(tmp_path)
+    hook.save_count(state_path(tmp_path), 3)
+    tasklist = tmp_path / ".steering" / "20260709-foo" / "tasklist.md"
+    assert run_edit(tasklist, tmp_path, python) == ""
+    assert read_count(tmp_path) == 0
+
+
+def test_hook_process_without_active_steering_is_silent(tmp_path: Path, python: str) -> None:
+    assert run_edit(tmp_path / "src" / "foo.py", tmp_path, python) == ""
+    assert not state_path(tmp_path).exists()
+
+
+@pytest.mark.parametrize(
+    "stdin",
+    [
+        "",
+        "{broken",
+        "[]",
+        "null",
+        "{}",
+        '{"tool_input": null}',
+        '{"tool_input": {}}',
+        '{"tool_input": {"file_path": 1}}',
+    ],
+)
+def test_hook_process_unexpected_input_is_silent(
+    tmp_path: Path, python: str, stdin: str
+) -> None:
+    make_active_steering(tmp_path)
+    assert run_hook(stdin, tmp_path, python=python) == ""
+    assert not state_path(tmp_path).exists()
+
+
+# --- 作業ツリーの解決 ---
+
+
+def git(repository: Path, *args: str) -> None:
+    subprocess.run(
+        ("git", "-C", str(repository), *args),
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def make_repository(path: Path) -> Path:
+    path.mkdir(parents=True)
+    git(path, "init", "-b", "main")
+    git(path, "config", "user.name", "Hook Test")
+    git(path, "config", "user.email", "hook@example.com")
+    git(path, "config", "commit.gpgsign", "false")
+    git(path, "commit", "--allow-empty", "-m", "init")
+    return path
+
+
+def add_worktree(repository: Path, location: str) -> Path:
+    worktree = (
+        repository / ".claude" / "worktrees" / "task"
+        if location == "inside"
+        else repository.parent / "repo-task"
+    )
+    git(repository, "worktree", "add", str(worktree), "-b", "feature/task")
+    return worktree
+
+
+@pytest.fixture
+def repository(tmp_path: Path) -> Path:
+    return make_repository(tmp_path / "repo")
+
+
+@pytest.mark.parametrize("location", ["inside", "outside"])
+def test_worktree_edit_uses_worktree_steering(
+    repository: Path, location: str, python: str
+) -> None:
+    worktree = add_worktree(repository, location)
+    make_active_steering(worktree)
+    hook.save_count(state_path(repository), 2)
+    target = worktree / "src" / "foo.py"
+    for _ in range(hook.REMIND_THRESHOLD - 1):
+        assert run_edit(target, repository, python) == ""
+    assert_reminded(run_edit(target, repository, python))
+    assert read_count(worktree) == 0
+    assert read_count(repository) == 2
+
+
+@pytest.mark.parametrize("location", ["inside", "outside"])
+def test_worktree_steering_edit_resets_only_worktree(repository: Path, location: str) -> None:
+    worktree = add_worktree(repository, location)
+    make_active_steering(worktree)
+    hook.save_count(state_path(worktree), 3)
+    hook.save_count(state_path(repository), 2)
+    assert run_edit(worktree / ".steering" / "20260709-foo" / "tasklist.md", repository) == ""
+    assert read_count(worktree) == 0
+    assert read_count(repository) == 2
+
+
+def test_worktree_without_steering_does_not_use_outer_steering(repository: Path) -> None:
+    worktree = add_worktree(repository, "inside")
+    make_active_steering(repository)
+    assert run_edit(worktree / "src" / "foo.py", repository) == ""
+    assert not state_path(worktree).exists()
+    assert not state_path(repository).exists()
+
+
+@pytest.mark.parametrize("location", ["inside", "outside"])
+def test_main_checkout_edit_resolves_main(repository: Path, location: str) -> None:
+    worktree = add_worktree(repository, location)
+    target = repository / "src" / "foo.py"
+    assert hook.resolve_project_root(target, repository) == repository
+    assert hook.resolve_project_root(target, worktree) == repository
+
+
+def test_unrelated_repository_is_ignored(tmp_path: Path, repository: Path) -> None:
+    make_active_steering(repository)
+    other = make_repository(tmp_path / "other")
+    make_active_steering(other)
+    assert run_edit(other / "src" / "foo.py", repository) == ""
+    assert not state_path(other).exists()
+    assert not state_path(repository).exists()
+
+
+def test_unrelated_steering_edit_does_not_reset_counter(
+    tmp_path: Path, repository: Path
+) -> None:
+    hook.save_count(state_path(repository), 3)
+    other = make_repository(tmp_path / "other")
+    assert run_edit(other / ".steering" / "20260709-foo" / "tasklist.md", repository) == ""
+    assert read_count(repository) == 3
+    assert not state_path(other).exists()
+
+
+def test_file_outside_any_repository_is_ignored(tmp_path: Path, repository: Path) -> None:
+    make_active_steering(repository)
+    assert run_edit(tmp_path / "notes" / "foo.md", repository) == ""
+    assert not state_path(repository).exists()
+
+
+def test_submodule_file_resolves_containing_checkout(repository: Path) -> None:
+    modules = repository / ".git" / "modules" / "lib"
+    modules.mkdir(parents=True)
+    submodule = repository / "lib"
+    submodule.mkdir()
+    (submodule / ".git").write_text("gitdir: ../.git/modules/lib\n", encoding="utf-8")
+    assert hook.git_common_dir(submodule) == modules.resolve()
+    assert hook.resolve_project_root(submodule / "foo.py", repository) == repository
+
+
+def test_git_common_dir_resolves_relative_gitdir(tmp_path: Path) -> None:
+    gitdir = tmp_path / "repo" / ".git" / "worktrees" / "task"
+    gitdir.mkdir(parents=True)
+    (gitdir / "commondir").write_text("../..\n", encoding="utf-8")
+    worktree = tmp_path / "task"
+    worktree.mkdir()
+    (worktree / ".git").write_text("gitdir: ../repo/.git/worktrees/task\n", encoding="utf-8")
+    assert hook.git_common_dir(worktree) == (tmp_path / "repo" / ".git").resolve()
+
+
+@pytest.mark.parametrize("content", [b"", b"broken\n", b"gitdir:\n", b"\xff\xfe"])
+def test_git_common_dir_invalid_git_file_returns_none(tmp_path: Path, content: bytes) -> None:
+    (tmp_path / ".git").write_bytes(content)
+    assert hook.git_common_dir(tmp_path) is None
+
+
+def test_symlinked_launch_root_matches_real_path(tmp_path: Path, repository: Path) -> None:
+    link = tmp_path / "link"
+    link.symlink_to(repository, target_is_directory=True)
+    assert hook.resolve_project_root(repository / "foo.py", link) == repository
+
+
+def test_launch_root_outside_git_uses_containment(tmp_path: Path) -> None:
+    launch_root = tmp_path / "project"
+    launch_root.mkdir()
+    assert hook.resolve_project_root(launch_root / "src" / "foo.py", launch_root) == launch_root
+    assert hook.resolve_project_root(tmp_path / "foo.py", launch_root) is None
+    assert hook.resolve_project_root(launch_root / ".." / "foo.py", launch_root) is None
+
+
+def test_relative_file_path_is_based_on_launch_root(repository: Path) -> None:
+    make_active_steering(repository)
+    assert run_edit("src/foo.py", repository) == ""
+    assert read_count(repository) == 1
+
+
+def test_without_project_dir_uses_process_cwd(repository: Path) -> None:
+    make_active_steering(repository)
+    event = json.dumps(edit_event(str(repository / "src" / "foo.py")))
+    assert run_hook(event, None, cwd=repository) == ""
+    assert read_count(repository) == 1
