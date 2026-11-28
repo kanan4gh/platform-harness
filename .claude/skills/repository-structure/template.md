@@ -62,6 +62,8 @@ project-root/
 
 ### tests/ (テストディレクトリ)
 
+> ハーネスと同居する Python のアプリのテストは、以下の例と、この後のテストファイルの表にある `tests/` を `tests/app/` に読み替える。ファイル名は `tests/` 全体で重ならないようにする(例: `test_app_[layer]_[filename].py`。理由と注意点は `docs/procedures/tech-stack-switch.md` の「アプリのテストの置き場」)。
+
 #### unit/
 
 **役割**: ユニットテストの配置

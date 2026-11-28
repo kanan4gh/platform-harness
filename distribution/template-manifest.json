@@ -41,7 +41,7 @@
     ".devcontainer/devcontainer.json",
     ".devcontainer/postCreate.sh",
     ".github/pull_request_template.md",
-    ".github/workflows/steering-lint.yml",
+    ".github/workflows/local-quality-gate.yml",
     ".gitignore",
     ".kiro/README.md",
     ".kiro/agents/doc-reviewer.md",
@@ -60,12 +60,14 @@
     "CLAUDE.md",
     "README.md",
     "docs/architecture.md",
+    "docs/derived-deviations.md",
     "docs/development-guidelines.md",
     "docs/external-automation-policy.md",
     "docs/functional-design.md",
     "docs/glossary.md",
     "docs/harness-guide.md",
     "docs/procedures/add-feature.md",
+    "docs/procedures/derived-customization.md",
     "docs/procedures/derived-project-rollout.md",
     "docs/procedures/distill.md",
     "docs/procedures/harness-acceptance.md",
@@ -207,8 +209,8 @@
     {
       "path": "docs/procedures/derived-project-rollout.md",
       "kind": "replace_exact_once",
-      "old": "5. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。",
-      "new": "5. [platform-harnessの派生プロジェクト台帳](https://github.com/kanan4gh/platform-harness/blob/main/docs/derived-projects.md)を別の台帳更新PRで更新する。"
+      "old": "6. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。",
+      "new": "6. [platform-harnessの派生プロジェクト台帳](https://github.com/kanan4gh/platform-harness/blob/main/docs/derived-projects.md)を別の台帳更新PRで更新する。"
     }
   ]
 }

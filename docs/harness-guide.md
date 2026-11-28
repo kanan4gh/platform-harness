@@ -72,6 +72,10 @@ postCreate.sh が自動実行され、以下がインストールされます:
 
 setup-project のPRをマージした後、`docs/architecture.md` で決めた技術スタックに合わせて、`docs/procedures/tech-stack-switch.md` のチェックリストに従い、AGENTS.md の技術スタック固有層の記入欄と関連ファイル(`pyproject.toml`、`.devcontainer/`、`.mcp.json.example` 等)を書き換えます。add-feature で1つの作業(GitHub Issue とステアリング)として行います。クラウド等を使う場合の例も同じ手順書の付録にあります。
 
+### 6. 配布物を外す・変えるとき
+
+配布物は残すのが既定です。外すときは、`docs/procedures/derived-customization.md` の判断基準と修正箇所の一覧に従います。正典から意図的に変えた箇所は `docs/derived-deviations.md` に記録し、次に正典の新しい版を取り込むときに使います(記録する範囲も同じ手順書にあります)。
+
 ## 含まれるツール
 
 | ツール | 用途 |

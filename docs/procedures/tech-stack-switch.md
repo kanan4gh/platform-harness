@@ -35,7 +35,22 @@
 | 6 | `docs/harness-guide.md` | 「前提条件」と「含まれるツール」の表に、プロダクトの道具を足す | 目視 |
 | 7 | 全体 | ローカル品質ゲートを実行する | `uv run python3 scripts/local_quality_gate.py --steering [ステアリング名]` |
 
-ローカル品質ゲートは `uv run pytest`・`uv run ruff check .`・`uv run basedpyright`・steering lint・外部有料自動化 lint を実行する。Python のアプリのテストを `tests/` に置けば、品質ゲートの pytest に含まれる。Python 以外の道具による検査（例: `npm test`）は品質ゲートに含まれないため、AGENTS.md の「プロダクトの確認コマンド」に書き、PR 前に品質ゲートとあわせて実行する。
+ローカル品質ゲートは `uv run pytest`・`uv run ruff check .`・`uv run basedpyright`・steering lint・外部有料自動化 lint を実行する。Python のアプリのテストを `tests/app/` に置けば、品質ゲートの pytest に含まれる（「アプリのテストの置き場」）。Python 以外の道具による検査（例: `npm test`）は品質ゲートに含まれないため、AGENTS.md の「プロダクトの確認コマンド」に書き、PR 前に品質ゲートとあわせて実行する。
+
+切り替えで配布物を外したり変えたりしたときは、`docs/procedures/derived-customization.md` の基準に従い、記録が必要なものを同じ PR で `docs/derived-deviations.md` に書く。記録する範囲も同じ手順書で決めている（記入欄や、`pyproject.toml` の `name` などは記録しない）。
+
+## アプリのテストの置き場
+
+`tests/` 直下の `adapters/`・`automation/`・`hooks/`・`lint/`・`procedures/`・`scripts/` は、ハーネスのテストが使う。同期で正典の内容に置き換わるため、アプリのテストを混ぜない。
+
+**Python のアプリのテストは `tests/app/` に置く。** 種類で分けるときは、その下に作る（例: `tests/app/unit/`、`tests/app/integration/`）。品質ゲートの pytest・ruff・basedpyright と、外部有料自動化 lint の対象になる。
+
+- **`conftest.py` は `tests/app/` 以下に置く**。`tests/` 直下に置くと、fixture や hook がハーネスのテストにも効く
+- **`tests/app/` 以下に `__init__.py` を置かない**。置くと、テストが `app` パッケージとして import され、プロダクトの `app` パッケージと衝突することがある
+- **テストのファイル名は `tests/` 全体で重ならないようにする**（例: `test_app_*.py`。`tests/app/` の中でも同じ名前を使わない）。`__init__.py` がない場合、pytest の既定の import 方式では、同じ名前のファイルが別のディレクトリにあると収集エラーになる
+- `pyproject.toml` の pytest の設定は、ハーネスのテストにも効く。変えたら、ハーネスのテストも通ることを確かめる
+
+Python 以外のテストは、その言語の標準の配置でよい（ハーネスが使うディレクトリには置かない）。すでに別の場所にテストがある派生プロジェクトは、移動しなくてよい。配置は `docs/repository-structure.md` に書く。
 
 ## 付録: AWS を使う場合の例
 

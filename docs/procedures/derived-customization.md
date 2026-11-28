@@ -1,0 +1,120 @@
+# 派生プロジェクトのカスタマイズ手順（残す・外すの基準と差分の記録）
+
+派生プロジェクトが、配布物を残すか外すかを判断し、正典から意図的に変えた箇所を記録するための手順書である。ハーネス中立の正であり、どのハーネスでも同じ手順で行う。
+
+- 技術スタックの切り替えは`docs/procedures/tech-stack-switch.md`に従う
+- 正典の新しい版を取り込む同期は`docs/procedures/derived-project-rollout.md`に従う
+
+## 判断基準
+
+**残すのが既定である。** 使わないだけなら残す。残しておけば、正典との差が増えず、次の同期で判断し直す必要もない。外すのは、残すと実害があるとき（例: 使わない設定を開発者が使ってしまう、プロダクトの構成と矛盾する）だけにする。
+
+外す前に、次の順に確認する。1つでも当てはまれば外さない。
+
+1. **共通の仕組みを弱めるか**: ローカル品質ゲート、steeringの状態管理、外部有料自動化の禁止を弱める変更は、派生の変更にしない。必要なら正典（platform-harness）へ提案する
+2. **方針や手順の正典か**: `AGENTS.md`、`docs/external-automation-policy.md`、`docs/procedures/`は、ほかの文書・検査・アダプタの根拠である。使う頻度が低くても残す
+3. **残る機能の検査が減るか**: テストやlintの対象を、削除やskipで減らさないと通せないなら外さない。直してよいのは、外した機能だけを対象とする検査である。1つの検査が残る機能も対象にしているときは、外した機能の部分だけを直す
+
+**検査で落ちないことは、外してよい理由にならない。** 検査は、文書どうしの参照切れを検出しないためである。
+
+外すと決めたら、次を**同じPR**で行う。
+
+1. 下の一覧で、落ちる検査と検出されない参照を確認し、すべて直す
+2. `docs/derived-deviations.md`に記録する（「差分の記録」）
+3. アダプタを外すときは、add-feature手順のステップ4の基準でG3の要否を判定する
+4. ローカル品質ゲートを実行する。一覧は**1つずつ外したとき**の結果なので、複数を外すときは組合せの影響もここで確かめる
+
+## 修正箇所の一覧
+
+「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。
+
+### 外さないもの
+
+| 対象 | 外すと落ちる検査、または外さない理由 |
+|---|---|
+| `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの。`scripts/`と`tests/`には有料自動化lintの対象も含まれる |
+| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。落ちるのは`tests/procedures/test_lightweight_path_criteria.py`（文書一覧）だけである。外すと、`AGENTS.md`の文書一覧、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書と`docs/procedures/derived-project-rollout.md`からの参照を除く）。方針を変えたいときは、正典へ提案する |
+| `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/hooks/`の収集などが落ちる |
+| `README.md` | 中身は書き換えてよい。外すと有料自動化lintが落ちる |
+| `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。`tests/automation/test_workflow_structure.py`と`tests/procedures/test_add_feature_ordering.py`が落ちる |
+| `.steering/example/` | ステアリングの記入例。`tests/procedures/test_add_feature_ordering.py`が落ちる |
+| `docs/derived-deviations.md` | 差分の記録場所。`tests/procedures/test_lightweight_path_criteria.py`（文書一覧）が落ちる |
+
+### 理由があれば外せるもの
+
+| 対象 | 既定 | 外すと落ちる検査（同じPRで直す） | 検査で検出されない参照（同じPRで直す） |
+|---|---|---|---|
+| `.devcontainer/` | 残す | なし | `AGENTS.md`（技術スタック固有層の開発環境。汎用の例は変えない）、`docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
+| `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
+| `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラーで、既定では無効） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
+| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_kiro_adapter.py`、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `docs/harness-guide.md` | 残す（中身は書き換えてよい） | 有料自動化lint、`tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | `README.md`。`docs/procedures/tech-stack-switch.md`のチェックリストの該当行は変えず、対象外と読み替える |
+| `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint、`tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
+| `docs/glossary.md` | 残す（setup-projectで書く） | `tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | 上の行と同じ |
+
+文書一覧の検査は、`docs/`直下のMarkdownファイルと`AGENTS.md`の「永続的ドキュメント一覧」が完全に一致するかを調べる。文書を外すときは一覧の行を消し、足すときは行を足す。
+
+有料自動化lintが落ちるときは、外したpathだけを`include_paths`から消す。**残っている指示面のpathは消さず、`exclude_paths`も増やさない**（除外を増やす条件は`docs/external-automation-policy.md`に従う）。
+
+共通の手順書を変えないのは、同期で正典の内容に置き換わるためである。外したものが手順書に出てきたら、`docs/derived-deviations.md`の記録に従って対象外と読み替える。
+
+表にないものを外すときは、ファイル名とディレクトリ名でリポジトリ全体（隠しディレクトリを含む）を検索し、上の判断基準に従う。
+
+## 差分の記録
+
+正典からの意図的な差分は、`docs/derived-deviations.md`に記録する。次の同期で、意図した差分と取り込み漏れを区別するためである。**正典では空の雛形のままにする。**
+
+### 記録するもの・しないもの
+
+| 区分 | 例 | 記録 |
+|---|---|---|
+| 配布されたpathを外した | `.devcontainer/`を外した | する |
+| 配布されたファイルを変えた | 外したアダプタに合わせて`scripts/metered_automation_policy.json`を直した | する |
+| 想定済みの差分（下の表）のうち`Preserve` | setup-projectで`docs/architecture.md`を書いた | しない |
+| 切り替えチェックリストの順2で、どの派生も行う変更と、それに伴う`uv.lock`の更新 | `pyproject.toml`の`name`・`description`と、basedpyrightの`include`へのアプリのディレクトリの追加 | しない |
+| 想定済みの差分（下の表）のうち`Merge manually`で、上の行に当たらないもの | `pyproject.toml`にlintの除外を足した | 変えた内容を記録する |
+| 正典にないpathを足した | `src/`、`tests/app/`、プロダクトの設定ファイル | しない（正典と比べる対象がない） |
+
+### 想定済みの差分
+
+派生が書き換える前提で配布しているものと、同期時の分類の初期案である。正典の更新が届くように、派生ごとの記録ではなく、この手順書に置く。
+
+| 対象 | 同期時の分類 |
+|---|---|
+| `README.md` | Preserve |
+| `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md`、`docs/glossary.md` | Preserve |
+| `AGENTS.md`の「プロダクト固有層」 | Preserve。ただし「永続的ドキュメント一覧」は、実際のファイルに合わせるためMerge manually |
+| `AGENTS.md`の「技術スタック固有層」のうち記入欄2つ（プロダクトの技術スタック、プロダクトの確認コマンド） | Preserve。「ハーネスの道具」と「ハーネスの必須コマンド」は正典に合わせる |
+| `docs/derived-deviations.md` | 派生にない初回だけAdd、以後はPreserve（Replaceしない） |
+| `pyproject.toml`、`.gitignore`、`.devcontainer/`、`.mcp.json.example`、`docs/harness-guide.md` | Merge manually |
+| `uv.lock` | Merge manually（`pyproject.toml`を統合した後、`uv lock`で作り直す） |
+
+### 書式
+
+`docs/derived-deviations.md`の表に、1つの差分を1行で書く。
+
+| 列 | 書くこと |
+|---|---|
+| 対象 | リポジトリルートからのpath。文書の一部だけなら、pathと節の見出し |
+| 種類 | `削除`（外した）または`変更`（中身を変えた） |
+| 内容 | 正典と何が違うか |
+| 理由 | なぜ変えたか。元に戻す条件があれば、それも書く |
+| 同期時の分類 | `Preserve`または`Merge manually`（展開手順の既存の分類。新しい分類は作らない） |
+| 記録 | 差分を決めたIssueまたはPR |
+
+- **外したpathは、種類を`削除`、分類を`Preserve`とする。** 「ない状態を保つ」という意味である。`Exclude`は、キャッシュなど同期の対象にならないものに使うため、ここでは使わない
+- 外したことに伴って直したテスト・設定・文書は、別の行に`変更`として書く。正典の更新も取り込めるように、分類は`Merge manually`を基本とする
+- コマンド例は書かない。この文書は有料自動化lintの検査対象ではないためである。手順が必要なら`docs/procedures/`の文書に書き、ここから参照する
+
+記入例（`docs/derived-deviations.md`には写さない）:
+
+| 対象 | 種類 | 内容 | 理由 | 同期時の分類 | 記録 |
+|---|---|---|---|---|---|
+| `.devcontainer/` | 削除 | ディレクトリごと外した | ローカル環境だけで開発する | Preserve | #12 |
+| `docs/harness-guide.md`の「前提条件」 | 変更 | devcontainerの前提を、ローカル環境の前提に変えた | `.devcontainer/`を外したため | Merge manually | #12 |
+
+### 記入のタイミング
+
+- **差分を作る・変える・なくすPR**: 変更と同じPRで記録を直す。正典に戻した差分は行を消す（履歴はGitとPRに残る）
+- **同期のPR**: G2で決めた内容を反映する。同期での使い方は`docs/procedures/derived-project-rollout.md`に従う
