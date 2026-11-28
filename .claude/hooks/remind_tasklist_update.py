@@ -39,9 +39,18 @@ def git_common_dir(root: Path) -> Path | None:
         common = git_dir / "commondir"
         if common.is_file():
             git_dir = git_dir / common.read_text(encoding="utf-8").strip()
-        return git_dir.resolve()
+        return git_dir.resolve() if git_dir.is_dir() else None
     except (OSError, ValueError):
         return None
+
+
+def is_submodule_of(common_dir: Path, parent_common_dir: Path) -> bool:
+    """common_dirが、parent_common_dirのmodules/(worktreeごとのものを含む)にあるか。"""
+    for parent in common_dir.parents:
+        if parent.samefile(parent_common_dir):
+            parts = common_dir.relative_to(parent).parts
+            return parts[0] == "modules" or (parts[0] == "worktrees" and parts[2:3] == ("modules",))
+    return False
 
 
 def resolve_project_root(file_path: Path, launch_root: Path) -> Path | None:
@@ -49,14 +58,19 @@ def resolve_project_root(file_path: Path, launch_root: Path) -> Path | None:
 
     CLAUDE_PROJECT_DIRはworktreeに入っても起動元のままなので、リポジトリの特定にだけ使う。
     """
-    target = Path(os.path.abspath(launch_root / file_path))
     launch_common = git_common_dir(launch_root)
-    if launch_common is None:
-        # git管理外などでは、起動元の配下だけを対象にする
-        return launch_root if launch_root.resolve() in target.resolve().parents else None
-    for parent in target.parents:
-        if git_common_dir(parent) == launch_common:
-            return parent
+    # 大文字・小文字だけが違うパスもあるため、パスの比較にはsamefileを使う
+    for parent in (launch_root / file_path).resolve().parents:
+        if os.path.lexists(parent / ".git"):
+            common = git_common_dir(parent)
+            if common is None or launch_common is None:
+                return None  # 壊れた.gitや別リポジトリの外側は探さない
+            if common.samefile(launch_common):
+                return parent
+            if not is_submodule_of(common, launch_common):
+                return None
+        elif launch_common is None and parent.exists() and parent.samefile(launch_root):
+            return parent  # 起動元に.gitがない場合は、その配下だけを対象にする
     return None
 
 

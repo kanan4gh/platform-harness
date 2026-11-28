@@ -144,8 +144,11 @@ def skip_unless_system_python_runs() -> None:
         [str(SYSTEM_PYTHON), "-c", "import sys; print(sys.version_info >= (3, 9))"],
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    # Xcodeのライセンスに未同意などの場合
+    if version.returncode != 0:
+        pytest.skip(f"{SYSTEM_PYTHON} を起動できない: {version.stderr.strip()}")
     if version.stdout.strip() != "True":
         pytest.skip(f"{SYSTEM_PYTHON} が 3.9 より古い")
 
@@ -251,11 +254,15 @@ def test_hook_process_unexpected_input_is_silent(
 
 
 def git(repository: Path, *args: str) -> None:
+    # GIT_DIR等を引き継ぐと-Cより優先され、開発者の実際のリポジトリを変更してしまう
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
     subprocess.run(
         ("git", "-C", str(repository), *args),
         check=True,
         capture_output=True,
         text=True,
+        env=env,
     )
 
 
@@ -381,6 +388,85 @@ def test_symlinked_launch_root_matches_real_path(tmp_path: Path, repository: Pat
     link = tmp_path / "link"
     link.symlink_to(repository, target_is_directory=True)
     assert hook.resolve_project_root(repository / "foo.py", link) == repository
+
+
+def test_git_helper_ignores_inherited_git_dir(
+    tmp_path: Path, repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GIT_DIR", str(repository / ".git"))
+    before = (repository / ".git" / "config").read_text(encoding="utf-8")
+    other = make_repository(tmp_path / "other")
+    git(other, "config", "hook.test", "value")
+    assert (repository / ".git" / "config").read_text(encoding="utf-8") == before
+    assert "[hook]" in (other / ".git" / "config").read_text(encoding="utf-8")
+
+
+def test_nested_unrelated_repository_is_ignored(repository: Path) -> None:
+    make_active_steering(repository)
+    hook.save_count(state_path(repository), 3)
+    other = make_repository(repository / "vendor" / "other")
+    assert run_edit(other / "src" / "foo.py", repository) == ""
+    assert run_edit(other / ".steering" / "20260709-foo" / "tasklist.md", repository) == ""
+    assert read_count(repository) == 3
+    assert not state_path(other).exists()
+
+
+@pytest.mark.parametrize("content", ["broken\n", "gitdir: /nonexistent/.git/worktrees/task\n"])
+def test_unreadable_worktree_metadata_does_not_use_outer_checkout(
+    repository: Path, content: str
+) -> None:
+    worktree = add_worktree(repository, "inside")
+    make_active_steering(repository)
+    hook.save_count(state_path(repository), 4)
+    (worktree / ".git").write_text(content, encoding="utf-8")
+    assert run_edit(worktree / "src" / "foo.py", repository) == ""
+    assert read_count(repository) == 4
+    assert not state_path(worktree).exists()
+
+
+def test_launch_root_with_invalid_git_file_is_ignored(tmp_path: Path) -> None:
+    (tmp_path / ".git").write_text("broken\n", encoding="utf-8")
+    assert hook.resolve_project_root(tmp_path / "foo.py", tmp_path) is None
+
+
+def test_worktree_submodule_resolves_worktree(repository: Path) -> None:
+    worktree = add_worktree(repository, "inside")
+    modules = repository / ".git" / "worktrees" / "task" / "modules" / "lib"
+    modules.mkdir(parents=True)
+    submodule = worktree / "lib"
+    submodule.mkdir()
+    (submodule / ".git").write_text(f"gitdir: {modules}\n", encoding="utf-8")
+    assert hook.resolve_project_root(submodule / "foo.py", repository) == worktree
+
+
+def test_symlinked_edit_uses_real_location(tmp_path: Path, repository: Path) -> None:
+    (repository / "src").mkdir()
+    into = tmp_path / "into"
+    into.symlink_to(repository / "src", target_is_directory=True)
+    assert hook.resolve_project_root(into / "foo.py", repository) == repository
+
+    other = make_repository(tmp_path / "other")
+    out = repository / "shared"
+    out.symlink_to(other, target_is_directory=True)
+    assert hook.resolve_project_root(out / "foo.py", repository) is None
+
+
+def test_differently_cased_launch_root_matches(tmp_path: Path, repository: Path) -> None:
+    cased = repository.parent / "REPO"
+    if not cased.exists():
+        pytest.skip("大文字と小文字を区別するファイルシステム")
+    root = hook.resolve_project_root(repository / "foo.py", cased)
+    assert root is not None and root.samefile(repository)
+
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    root = hook.resolve_project_root(plain / "foo.py", tmp_path / "PLAIN")
+    assert root is not None and root.samefile(plain)
+
+
+def test_nested_repository_is_ignored_when_launch_root_is_outside_git(tmp_path: Path) -> None:
+    nested = make_repository(tmp_path / "nested")
+    assert hook.resolve_project_root(nested / "foo.py", tmp_path) is None
 
 
 def test_launch_root_outside_git_uses_containment(tmp_path: Path) -> None:
