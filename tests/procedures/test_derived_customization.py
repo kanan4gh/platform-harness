@@ -114,7 +114,7 @@ def test_paths_in_the_removal_tables_exist() -> None:
     assert [path for path in sorted(listed) if not (ROOT / path).exists()] == []
 
 
-def test_external_policy_row_names_every_distributed_reference() -> None:
+def test_external_policy_row_names_references_outside_the_two_procedures() -> None:
     row = next(
         line
         for line in removal_tables().splitlines()
@@ -187,6 +187,24 @@ def test_rollout_uses_the_record_from_planning_to_pr(version: int) -> None:
     assert "`docs/derived-deviations.md`へG2の裁定を反映した" in phase5
 
 
+@pytest.mark.parametrize("version", (0, 1), ids=("canonical", "distributed"))
+def test_rollout_separates_derived_changes_from_upstream_updates(version: int) -> None:
+    text = both_versions(ROLLOUT)[version]
+    phase0 = section(text, "\n## フェーズ0:", "\n## フェーズ1:")
+    phase1 = section(text, "\n## フェーズ1:", "\n## フェーズ2:")
+    phase2 = section(text, "\n## フェーズ2:", "\n## フェーズ3:")
+    # 前回の同期元がないと、正典側の更新を派生の意図的な差分と取り違える
+    assert "- 前回の同期元: platform-harness" in phase0
+    assert "**前回の同期元と対象の差分**: 派生側の変更" in phase1
+    assert "**前回の同期元と今回の同期元の差分**: 正典側の更新" in phase1
+    # 派生が足した path まで G2 に回さない
+    assert "（`src/`、`tests/app/`等）は`Preserve`とする" in phase2
+    assert "`docs/derived-deviations.md`の行を優先する" in phase2
+    # 正典専用のこのテストは、記録を書いた派生で落ちる
+    assert f"`{THIS_TEST}`等）は、派生へ取り込まず`Exclude`とする" in phase2
+    assert "**正典で改名されたpath**" in phase2
+
+
 def test_new_documents_are_distributed_and_this_test_is_not() -> None:
     include = include_paths()
     assert "docs/derived-deviations.md" in include
@@ -203,7 +221,12 @@ def test_rollout_explains_the_workflow_rename(version: int) -> None:
     phase3 = section(text, "\n## フェーズ3:", "\n## フェーズ4:")
     assert "`steering-lint.yml` → `local-quality-gate.yml`" in phase3
     assert "旧名と新名を並存させない" in phase3
+    # 旧名の状態と利用者の意図は、改名する前に記録しておく
+    assert "- 任意ワークフロー: path / 有効・無効" in section(
+        text, "\n## フェーズ0:", "\n## フェーズ1:"
+    )
     phase5 = section(text, "\n## フェーズ5:", "\n## Stop条件")
+    assert "preflightの記録と照合する" in phase5
     # 改名後の状態は、default branch に載った後でしか確認できない
     assert phase5.index("G4で人がPRをマージする") < phase5.index("`gh workflow list --all`")
 

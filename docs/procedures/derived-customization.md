@@ -33,7 +33,7 @@
 | 対象 | 外すと落ちる検査、または外さない理由 |
 |---|---|
 | `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの。`scripts/`と`tests/`には有料自動化lintの対象も含まれる |
-| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。落ちるのは`tests/procedures/test_lightweight_path_criteria.py`（文書一覧）だけである。外すと、`AGENTS.md`の文書一覧、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る。方針を変えたいときは、正典へ提案する |
+| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。落ちるのは`tests/procedures/test_lightweight_path_criteria.py`（文書一覧）だけである。外すと、`AGENTS.md`の文書一覧、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書と`docs/procedures/derived-project-rollout.md`からの参照を除く）。方針を変えたいときは、正典へ提案する |
 | `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/hooks/`の収集などが落ちる |
 | `README.md` | 中身は書き換えてよい。外すと有料自動化lintが落ちる |
 | `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。`tests/automation/test_workflow_structure.py`と`tests/procedures/test_add_feature_ordering.py`が落ちる |
@@ -44,11 +44,11 @@
 
 | 対象 | 既定 | 外すと落ちる検査（同じPRで直す） | 検査で検出されない参照（同じPRで直す） |
 |---|---|---|---|
-| `.devcontainer/` | 残す | なし | `AGENTS.md`（技術スタック固有層の開発環境。汎用の例は変えない）、`docs/harness-guide.md`（前提条件、セットアップ）、`docs/repository-structure.md` |
+| `.devcontainer/` | 残す | なし | `AGENTS.md`（技術スタック固有層の開発環境。汎用の例は変えない）、`docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
 | `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
 | `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラーで、既定では無効） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
-| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（ハーネスの選択）。共通の手順書の記述は変えない |
-| `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_kiro_adapter.py`、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（ハーネスの選択）。共通の手順書の記述は変えない |
+| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_kiro_adapter.py`、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `docs/harness-guide.md` | 残す（中身は書き換えてよい） | 有料自動化lint、`tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | `README.md`。`docs/procedures/tech-stack-switch.md`のチェックリストの該当行は変えず、対象外と読み替える |
 | `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint、`tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
 | `docs/glossary.md` | 残す（setup-projectで書く） | `tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | 上の行と同じ |
@@ -72,7 +72,8 @@
 | 配布されたpathを外した | `.devcontainer/`を外した | する |
 | 配布されたファイルを変えた | 外したアダプタに合わせて`scripts/metered_automation_policy.json`を直した | する |
 | 想定済みの差分（下の表）のうち`Preserve` | setup-projectで`docs/architecture.md`を書いた | しない |
-| 想定済みの差分（下の表）のうち`Merge manually` | `pyproject.toml`にlintの設定を足した | 変えた内容を記録する |
+| 切り替えチェックリストの順2で、どの派生も行う変更と、それに伴う`uv.lock`の更新 | `pyproject.toml`の`name`・`description`と、basedpyrightの`include`へのアプリのディレクトリの追加 | しない |
+| 想定済みの差分（下の表）のうち`Merge manually`で、上の行に当たらないもの | `pyproject.toml`にlintの除外を足した | 変えた内容を記録する |
 | 正典にないpathを足した | `src/`、`tests/app/`、プロダクトの設定ファイル | しない（正典と比べる対象がない） |
 
 ### 想定済みの差分

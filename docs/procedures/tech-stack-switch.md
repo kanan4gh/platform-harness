@@ -37,7 +37,7 @@
 
 ローカル品質ゲートは `uv run pytest`・`uv run ruff check .`・`uv run basedpyright`・steering lint・外部有料自動化 lint を実行する。Python のアプリのテストを `tests/app/` に置けば、品質ゲートの pytest に含まれる（「アプリのテストの置き場」）。Python 以外の道具による検査（例: `npm test`）は品質ゲートに含まれないため、AGENTS.md の「プロダクトの確認コマンド」に書き、PR 前に品質ゲートとあわせて実行する。
 
-チェックリストで配布物を外した場合と、想定済みの差分のうち `Merge manually` のもの（例: `pyproject.toml`）を変えた場合は、同じ PR で `docs/derived-deviations.md` に記録する。外してよいかの基準と、記録する範囲は `docs/procedures/derived-customization.md` に従う。
+切り替えで配布物を外したり変えたりしたときは、`docs/procedures/derived-customization.md` の基準に従い、記録が必要なものを同じ PR で `docs/derived-deviations.md` に書く。記録する範囲も同じ手順書で決めている（記入欄や、`pyproject.toml` の `name` などは記録しない）。
 
 ## アプリのテストの置き場
 
