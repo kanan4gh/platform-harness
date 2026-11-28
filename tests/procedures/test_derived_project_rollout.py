@@ -1,7 +1,7 @@
 """Structural contracts for the derived-project rollout catalog and procedure."""
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 CATALOG = ROOT / "docs" / "derived-projects.md"

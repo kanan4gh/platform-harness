@@ -82,9 +82,10 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 1. 対象リポジトリで同期用GitHub Issueを作成する。
 2. `feature/sync-platform-harness-vX-Y-Z`形式のfeature branchをclean隔離環境に作る。
 3. 対象側の規則に従い、同期用steeringのrequirements / design / tasklistを作る。
-4. 現在の正典、同期元release、派生固有差分を比較して同期manifestを作る。
-5. bootstrap executorとauthority handoff時点を計画へ明記する。
-6. G1で人が計画を承認した後、実装を開始する。
+4. 対象側の`docs/derived-deviations.md`と、**同期元release版**の`docs/procedures/derived-customization.md`（判断基準と「想定済みの差分」）を読む。対象側に記録がなければ、台帳の`Local caution`、過去の展開完了記録、同期元releaseとの実際の差分から意図的な差分の候補を作り、G1で確認する。
+5. 現在の正典、同期元release、派生固有差分を比較して同期manifestを作る。
+6. bootstrap executorとauthority handoff時点を計画へ明記する。
+7. G1で人が計画を承認した後、実装を開始する。
 
 ## フェーズ2: 同期manifestとG2競合裁定
 
@@ -114,11 +115,28 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 - manifest変更が承認済み計画を実質的に変える場合は、design / tasklistへ理由を記録して再承認する。
 - manifestでは各具体pathまたは明示した文書sectionをちょうど1分類へ割り当てる。親directoryを分類する場合は例外subpathを同じ行で除外し、別分類との包含・重複を残さない。
 
+### 派生固有差分の記録の使い方
+
+- `docs/derived-deviations.md`の各行と、`derived-customization.md`の「想定済みの差分」を、manifestの分類の**初期案**にする。正典の変更と競合する場合はG2で裁定し、結果を同じ同期PRで記録へ反映する。
+- 種類が`削除`の行は`Preserve`（ない状態を保つ）とする。親directoryを`Replace`または`Add`に分類するときは、外したpathを同じ行で例外にし、同期で復活させない。
+- 記録にも「想定済みの差分」にもない差分は、意図した差分か取り込み漏れかを推測で決めず、`Merge manually`としてG2で裁定する。
+- **`docs/derived-deviations.md`自体は、対象にない初回だけ`Add`、以後は`Preserve`とする。`Replace`しない**（正典の空の雛形で置き換えると、派生の記録が失われるため）。
+- 初回の`Add`では、`AGENTS.md`の「永続的ドキュメント一覧」への行の追加（`Merge manually`）を同じ同期で行う。片方だけでは`tests/procedures/test_lightweight_path_criteria.py`が落ちる。初回に確認した差分も、この同期で記録する。
+
 ## フェーズ3: 移行または直接同期
 
 ### Direct sync
 
 `current-neutral`な対象では、同期元releaseと対象の共通正典ファイルを比較し、manifestに記載した差分だけを取り込む。既存のプロダクト固有層・技術スタック固有層を丸ごとplatform-harness版へ置換しない。
+
+### 任意ワークフローの改名（`steering-lint.yml` → `local-quality-gate.yml`）
+
+品質ゲートの手動ミラーは、以前`.github/workflows/steering-lint.yml`という名前だった。過去の記録にある旧名は、`.github/workflows/local-quality-gate.yml`と同じワークフローを指すものと読み替える。改名を含むreleaseを取り込むときは、次のようにする。
+
+- 旧名の削除、新名の追加、`tests/automation/test_workflow_structure.py`の更新を、**同じ同期**で行う。manifestでは、新名を`Add`、テストを`Replace`とし、旧名は`Replace`の行に「新名へ改名（旧名を削除）」と書く。旧名と新名を並存させない。
+- 派生で旧名のファイルまたはテストを変えていた場合は、`Merge manually`としてG2で裁定し、変更を新名へ引き継ぐ。
+- ワークフローを意図的に外した派生では、新名を追加せず、`Preserve`（ない状態を保つ）とする。記録の対象pathを新名に直す。テストは`Merge manually`とし、旧名がないことの検査を取り込む。
+- 改名すると、GitHubでの有効・無効の設定が引き継がれない可能性がある。状態はマージ後にフェーズ5で確認する。
 
 ### Migrate then sync
 
@@ -142,17 +160,18 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ## フェーズ5: PR、G4マージ、台帳更新
 
-1. tasklistへ同期元、manifest、bootstrap executor、authority handoff、検証を記録し、全チェック完了後に状態を`complete`へ遷移する。
+1. `docs/derived-deviations.md`へG2の裁定を反映したことを確認する。tasklistへ同期元、manifest、bootstrap executor、authority handoff、検証を記録し、全チェック完了後に状態を`complete`へ遷移する。
 2. 対象に合わせた`local_quality_gate.py`を単一入口とし、G3不要なら`add-feature.md`ステップ8-A、G3要ならステップ8-Bに従う。後者は候補ゲート → 候補コミット → G3 → `acceptance-record.md`へ記録 → 最終ゲート → 記録コミット → PRの順で行う。状態遷移・ゲート・記録をtasklistのチェックボックスにしない。
 3. G4で人がPRをマージする。
-4. 必要な対象プロジェクトreleaseを作成する。
-5. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。
+4. ワークフローを追加または改名した場合は、マージ後に`gh workflow list --all`で状態を確認する。既定は無効である。有効なら、人の承認を得てから無効にする（`docs/external-automation-policy.md`）。利用者が意図して有効にしている場合は変えない。
+5. 必要な対象プロジェクトreleaseを作成する。
+6. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。
 
 ```markdown
 ## 展開完了記録
 - 同期元: platform-harness vX.Y.Z / SHA
 - 同期対象: [ファイルとセクション]
-- 派生固有差分: [保持・手動統合した内容]
+- 派生固有差分: [保持・手動統合した内容。`docs/derived-deviations.md`へ反映した行]
 - bootstrap executor: ...
 - authority handoff: commit SHA / 新しい実行ハーネス
 - ローカル品質ゲート: [日時、結果]
@@ -220,7 +239,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ### Outfit固有の禁止事項
 
-- platform-harnessのAWS向けdevcontainerや空の永続docsを盲目的に上書きしない。
+- platform-harnessのdevcontainer（中立な既定）や空の永続docsで、outfit固有の設定・文書を盲目的に上書きしない。
 - `pyproject.toml`はoutfitの依存関係とテスト対象を正とし、品質ゲートに必要なdev依存だけを統合する。
 - 既存テスト中のCodexサービスをCodex CLIアダプタと同じ概念として置換しない。
 - `operated/outfit-studio`を編集しない。

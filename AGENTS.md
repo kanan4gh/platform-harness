@@ -186,6 +186,7 @@ SDDプロセスの各手順(steering / distill / add-feature / review-docs / val
 
 - **harness-guide.md** - ハーネス運用ガイド
 - **external-automation-policy.md** - 外部自動化ポリシー（禁止する非対話LLM実行と検査範囲の正典）
+- **derived-deviations.md** - 派生プロジェクトが正典から意図的に変えた箇所の記録（正典では空の雛形）
 - **derived-projects.md** - 派生プロジェクト台帳
 
 推奨セット以外に必要なドキュメントがあればここに追記する。

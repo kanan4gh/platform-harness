@@ -58,7 +58,10 @@ def test_step4_judges_whether_g3_acceptance_is_required() -> None:
         plan = step_section(path, "4")
         assert "G3受け入れの要否判定" in plan
         assert "requirements.md" in plan
-        assert "実施はステップ8-Bで行う" in plan or "判定結果を `requirements.md` に記録する" in plan
+        assert (
+            "実施はステップ8-Bで行う" in plan
+            or "判定結果を `requirements.md` に記録する" in plan
+        )
         # 判定はステアリング作成前に置き、tasklistのフェーズ分割規約も指示する
         assert "消化するステップごとに排他的に分割する" in plan
 
@@ -87,7 +90,8 @@ def test_step5_has_no_unqualified_termination_condition() -> None:
         for match in occurrences:
             prefix = step5[max(0, match.start() - 12) : match.start()]
             assert "実装フェーズ" in prefix, (
-                f"{path.name}: 無限定の終了条件が残っています: {step5[match.start() - 20:match.end()]!r}"
+                f"{path.name}: 無限定の終了条件が残っています: "
+                f"{step5[match.start() - 20:match.end()]!r}"
             )
         # 未完了タスクの有無を判定する行も実装フェーズに限定されていること
         checks = [line for line in step5.splitlines() if "未完了タスク" in line and "[ ]" in line]
@@ -112,7 +116,10 @@ def test_step6_entry_condition_and_gate_phase_consumption() -> None:
 def test_step7_consumes_the_retrospective_and_docs_phase() -> None:
     for path in workflow_files():
         step7 = step_section(path, "7")
-        assert "このステップが消化するのは振り返りとドキュメント更新フェーズのチェックボックスである" in step7
+        assert (
+            "このステップが消化するのは振り返りとドキュメント更新フェーズの"
+            "チェックボックスである"
+        ) in step7
         assert "全チェックボックスが`[x]`" in step7
         assert "steering_state.py finish" in step7
         assert "状態が`complete`" in step7
@@ -406,7 +413,11 @@ def test_example_steering_follows_the_current_templates() -> None:
 def test_example_tasklist_records_the_work_state_in_the_fixed_format() -> None:
     text = (EXAMPLE_DIR / "tasklist.md").read_text(encoding="utf-8")
     assert re.search(r"(?m)^- \*\*状態\*\*: (active|paused|complete)$", text)
-    assert re.search(r"(?m)^- \*\*状態更新日時\*\*: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$", text)
+    assert re.search(
+        r"(?m)^- \*\*状態更新日時\*\*: "
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$",
+        text,
+    )
     assert re.search(r"(?m)^- \*\*使用ハーネス\*\*: \S", text)
     assert "### フェーズとadd-featureステップ" in text
     assert "未確認" in text

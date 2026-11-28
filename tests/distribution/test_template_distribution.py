@@ -5,13 +5,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-from pathlib import Path
 import stat
 import subprocess
 import sys
+from pathlib import Path
 from types import ModuleType
-import pytest
 
+import pytest
 
 ROOT = Path(__file__).parents[2]
 SCRIPT = ROOT / "scripts" / "build_template_distribution.py"
