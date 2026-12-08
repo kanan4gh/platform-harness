@@ -80,7 +80,7 @@ scripts/steering_lint.py
 
 ### 2. `.claude/hooks/remind_tasklist_update.py`
 
-- `has_active_steering_work` は、`steering_lint` を読み込み、`select_latest_steering` で選んだ対象の tasklist に、`find_incomplete_tasks` で未完了があるかを返す
+- `has_active_steering_work` は、`steering_lint` を読み込み、`select_latest_steering` で選んだ対象の tasklist に、`find_incomplete_tasks` で未完了があるかを返す(実装では、`select_latest_steering` に委ねる `find_latest_tasklist` を呼ぶ。選ばれたディレクトリに tasklist がなければ、リマインドを出さない)
 - 独自の `STEERING_DIR_PATTERN` と `INCOMPLETE_PATTERN` は削除する
 - 読み込みに失敗したら例外を投げ、`main()` の fail-open が吸収する。`check()` を直接呼ぶテストのために、読み込みは1回だけキャッシュする
 

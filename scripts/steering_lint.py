@@ -111,11 +111,17 @@ def select_latest_steering(project_root: Path) -> Path | None:
 
 
 def _declared_state(steering_dir: Path) -> str | None:
-    """tasklistに宣言された状態値を返す。書式の誤りがあっても宣言値は使う。"""
+    """tasklistに宣言された状態値を返す。書式の誤りがあっても宣言値は使う。
+
+    選択のために全履歴を読むため、読めないtasklistが1つあっても選択全体を止めない
+    (宣言なしとして扱う。読めないこと自体は通常のlint走査が報告する)。
+    """
     tasklist = steering_dir / "tasklist.md"
-    if not tasklist.is_file():
+    try:
+        text = tasklist.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
         return None
-    return parse_task_state(tasklist.read_text(encoding="utf-8")).value
+    return parse_task_state(text).value
 
 
 def find_latest_tasklist(project_root: Path) -> Path | None:

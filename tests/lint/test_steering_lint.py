@@ -730,6 +730,15 @@ def test_select_latest_skips_directory_without_tasklist_for_priority(
     assert lint_mod.select_latest_steering(tmp_path) == expected
 
 
+def test_select_latest_treats_undecodable_tasklist_as_undeclared(tmp_path: Path) -> None:
+    broken = make_steering(tmp_path, "20261205-broken")
+    (broken / "tasklist.md").write_bytes("- [ ] 古い".encode("shift_jis"))
+    expected = make_steering(
+        tmp_path, "20261204-active", tasklist_text=tasklist("active", "- [ ] next")
+    )
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
 def test_select_latest_returns_none_without_dated_directories(tmp_path: Path) -> None:
     assert lint_mod.select_latest_steering(tmp_path) is None
     make_steering(tmp_path, "example")
