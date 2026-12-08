@@ -414,3 +414,30 @@ def test_write_transition_replace_failure_keeps_original_and_cleans_temporary(
         state_mod.write_transition(target, "updated\n")
     assert target.read_text(encoding="utf-8") == "original\n"
     assert list(tmp_path.glob(".tasklist.md.*")) == []
+
+
+# --- R2'(同じ日付の complete と active)での --steering 省略時の対象 ---
+
+
+def make_same_day_projects(tmp_path: Path) -> tuple[Path, Path]:
+    """名前順では後になる完了済みと、作業中の active を同じ日付に置く。"""
+    done = make_project(tmp_path, "20261206-tech-stack-switch") / "tasklist.md"
+    done.write_text(tasklist("complete", "- [x] done"), encoding="utf-8")
+    active = make_project(tmp_path, "20261206-task-mvp") / "tasklist.md"
+    active.write_text(tasklist("active", "- [x] done"), encoding="utf-8")
+    return done, active
+
+
+def test_resolve_tasklist_without_steering_prefers_same_day_active(tmp_path: Path) -> None:
+    _, active = make_same_day_projects(tmp_path)
+    assert state_mod.resolve_tasklist(tmp_path, None) == active
+
+
+def test_cli_finish_without_steering_transitions_same_day_active(tmp_path: Path) -> None:
+    # 修正前は名前順で完了済みの方を選び、「completeからcompleteへは遷移できません」で失敗した
+    done, active = make_same_day_projects(tmp_path)
+    original_done = done.read_text(encoding="utf-8")
+    result = run_state_cli(tmp_path, "finish", "--harness", "Claude Code")
+    assert result.returncode == 0, result.stderr
+    assert state_mod.parse_task_state(active.read_text(encoding="utf-8")).value == "complete"
+    assert done.read_text(encoding="utf-8") == original_done

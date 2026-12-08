@@ -9,6 +9,10 @@
 - C4: complete相当tasklistの振り返り
 - C5: paused tasklistの中断記録
 - G1: 完了検査対象がcomplete相当
+
+「最新のステアリング」の選択規則は select_latest_steering だけが定める。
+.claude/hooks/remind_tasklist_update.py もこのモジュールを読み込むため、
+フックと同じく標準ライブラリだけを使い、Python 3.9以上で動くように書く。
 """
 
 from __future__ import annotations
@@ -42,6 +46,8 @@ PAUSE_HEADING_PATTERN = re.compile(r"^### 中断記録: (.+?)[ \t]*$", re.MULTIL
 SECTION_HEADING_PATTERN = re.compile(r"^#{2,3} ", re.MULTILINE)
 
 VALID_STATES = frozenset({"active", "paused", "complete"})
+# 「最新」の選択で優先する、明示宣言された未完了の状態
+UNFINISHED_STATES = frozenset({"active", "paused"})
 PAUSE_REQUIRED_LABELS = (
     "使用ハーネス",
     "完了済みの範囲",
@@ -88,12 +94,36 @@ def iter_steering_dirs(project_root: Path) -> list[Path]:
     )
 
 
-def find_latest_tasklist(project_root: Path) -> Path | None:
-    """最新の日付付きステアリングのtasklist.mdを返す。"""
+def select_latest_steering(project_root: Path) -> Path | None:
+    """「最新のステアリング」を返す。0件ならNone。
+
+    tasklistで active / paused と明示宣言されたものを優先し、複数なら名前の最大を、
+    なければ日付付きディレクトリ全体の名前の最大を返す。名前の順だけで選ぶと、
+    同じ日付に complete と active があるとき complete を選んでしまうためである。
+    状態の欄がない旧形式は、未完了の行があっても優先しない(古い未チェック行で
+    新しい作業を押しのけないため。未完了のある旧形式は通常規則C3の違反である)。
+    """
     dirs = iter_steering_dirs(project_root)
     if not dirs:
         return None
-    tasklist = dirs[-1] / "tasklist.md"
+    unfinished = [d for d in dirs if _declared_state(d) in UNFINISHED_STATES]
+    return (unfinished or dirs)[-1]
+
+
+def _declared_state(steering_dir: Path) -> str | None:
+    """tasklistに宣言された状態値を返す。書式の誤りがあっても宣言値は使う。"""
+    tasklist = steering_dir / "tasklist.md"
+    if not tasklist.is_file():
+        return None
+    return parse_task_state(tasklist.read_text(encoding="utf-8")).value
+
+
+def find_latest_tasklist(project_root: Path) -> Path | None:
+    """select_latest_steering が選んだステアリングのtasklist.mdを返す。"""
+    latest = select_latest_steering(project_root)
+    if latest is None:
+        return None
+    tasklist = latest / "tasklist.md"
     return tasklist if tasklist.is_file() else None
 
 
@@ -408,6 +438,7 @@ def check_completion_target(
 def resolve_completion_target(project_root: Path, value: str) -> Path | None:
     """latestまたは日付付きディレクトリ名を完了対象へ解決する。
 
+    latestは select_latest_steering の規則で選ぶ(未完了があればそれが対象になり、G1で落ちる)。
     latestで日付付きディレクトリが0件(配布直後・setup-project直後)のときは、
     完了検査の対象がないことをNoneで返す。明示した対象が見つからない場合と、
     .steering自体がない場合(プロジェクトルートの指定誤り等)はValueError。
@@ -415,8 +446,7 @@ def resolve_completion_target(project_root: Path, value: str) -> Path | None:
     if value == LATEST_TARGET:
         if not (project_root / ".steering").is_dir():
             raise ValueError(f".steeringディレクトリがありません: {project_root}")
-        dirs = iter_steering_dirs(project_root)
-        return dirs[-1] if dirs else None
+        return select_latest_steering(project_root)
 
     candidate = Path(value)
     if candidate.is_absolute():
