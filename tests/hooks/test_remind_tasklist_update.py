@@ -488,3 +488,100 @@ def test_without_project_dir_uses_process_cwd(repository: Path) -> None:
     event = json.dumps(edit_event(str(repository / "src" / "foo.py")))
     assert run_hook(event, None, cwd=repository) == ""
     assert read_count(repository) == 1
+
+
+# --- 「最新のステアリング」の選択(steering_lint.select_latest_steering への委譲) ---
+# 派生プロジェクトの R2'(2026-12-06): 同じ日付の complete と active で、名前順では
+# complete を見てしまい、リマインドが一度も注入されなかった
+
+LINT_PATH = Path(__file__).parents[2] / "scripts" / "steering_lint.py"
+
+
+def write_tasklist(root: Path, dirname: str, state: str | None, tasks: str) -> Path:
+    d = root / ".steering" / dirname
+    d.mkdir(parents=True)
+    state_block = ""
+    if state is not None:
+        state_block = (
+            "## 作業状態\n\n"
+            f"- **状態**: {state}\n"
+            "- **状態更新日時**: 2026-12-06T10:00:00+09:00\n"
+            "- **使用ハーネス**: Claude Code\n\n"
+        )
+    (d / "tasklist.md").write_text(
+        f"# タスクリスト\n\n{state_block}## タスク\n\n{tasks}\n", encoding="utf-8"
+    )
+    return d
+
+
+def make_r2_steerings(root: Path) -> None:
+    write_tasklist(root, "20261206-tech-stack-switch", "complete", "- [x] 済")
+    write_tasklist(root, "20261206-task-mvp", "active", "- [x] 済\n- [ ] 未完了")
+
+
+def test_hook_process_reminds_with_same_day_finished_and_active(
+    tmp_path: Path, python: str
+) -> None:
+    make_r2_steerings(tmp_path)
+    target = tmp_path / "src" / "foo.py"
+    for _ in range(1, hook.REMIND_THRESHOLD):
+        assert run_edit(target, tmp_path, python) == ""
+    assert_reminded(run_edit(target, tmp_path, python))
+
+
+def test_check_reminds_for_older_active_under_newer_finished(tmp_path: Path) -> None:
+    write_tasklist(tmp_path, "20261205-task-mvp", "active", "- [ ] 未完了")
+    write_tasklist(tmp_path, "20261206-tech-stack-switch", "complete", "- [x] 済")
+    hook.save_count(state_path(tmp_path), hook.REMIND_THRESHOLD - 1)
+    assert hook.check(edit_event("/repo/src/foo.py"), tmp_path) is not None
+
+
+def test_check_legacy_unchecked_rows_under_newer_finished_do_not_count(
+    tmp_path: Path,
+) -> None:
+    # 状態の欄がない古いtasklistの未チェック行で、誤ってリマインドを出さない
+    write_tasklist(tmp_path, "20261205-legacy", None, "- [ ] 古い未チェック")
+    write_tasklist(tmp_path, "20261206-finished", "complete", "- [x] 済")
+    assert hook.check(edit_event("/repo/src/foo.py"), tmp_path) is None
+    assert not state_path(tmp_path).exists()
+
+
+def test_hook_selection_is_delegated_to_steering_lint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert hook.STEERING_LINT_PATH == LINT_PATH.resolve()
+    lint = hook.load_steering_lint()
+    chosen = write_tasklist(tmp_path, "20261205-chosen", "active", "- [ ] 未完了")
+    write_tasklist(tmp_path, "20261206-other", "complete", "- [x] 済")
+    assert hook.has_active_steering_work(tmp_path)
+    # 選択関数を差し替えると、フックの判定もそれに従う(フックは独自の選択を持たない)
+    other = chosen.parent / "20261206-other"
+    monkeypatch.setattr(lint, "select_latest_steering", lambda root: other)
+    assert not hook.has_active_steering_work(tmp_path)
+
+
+def test_steering_lint_is_loadable_on_python39() -> None:
+    # フックが読み込むため、steering_lintもPython 3.9で解析できなければならない
+    tree = ast.parse(LINT_PATH.read_text(encoding="utf-8"), feature_version=(3, 9))
+    assert has_future_annotations(tree)
+
+
+def test_hook_process_without_steering_lint_is_silent(tmp_path: Path, python: str) -> None:
+    # scripts/steering_lint.py がないチェックアウトでも、終了コード0で何も出さない(fail-open)
+    copied = tmp_path / "checkout" / ".claude" / "hooks" / HOOK_PATH.name
+    copied.parent.mkdir(parents=True)
+    copied.write_bytes(HOOK_PATH.read_bytes())
+    project = tmp_path / "checkout"
+    write_tasklist(project, "20261206-task-mvp", "active", "- [ ] 未完了")
+    hook.save_count(state_path(project), hook.REMIND_THRESHOLD - 1)
+    env = {key: value for key, value in os.environ.items() if key != "CLAUDE_PROJECT_DIR"}
+    env["CLAUDE_PROJECT_DIR"] = str(project)
+    result = subprocess.run(
+        [python, str(copied)],
+        input=json.dumps(edit_event(str(project / "src" / "foo.py"))),
+        capture_output=True,
+        encoding="utf-8",
+        env=env,
+        check=False,
+    )
+    assert (result.returncode, result.stdout, result.stderr) == (0, "", "")

@@ -2,21 +2,25 @@
 
 実装ファイルの編集が続いてもtasklist.mdが更新されない場合に注入する。
 PATH上のpython3で直接起動されるため、標準ライブラリだけを使い、Python 3.9以上で動くように書く。
+
+「最新のステアリング」の選択と未完了の判定は、同じチェックアウトの
+scripts/steering_lint.py に委ねる(規則を1か所に置くため)。読み込めない場合は
+fail-open でリマインドを出さない。
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
-import re
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 REMIND_THRESHOLD = 5
-INCOMPLETE_PATTERN = re.compile(r"^\s*- \[ \] ", re.MULTILINE)
-# 日付接頭辞を持つ作業ディレクトリのみが対象(example/ 等のサンプルを誤検出しない)
-STEERING_DIR_PATTERN = re.compile(r"^\d{8}-")
+# フック自身と同じチェックアウトのlint(フックとlintの版を常に組にする)
+STEERING_LINT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "steering_lint.py"
 STATE_FILE = Path(".claude") / "hooks" / "state" / "edit_count.json"
 
 REMINDER = (
@@ -74,22 +78,29 @@ def resolve_project_root(file_path: Path, launch_root: Path) -> Path | None:
     return None
 
 
+_steering_lint: ModuleType | None = None
+
+
+def load_steering_lint() -> ModuleType:
+    """scripts/steering_lint.py を読み込む。sys.pathは変えない。失敗時は例外を投げる。"""
+    global _steering_lint
+    if _steering_lint is None:
+        spec = importlib.util.spec_from_file_location("_remind_steering_lint", STEERING_LINT_PATH)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"steering_lintを読み込めません: {STEERING_LINT_PATH}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _steering_lint = module
+    return _steering_lint
+
+
 def has_active_steering_work(project_root: Path) -> bool:
-    """最新ステアリングディレクトリのtasklist.mdに未完了タスクがあるか。"""
-    steering = project_root / ".steering"
-    if not steering.is_dir():
+    """「最新のステアリング」(選択規則はsteering_lint)のtasklist.mdに未完了タスクがあるか。"""
+    lint = load_steering_lint()
+    tasklist = lint.find_latest_tasklist(project_root)
+    if tasklist is None:
         return False
-    dirs = sorted(
-        (p for p in steering.iterdir() if p.is_dir() and STEERING_DIR_PATTERN.match(p.name)),
-        key=lambda p: p.name,
-        reverse=True,
-    )
-    if not dirs:
-        return False
-    tasklist = dirs[0] / "tasklist.md"
-    if not tasklist.is_file():
-        return False
-    return bool(INCOMPLETE_PATTERN.search(tasklist.read_text(encoding="utf-8")))
+    return bool(lint.find_incomplete_tasks(tasklist.read_text(encoding="utf-8")))
 
 
 def load_count(state_path: Path) -> int:

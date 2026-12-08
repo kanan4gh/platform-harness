@@ -626,3 +626,145 @@ def test_cli_normal_profile_does_not_print_skip_without_dated_directories(
 
 def test_find_incomplete_tasks_includes_fenced_examples() -> None:
     assert lint_mod.find_incomplete_tasks("```\n- [ ] example\n```\n") == ["example"]
+
+
+# --- 「最新のステアリング」の選択(select_latest_steering) ---
+# 派生プロジェクトの R2'(2026-12-06): 同じ日付の complete と active で、名前順だと complete を選んだ
+
+
+def make_r2_steerings(tmp_path: Path) -> tuple[Path, Path]:
+    """名前順では後になる complete と、作業中の active を同じ日付に置く。"""
+    done = make_steering(tmp_path, "20261206-tech-stack-switch")
+    active = make_steering(
+        tmp_path,
+        "20261206-task-mvp",
+        tasklist_text=tasklist("active", "- [x] done\n- [ ] next"),
+    )
+    return done, active
+
+
+def test_select_latest_prefers_active_over_later_named_finished(tmp_path: Path) -> None:
+    _, active = make_r2_steerings(tmp_path)
+    assert lint_mod.select_latest_steering(tmp_path) == active
+
+
+def test_select_latest_prefers_paused_over_later_finished(tmp_path: Path) -> None:
+    paused = make_steering(
+        tmp_path,
+        "20261205-paused",
+        tasklist_text=tasklist("paused", "- [ ] next", history=pause_record()),
+    )
+    make_steering(tmp_path, "20261206-finished")
+    assert lint_mod.select_latest_steering(tmp_path) == paused
+
+
+def test_select_latest_uses_max_name_among_unfinished(tmp_path: Path) -> None:
+    make_steering(tmp_path, "20261206-a", tasklist_text=tasklist("active", "- [ ] a"))
+    expected = make_steering(
+        tmp_path, "20261206-b", tasklist_text=tasklist("active", "- [ ] b")
+    )
+    make_steering(tmp_path, "20261206-c")
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_falls_back_to_max_name_without_unfinished(tmp_path: Path) -> None:
+    make_steering(tmp_path, "20261205-old")
+    expected = make_steering(tmp_path, "20261206-new")
+    make_steering(tmp_path, "example", tasklist_text=tasklist("active", "- [ ] sample"))
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_does_not_prefer_legacy_tasklist_with_unchecked_rows(
+    tmp_path: Path,
+) -> None:
+    # 状態の欄がない旧形式は、未完了の行があっても優先しない
+    make_steering(tmp_path, "20261205-legacy", tasklist_text=tasklist(None, "- [ ] old"))
+    expected = make_steering(tmp_path, "20261206-finished")
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_prefers_active_over_later_legacy_with_unchecked_rows(
+    tmp_path: Path,
+) -> None:
+    expected = make_steering(
+        tmp_path, "20261205-active", tasklist_text=tasklist("active", "- [ ] next")
+    )
+    make_steering(tmp_path, "20261206-legacy", tasklist_text=tasklist(None, "- [ ] old"))
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_keeps_legacy_as_fallback_when_it_is_max_name(
+    tmp_path: Path,
+) -> None:
+    make_steering(tmp_path, "20261205-finished")
+    expected = make_steering(
+        tmp_path, "20261206-legacy", tasklist_text=tasklist(None, "- [ ] old")
+    )
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_prefers_declared_active_with_format_error(tmp_path: Path) -> None:
+    # 状態更新日時の書式が誤っていても、active の宣言は優先する(誤りは通常規則C3が報告する)
+    expected = make_steering(
+        tmp_path,
+        "20261206-active",
+        tasklist_text=tasklist("active", "- [ ] next", timestamp="2026-12-06"),
+    )
+    make_steering(tmp_path, "20261206-finished")
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_ignores_unknown_state(tmp_path: Path) -> None:
+    make_steering(tmp_path, "20261205-unknown", tasklist_text=tasklist("doing", "- [ ] x"))
+    expected = make_steering(tmp_path, "20261206-finished")
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_skips_directory_without_tasklist_for_priority(
+    tmp_path: Path,
+) -> None:
+    expected = make_steering(
+        tmp_path, "20261205-active", tasklist_text=tasklist("active", "- [ ] next")
+    )
+    make_steering(tmp_path, "20261206-no-tasklist", write_tasklist=False)
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_treats_undecodable_tasklist_as_undeclared(tmp_path: Path) -> None:
+    broken = make_steering(tmp_path, "20261205-broken")
+    (broken / "tasklist.md").write_bytes("- [ ] 古い".encode("shift_jis"))
+    expected = make_steering(
+        tmp_path, "20261204-active", tasklist_text=tasklist("active", "- [ ] next")
+    )
+    assert lint_mod.select_latest_steering(tmp_path) == expected
+
+
+def test_select_latest_returns_none_without_dated_directories(tmp_path: Path) -> None:
+    assert lint_mod.select_latest_steering(tmp_path) is None
+    make_steering(tmp_path, "example")
+    assert lint_mod.select_latest_steering(tmp_path) is None
+
+
+def test_find_latest_tasklist_uses_selection_rule(tmp_path: Path) -> None:
+    _, active = make_r2_steerings(tmp_path)
+    assert lint_mod.find_latest_tasklist(tmp_path) == active / "tasklist.md"
+
+
+def test_find_latest_tasklist_returns_none_when_selected_has_no_tasklist(
+    tmp_path: Path,
+) -> None:
+    make_steering(tmp_path, "20261206-no-tasklist", write_tasklist=False)
+    assert lint_mod.find_latest_tasklist(tmp_path) is None
+
+
+def test_resolve_completion_target_latest_uses_selection_rule(tmp_path: Path) -> None:
+    _, active = make_r2_steerings(tmp_path)
+    assert lint_mod.resolve_completion_target(tmp_path, "latest") == active
+
+
+def test_cli_latest_completion_check_catches_same_day_active(tmp_path: Path) -> None:
+    # 修正前は名前順で complete を検査し、終了コード0で通っていた
+    make_r2_steerings(tmp_path)
+    result = run_cli(tmp_path, "--require-complete")
+    assert result.returncode == 1
+    assert "[G1] .steering/20261206-task-mvp/" in result.stdout

@@ -59,6 +59,10 @@
 - フックは`uv`を経由せず、`PATH`上の`python3`で直接起動する。macOS標準のPython 3.9が使われることもあるため、標準ライブラリだけを使い、Python 3.9以上で動くように書く(`from __future__ import annotations`を必ず付ける)。ハーネスの開発に使うPython 3.12とは別の条件である
 - フックの不具合で作業を止めない(fail-open)。処理中の例外は握りつぶし、終了コード0で終える。ただし、構文エラーやimport時のエラーは、`main()`の例外処理より前に起きるため防げない。`tests/hooks/`は、すべてのフックについて3.9の構文とfuture importを静的に調べるが、新しい書き方のf-stringや3.10以降の標準ライブラリなどは検出できない。`remind_tasklist_update.py`は実際に起動して確かめる(使える環境では`/usr/bin/python3`でも)。フックを足すときは、3.9で起動するテストも足す
 
+**対象のステアリング**(`remind_tasklist_update.py`):
+
+- 「最新のステアリング」の選択と未完了の判定は、フック自身と同じチェックアウトの`scripts/steering_lint.py`(`select_latest_steering`)に委ねる。規則の説明は`docs/procedures/steering.md`の「最新のステアリング」の選択にある。そのため`scripts/steering_lint.py`も、フックと同じく標準ライブラリだけを使い、Python 3.9以上で動くように書く(`tests/hooks/`が3.9の構文を静的に調べる)。読み込めないときは、fail-openでリマインドを出さない
+
 **対象の作業ツリー**(`remind_tasklist_update.py`):
 
 - `CLAUDE_PROJECT_DIR`はworktreeに入っても起動元のままで、実行されるスクリプトも起動元のものである。そのためこの値(なければ現在のディレクトリ)は起動元のリポジトリを特定するためだけに使い、編集したファイルの場所から、同じリポジトリの最も近い作業ツリーを選ぶ
