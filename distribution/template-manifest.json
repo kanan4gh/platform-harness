@@ -118,8 +118,11 @@
     "AGENTS.md",
     "CLAUDE.md",
     "README.md",
+    "docs/derived-deviations.md",
     "docs/procedures/add-feature.md",
+    "docs/procedures/derived-customization.md",
     "docs/procedures/steering.md",
+    "docs/procedures/tech-stack-switch.md",
     "pyproject.toml",
     "scripts/local_quality_gate.py",
     "scripts/steering_lint.py",
@@ -132,7 +135,9 @@
     "docs/procedures/template-distribution.md",
     "scripts/build_template_distribution.py",
     "tests/distribution/test_template_distribution.py",
+    "tests/procedures/test_derived_customization.py",
     "tests/procedures/test_derived_project_rollout.py",
+    "tests/procedures/test_tech_stack_neutrality.py",
     "tests/procedures/test_template_distribution_procedure.py"
   ],
   "forbidden_prefixes": [
