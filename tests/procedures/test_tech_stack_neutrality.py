@@ -6,7 +6,8 @@
 ``docs/procedures/tech-stack-switch.md`` の付録「AWS を使う場合の例」の1か所に集約する。
 
 このテストは正典の既定を守るためのもので、配布しない(``distribution/template-manifest.json`` の
-``include_paths`` に入れない)。派生プロジェクトが技術スタックを切り替えた後は成り立たないため。
+``forbidden_paths`` に入れ、``required_paths`` に入れた手順書とあわせてビルダーが検査する)。
+派生プロジェクトが技術スタックを切り替えた後は成り立たないため。
 """
 
 from __future__ import annotations
@@ -26,7 +27,6 @@ AGENTS = ROOT / "AGENTS.md"
 SWITCH = ROOT / "docs" / "procedures" / "tech-stack-switch.md"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
 SKILLS = ROOT / ".claude" / "skills"
-THIS_TEST = "tests/procedures/test_tech_stack_neutrality.py"
 
 # AWS を指す語。lambda(Python の構文)は対象にしない
 AWS_TERMS = re.compile(
@@ -225,12 +225,6 @@ def test_post_create_installs_harness_tools_only() -> None:
     assert not AWS_TERMS.search(text)
     for tool in ("uv tool install ruff", "uv tool install basedpyright"):
         assert tool in text
-
-
-def test_switch_procedure_is_distributed_and_this_test_is_not() -> None:
-    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    assert "docs/procedures/tech-stack-switch.md" in data["include_paths"]
-    assert THIS_TEST not in data["include_paths"]
 
 
 # --- pyproject.toml -----------------------------------------------------------

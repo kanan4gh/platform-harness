@@ -4,7 +4,8 @@
 宣言する場所がないことが分かった(https://github.com/kanan4gh/project-uroboros-neo/issues/57)。
 
 正典の雛形と手順書を守るためのテストで、配布しない(``distribution/template-manifest.json`` の
-``include_paths`` に入れない)。派生が差分を記録したり配布物を外したりすると成り立たないため。
+``forbidden_paths`` に入れ、``required_paths`` に入れた雛形・手順書とあわせてビルダーが検査する)。
+派生が差分を記録したり配布物を外したりすると成り立たないため。
 一覧の path の不足と参照切れは検出するが、外したときに落ちる検査までは証明しない。
 """
 
@@ -203,13 +204,6 @@ def test_rollout_separates_derived_changes_from_upstream_updates(version: int) -
     # 正典専用のこのテストは、記録を書いた派生で落ちる
     assert f"`{THIS_TEST}`等）は、派生へ取り込まず`Exclude`とする" in phase2
     assert "**正典で改名されたpath**" in phase2
-
-
-def test_new_documents_are_distributed_and_this_test_is_not() -> None:
-    include = include_paths()
-    assert "docs/derived-deviations.md" in include
-    assert "docs/procedures/derived-customization.md" in include
-    assert THIS_TEST not in include
 
 
 # --- ワークフローの改名 -------------------------------------------------------

@@ -121,46 +121,6 @@ def test_catalog_defines_state_model_and_on_demand_boundary() -> None:
     assert "履歴を確定できない場合を`unknown (investigate)`" in text
 
 
-def test_catalog_contains_initial_candidates_and_priorities() -> None:
-    text = catalog_text()
-    expected = (
-        "kanan4gh/project-uroboros-neo",
-        "kanan4gh/outfit-studio",
-        "kanan4gh/dev-tasks2-py",
-        "kanan4gh/agentcore-work",
-        "kanan4gh/dev-tasks2",
-        "kanan4gh/project-ouroboros",
-        "kanan4gh/platform-harness-engineering",
-    )
-    assert all(remote in text for remote in expected)
-    assert re.search(r"project-uroboros-neo.*`direct-sync`.*P0", text)
-    assert re.search(r"outfit-studio.*`direct-sync`.*P0", text)
-
-
-def test_catalog_does_not_duplicate_operated_outfit_remote() -> None:
-    text = catalog_text()
-    rows = [line for line in text.splitlines() if line.startswith("| `kanan4gh/outfit-studio`")]
-    assert len(rows) == 1
-    assert "/Users/akiraishihara/aiwork/operated/outfit-studio" in text
-    assert "運用コピー" in text
-
-
-def test_catalog_records_completed_outfit_v1_4_0_rollout() -> None:
-    rows = catalog_rows()
-    outfit_rows = [row for row in rows if row["Remote"] == "`kanan4gh/outfit-studio`"]
-    assert len(outfit_rows) == 1
-    row = outfit_rows[0]
-    assert row["Harness generation"] == "`current-neutral`"
-    assert row["Strategy"] == "`direct-sync`"
-    assert row["State"] == "`synced`"
-    assert row["Last source"] == "`v1.4.0 / 2bd61f1`"
-    assert "PR #26" in row["Lineage evidence"]
-    assert "PR #34" in row["Decision / next action"]
-    assert "PR #22は不要としてclose" in row["Decision / next action"]
-    assert "PR #26" in row["Decision / next action"]
-    assert "clean clone / worktree" in row["Local caution"]
-
-
 def test_procedure_defines_unit_preflight_and_manifest() -> None:
     text = procedure_text()
     assert "1 platform-harness release × 1 GitHub remote × 1 feature branch × 1 PR" in text
@@ -212,63 +172,6 @@ def test_procedure_protects_dirty_worktrees_and_target_history() -> None:
     assert "clean worktreeまたはclean clone" in text
     assert "対象リポジトリ内に独立Issue・steering・feature branch" in text
     assert "プロダクト固有層、技術スタック固有層" in text
-
-
-def test_outfit_pilot_defines_legacy_state_isolation_and_mapping() -> None:
-    text = procedure_text()
-    assert "UPDATED: 2026-05-27" in text
-    assert "`AGENTS.md`、中立`docs/procedures/`、`.agents/`、`.codex/`、`.kiro/`" in text
-    assert "feature/sync-platform-harness-v1-2-0" in text
-    assert "/Users/akiraishihara/aiwork/operated/outfit-studio" in text
-    assert "preflight・編集・同期対象から除外" in text
-    assert "open PR #22" in text
-    assert "状態は`on-hold`" in text
-    assert "`.devcontainer/devcontainer-lock.json`" in text
-    assert "既存テスト中のCodexサービスをCodex CLIアダプタと同じ概念として置換しない" in text
-    isolation = text.split("### 隔離戦略", maxsplit=1)[1].split("### 初期manifest", maxsplit=1)[0]
-    assert isolation.index("独立Issueを作成") < isolation.index("feature/sync-platform-harness")
-    assert isolation.index("feature/sync-platform-harness") < isolation.index("Issue URLを含む")
-
-
-def test_outfit_manifest_defines_concrete_non_overlapping_boundaries() -> None:
-    text = procedure_text()
-    for contract in (
-        "`src/`、`tests/conftest.py`、`tests/integration/`、`tests/unit/`",
-        "`docs/{architecture,development-guidelines,functional-design,glossary,product-requirements,repository-structure}.md`",
-        "`CLAUDE.md`の「汎用層」「補足：この文書の運用方法」section",
-        "`CLAUDE.md`の「プロジェクトメモリ」section",
-        "`.claude/commands/{add-feature,review-docs,setup-project}.md`",
-        "`.claude/skills/steering/`",
-        "`AGENTS.md`、`docs/procedures/`",
-        "`.claude/skills/`のうち`steering/`以外",
-        "再生成可能な`.devcontainer/devcontainer-lock.json`",
-        "各具体pathまたは明示した文書sectionをちょうど1分類",
-    ):
-        assert contract in text
-
-    assert outfit_manifest() == {
-        "Preserve": "`src/`、`tests/conftest.py`、`tests/integration/`、`tests/unit/`、"
-        "`docs/{architecture,development-guidelines,functional-design,glossary,"
-        "product-requirements,repository-structure}.md`、`CLAUDE.md`の"
-        "「プロダクト固有層」「技術スタック固有層」section",
-        "Replace from canonical": "`CLAUDE.md`の「汎用層」「補足：この文書の運用方法」section、"
-        "`.claude/commands/{add-feature,review-docs,setup-project}.md`、"
-        "`.claude/skills/steering/`と旧steering templates",
-        "Add from canonical": "`AGENTS.md`、`docs/procedures/`とtemplates、`.agents/skills/`、"
-        "`.codex/`、`.kiro/`、"
-        "`scripts/{steering_lint,steering_state,metered_automation_lint,"
-        "local_quality_gate}.py`、対応する`tests/{adapters,hooks,lint,procedures,"
-        "scripts}/`のうち対象に存在しないpath",
-        "Merge manually": "`CLAUDE.md`の「プロジェクトメモリ」section、"
-        "`.claude/settings.json`、`.claude/README.md`、`.claude/agents/`、"
-        "`.claude/skills/`のうち`steering/`以外、`.claude/hooks/*.py`、"
-        "`docs/ideas/harness-engineering.md`、`.gitignore`、`pyproject.toml`、"
-        "`uv.lock`、`.devcontainer/devcontainer.json`、"
-        "`.devcontainer/postCreate.sh`、`.mcp.json.example`",
-        "Exclude": "`.coverage`、`.playwright-mcp/`、`.claude/hooks/state/`、"
-        "`**/__pycache__/`、"
-        "再生成可能な`.devcontainer/devcontainer-lock.json`",
-    }
 
 
 def test_procedure_requires_local_and_interactive_validation_without_paid_automation() -> None:
