@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "source_repository": "kanan4gh/platform-harness",
   "include_paths": [
     ".agents/skills/add-feature/SKILL.md",
@@ -206,5 +206,55 @@
       "old": "6. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。",
       "new": "6. [platform-harnessの派生プロジェクト台帳](https://github.com/kanan4gh/platform-harness/blob/main/docs/derived-projects.md)を別の台帳更新PRで更新する。"
     }
-  ]
+  ],
+  "zones": {
+    "harness": {
+      "paths": [
+        "CLAUDE.md",
+        "docs/external-automation-policy.md"
+      ],
+      "prefixes": [
+        ".agents/",
+        ".claude/",
+        ".codex/",
+        ".github/",
+        ".kiro/",
+        ".steering/example/",
+        "docs/procedures/",
+        "scripts/",
+        "tests/adapters/",
+        "tests/automation/",
+        "tests/hooks/",
+        "tests/lint/",
+        "tests/procedures/",
+        "tests/scripts/"
+      ]
+    },
+    "mixed": {
+      "paths": [
+        ".devcontainer/devcontainer.json",
+        ".devcontainer/postCreate.sh",
+        ".gitignore",
+        ".mcp.json.example",
+        "AGENTS.md",
+        "README.md",
+        "docs/derived-deviations.md",
+        "docs/harness-guide.md",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "prefixes": []
+    },
+    "project": {
+      "paths": [
+        "docs/architecture.md",
+        "docs/development-guidelines.md",
+        "docs/functional-design.md",
+        "docs/glossary.md",
+        "docs/product-requirements.md",
+        "docs/repository-structure.md"
+      ],
+      "prefixes": []
+    }
+  }
 }
