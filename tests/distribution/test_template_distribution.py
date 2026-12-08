@@ -16,11 +16,10 @@ import pytest
 ROOT = Path(__file__).parents[2]
 SCRIPT = ROOT / "scripts" / "build_template_distribution.py"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
-STEERING_IGNORE_BLOCK = (
-    "\n# ステアリング作業ディレクトリはテンプレート複製対象外\n"
-    ".steering/*\n"
-    "!.steering/example/\n"
-)
+# 正典だけにある .gitignore の行。replace_exact_once が配布物から消すことを確かめる。
+# 正典の .gitignore は .steering/ を除外しない(過去のステアリングを配布しないのは
+# include_paths の許可リストの役割)ため、フィクスチャもその前提に合わせる
+CANONICAL_ONLY_IGNORE_BLOCK = "\n# canonical-only\n/canonical-only/\n"
 
 
 def load_module() -> ModuleType:
@@ -69,7 +68,7 @@ def write_manifest(path: Path, **overrides: object) -> Path:
             {
                 "path": ".gitignore",
                 "kind": "replace_exact_once",
-                "old": STEERING_IGNORE_BLOCK,
+                "old": CANONICAL_ONLY_IGNORE_BLOCK,
                 "new": "\n",
             },
             {
@@ -95,7 +94,7 @@ def source_repository(tmp_path: Path) -> tuple[Path, str]:
     git(repository, "config", "user.email", "distribution@example.com")
     git(repository, "remote", "add", "origin", "https://github.com/example/canonical.git")
     (repository / ".gitignore").write_text(
-        "__pycache__/\n" + STEERING_IGNORE_BLOCK,
+        "__pycache__/\n" + CANONICAL_ONLY_IGNORE_BLOCK,
         encoding="utf-8",
     )
     steering = repository / ".steering" / "example"
@@ -208,7 +207,7 @@ def test_build_uses_tagged_blobs_applies_transforms_and_preserves_mode(
 
     assert build(source=source, manifest=manifest, output=output) == source_commit
 
-    assert STEERING_IGNORE_BLOCK not in (output / ".gitignore").read_text(encoding="utf-8")
+    assert (output / ".gitignore").read_text(encoding="utf-8") == "__pycache__/\n\n"
     assert (output / "procedure.md").read_text(encoding="utf-8") == (
         "# Public procedure\n\nKept.\n"
     )
