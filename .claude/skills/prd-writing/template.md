@@ -50,7 +50,7 @@
 
 ## 機能要件
 
-<!-- 機能(F1)・受け入れ条件(F1-AC1)・非機能要件(NFR-1)の ID の付け方と安定性の規則は、prd-writing スキル(SKILL.md)の「受け入れ条件の ID」に従う -->
+<!-- 機能(F1)・受け入れ条件(F1-AC1)・非機能要件(NFR-1)の ID の付け方と安定性の規則は、prd-writing スキル(`.claude/skills/prd-writing/SKILL.md`)の「PRD の ID」に従う -->
 
 ### コア機能(MVP)
 
