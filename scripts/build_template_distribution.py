@@ -18,6 +18,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = PROJECT_ROOT / "distribution" / "template-manifest.json"
 METADATA_PATH = ".platform-harness-source.json"
 TAG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+SCHEMA_VERSION = 2
+# 配布物の各ファイルの持ち主。harness はハーネス、project はプロジェクト、
+# mixed は1ファイルに両方の内容があるもの(後続の作業で分ける)
+ZONE_NAMES = ("harness", "mixed", "project")
 
 
 class DistributionError(ValueError):
@@ -34,6 +38,12 @@ class Transformation:
 
 
 @dataclass(frozen=True)
+class ZoneDeclaration:
+    paths: tuple[str, ...]
+    prefixes: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Manifest:
     schema_version: int
     source_repository: str
@@ -42,6 +52,9 @@ class Manifest:
     forbidden_paths: tuple[str, ...]
     forbidden_prefixes: tuple[str, ...]
     transformations: tuple[Transformation, ...]
+    zones: dict[str, ZoneDeclaration]
+    # include_paths の各パスが属するゾーン名
+    path_zones: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -125,6 +138,85 @@ def _load_transformation(value: object, *, index: int) -> Transformation:
     raise DistributionError(f"transformations[{index}] has unsupported kind: {kind}")
 
 
+def _load_zones(
+    value: object, *, include_paths: tuple[str, ...]
+) -> tuple[dict[str, ZoneDeclaration], dict[str, str]]:
+    """Read zone declarations and assign every included path to exactly one zone."""
+    data = _require_object(value, label="zones")
+    if set(data) != set(ZONE_NAMES):
+        raise DistributionError(f"zones keys must be {sorted(ZONE_NAMES)}")
+    declarations: dict[str, ZoneDeclaration] = {}
+    for name in ZONE_NAMES:
+        zone = _require_object(data[name], label=f"zones.{name}")
+        if set(zone) != {"paths", "prefixes"}:
+            raise DistributionError(f"zones.{name} keys must be ['paths', 'prefixes']")
+        paths = _require_string_list(zone["paths"], label=f"zones.{name}.paths")
+        prefixes = _require_string_list(
+            zone["prefixes"], label=f"zones.{name}.prefixes"
+        )
+        for path in paths:
+            _validate_relative_path(path, label=f"zones.{name}.paths")
+        for prefix in prefixes:
+            # ディレクトリ単位の宣言に限る。文字列の前方一致だと、"docs/a" が
+            # "docs/ab.md" にも当たってしまうため
+            if not prefix.endswith("/"):
+                raise DistributionError(
+                    f"zones.{name}.prefixes must end with '/': {prefix!r}"
+                )
+            _validate_prefix(prefix, label=f"zones.{name}.prefixes")
+        declarations[name] = ZoneDeclaration(paths=paths, prefixes=prefixes)
+
+    included = set(include_paths)
+    unknown_paths = sorted(
+        path
+        for declaration in declarations.values()
+        for path in declaration.paths
+        if path not in included
+    )
+    if unknown_paths:
+        raise DistributionError(
+            f"zone paths are not included: {', '.join(unknown_paths)}"
+        )
+    unused_prefixes = sorted(
+        prefix
+        for declaration in declarations.values()
+        for prefix in declaration.prefixes
+        if not any(path.startswith(prefix) for path in include_paths)
+    )
+    if unused_prefixes:
+        raise DistributionError(
+            f"zone prefixes match no included path: {', '.join(unused_prefixes)}"
+        )
+
+    # 最長一致にはしない。どのパスも、ちょうど1つの宣言に当たらなければならない
+    path_zones: dict[str, str] = {}
+    unassigned: list[str] = []
+    ambiguous: list[str] = []
+    for path in include_paths:
+        matches = [
+            name
+            for name, declaration in declarations.items()
+            for entry in (*declaration.paths, *declaration.prefixes)
+            if path == entry or (entry.endswith("/") and path.startswith(entry))
+        ]
+        if not matches:
+            unassigned.append(path)
+        elif len(matches) > 1:
+            ambiguous.append(path)
+        else:
+            path_zones[path] = matches[0]
+    if unassigned:
+        raise DistributionError(
+            f"included paths have no zone: {', '.join(unassigned)}"
+        )
+    if ambiguous:
+        raise DistributionError(
+            "included paths belong to more than one zone declaration: "
+            + ", ".join(ambiguous)
+        )
+    return declarations, path_zones
+
+
 def load_manifest(path: Path) -> Manifest:
     """Read and validate the distribution manifest."""
     try:
@@ -140,11 +232,12 @@ def load_manifest(path: Path) -> Manifest:
         "forbidden_paths",
         "forbidden_prefixes",
         "transformations",
+        "zones",
     }
     if set(data) != expected_keys:
         raise DistributionError(f"manifest keys must be {sorted(expected_keys)}")
-    if data.get("schema_version") != 1:
-        raise DistributionError("manifest schema_version must be 1")
+    if data.get("schema_version") != SCHEMA_VERSION:
+        raise DistributionError(f"manifest schema_version must be {SCHEMA_VERSION}")
     source_repository = _require_string(
         data.get("source_repository"), label="source_repository"
     )
@@ -197,14 +290,17 @@ def load_manifest(path: Path) -> Manifest:
         raise DistributionError(
             f"transformation paths are not included: {', '.join(missing_transforms)}"
         )
+    zones, path_zones = _load_zones(data.get("zones"), include_paths=include_paths)
     return Manifest(
-        schema_version=1,
+        schema_version=SCHEMA_VERSION,
         source_repository=source_repository,
         include_paths=include_paths,
         required_paths=required_paths,
         forbidden_paths=forbidden_paths,
         forbidden_prefixes=forbidden_prefixes,
         transformations=transformations,
+        zones=zones,
+        path_zones=path_zones,
     )
 
 

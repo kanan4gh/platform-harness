@@ -121,13 +121,14 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 - `Exclude`は読み取り・コピー・コミットが不要な実行時資産を含む。秘密情報の内容を記録しない。
 - manifest変更が承認済み計画を実質的に変える場合は、design / tasklistへ理由を記録して再承認する。
 - manifestでは各具体pathまたは明示した文書sectionをちょうど1分類へ割り当てる。親directoryを分類する場合は例外subpathを同じ行で除外し、別分類との包含・重複を残さない。
+- **分類の初期案は、配布物の各pathの持ち主（ゾーン）から導く。** 配布物の各pathのゾーン（ハーネス・プロジェクト・混在）は、同期元releaseの`distribution/template-manifest.json`の`zones`で確認する。所属の一覧の正はmanifestであり、manifestにない対応を推測で足さない。ゾーンと分類の対応、混在ゾーンのファイルの統合の仕方は、`derived-customization.md`の「想定済みの差分」に従う。派生ごとの記録との優先関係は、下の「派生固有差分の記録の使い方」に従う。
 - **正典で削除されたpath**は、派生で変えていなければ`Replace`とし、行に「正典で削除（対象からも削除）」と書く。**正典で改名されたpath**は、派生で変えていなければ、旧pathを`Replace`（「新pathへ改名（旧pathを削除）」と書く）、新pathを`Add`とする。どちらも派生で変えていれば`Merge manually`とする。
-- 対象にだけあり、正典から配布されたことのないpath（`src/`、`tests/app/`等）は`Preserve`とする。記録は要らず、G2の対象にもならない。
+- 対象にだけあり、正典から配布されたことのないpath（`src/`、`tests/app/`等）は`Preserve`とする。プロジェクトの持ち物だが、配布物ではないため、manifestの`zones`には宣言されていない。記録は要らず、G2の対象にもならない。
 - 配布物に含まれない正典専用のファイル（`distribution/`、`tests/distribution/`、`tests/procedures/test_derived_customization.py`等）は、派生へ取り込まず`Exclude`とする。配布の範囲は、同期元releaseの`distribution/template-manifest.json`の`include_paths`で確認する。たとえば`test_derived_customization.py`は正典の記録が空であることを検査するため、派生に入れると、差分を記録した時点で品質ゲートが落ちる。
 
 ### 派生固有差分の記録の使い方
 
-- `docs/derived-deviations.md`の各行と、`derived-customization.md`の「想定済みの差分」を、manifestの分類の**初期案**にする。同じ対象が両方にあれば、派生の判断である`docs/derived-deviations.md`の行を優先する。正典の変更と競合する場合はG2で裁定し、結果を同じ同期PRで記録へ反映する。
+- `docs/derived-deviations.md`の各行と、ゾーンから導いた分類（`derived-customization.md`の「想定済みの差分」）を、manifestの分類の**初期案**にする。同じ対象が両方にあれば、派生の判断である`docs/derived-deviations.md`の行を優先する。正典の変更と競合する場合はG2で裁定し、結果を同じ同期PRで記録へ反映する。
 - 種類が`削除`の行は`Preserve`（ない状態を保つ）とする。親directoryを`Replace`または`Add`に分類するときは、外したpathを同じ行で例外にし、同期で復活させない。
 - 派生側で配布物を変更・削除した差分が、記録にも「想定済みの差分」にもなければ、意図した差分か取り込み漏れかを推測で決めず、`Merge manually`としてG2で裁定する。正典側の更新だけによる差分には当てはめない。
 - **`docs/derived-deviations.md`自体は、対象にない初回だけ`Add`、以後は`Preserve`とする。`Replace`しない**（正典の空の雛形で置き換えると、派生の記録が失われるため）。

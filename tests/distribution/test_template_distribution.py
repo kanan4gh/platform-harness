@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -46,9 +47,36 @@ def git(repository: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
+def zones(
+    *,
+    harness_paths: list[str] | None = None,
+    harness_prefixes: list[str] | None = None,
+    mixed_paths: list[str] | None = None,
+    project_paths: list[str] | None = None,
+    project_prefixes: list[str] | None = None,
+) -> dict[str, dict[str, list[str]]]:
+    """フィクスチャの include_paths を3つのゾーンへ分ける宣言(引数で一部を差し替える)。"""
+    return {
+        "harness": {
+            "paths": ["script.sh"] if harness_paths is None else harness_paths,
+            "prefixes": [".steering/example/"]
+            if harness_prefixes is None
+            else harness_prefixes,
+        },
+        "mixed": {
+            "paths": [".gitignore"] if mixed_paths is None else mixed_paths,
+            "prefixes": [],
+        },
+        "project": {
+            "paths": ["procedure.md"] if project_paths is None else project_paths,
+            "prefixes": [] if project_prefixes is None else project_prefixes,
+        },
+    }
+
+
 def write_manifest(path: Path, **overrides: object) -> Path:
     data: dict[str, object] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "source_repository": "example/canonical",
         "include_paths": [
             ".gitignore",
@@ -77,6 +105,7 @@ def write_manifest(path: Path, **overrides: object) -> Path:
                 "marker": "\n## Internal appendix\n",
             },
         ],
+        "zones": zones(),
     }
     data.update(overrides)
     path.write_text(
@@ -216,7 +245,7 @@ def test_build_uses_tagged_blobs_applies_transforms_and_preserves_mode(
         (output / builder.METADATA_PATH).read_text(encoding="utf-8")
     )
     assert metadata == {
-        "manifest_version": 1,
+        "manifest_version": 2,
         "publisher_repository": "example/publisher",
         "publisher_revision": "a" * 40,
         "source_commit": source_commit,
@@ -331,6 +360,7 @@ def test_build_rejects_missing_included_path(tmp_path: Path) -> None:
             "procedure.md",
             "script.sh",
         ],
+        zones=zones(project_paths=["missing.md", "procedure.md"]),
     )
 
     with pytest.raises(builder.DistributionError, match="absent from source"):
@@ -406,6 +436,99 @@ def test_manifest_rejects_unsafe_contract(
         builder.load_manifest(manifest)
 
 
+def test_manifest_assigns_every_included_path_to_its_zone(tmp_path: Path) -> None:
+    manifest = builder.load_manifest(write_manifest(tmp_path / "manifest.json"))
+
+    assert manifest.path_zones == {
+        ".gitignore": "mixed",
+        ".steering/example/tasklist.md": "harness",
+        "procedure.md": "project",
+        "script.sh": "harness",
+    }
+
+
+@pytest.mark.parametrize(
+    ("zone_overrides", "message"),
+    [
+        ({"project_paths": []}, "have no zone: procedure.md"),
+        (
+            {"project_paths": ["procedure.md", "script.sh"]},
+            "belong to more than one zone declaration: script.sh",
+        ),
+        (
+            {"harness_prefixes": ["../", ".steering/example/"]},
+            "not a normalized",
+        ),
+        (
+            {"project_prefixes": [".steering/example/"]},
+            "belong to more than one zone declaration: .steering/example/tasklist.md",
+        ),
+        (
+            {"harness_paths": ["script.sh", "tasklist.md"]},
+            "zone paths are not included: tasklist.md",
+        ),
+        (
+            {"harness_prefixes": [".steering/example/", "src/"]},
+            "zone prefixes match no included path: src/",
+        ),
+        ({"harness_prefixes": [".steering/example"]}, "must end with '/'"),
+    ],
+)
+def test_manifest_rejects_paths_outside_exactly_one_zone(
+    tmp_path: Path, zone_overrides: dict[str, list[str]], message: str
+) -> None:
+    manifest = write_manifest(tmp_path / "manifest.json", zones=zones(**zone_overrides))
+
+    with pytest.raises(builder.DistributionError, match=re.escape(message)):
+        builder.load_manifest(manifest)
+
+
+def test_manifest_rejects_unknown_or_missing_zone_names(tmp_path: Path) -> None:
+    declared = zones()
+    declared["other"] = declared.pop("project")
+    manifest = write_manifest(tmp_path / "manifest.json", zones=declared)
+
+    with pytest.raises(builder.DistributionError, match="zones keys must be"):
+        builder.load_manifest(manifest)
+
+
+def test_manifest_rejects_zone_with_unknown_keys(tmp_path: Path) -> None:
+    declared: dict[str, object] = dict(zones())
+    declared["mixed"] = {"paths": [".gitignore"], "prefixes": [], "note": "K"}
+    manifest = write_manifest(tmp_path / "manifest.json", zones=declared)
+
+    with pytest.raises(builder.DistributionError, match=r"zones\.mixed keys must be"):
+        builder.load_manifest(manifest)
+
+
+def test_manifest_rejects_previous_schema_version(tmp_path: Path) -> None:
+    manifest = write_manifest(tmp_path / "manifest.json", schema_version=1)
+
+    with pytest.raises(builder.DistributionError, match="schema_version must be 2"):
+        builder.load_manifest(manifest)
+
+
+def test_build_rejects_path_without_zone_and_writes_nothing(tmp_path: Path) -> None:
+    source, _source_commit = source_repository(tmp_path)
+    manifest = write_manifest(
+        tmp_path / "manifest.json", zones=zones(mixed_paths=[])
+    )
+    output = tmp_path / "output"
+
+    with pytest.raises(builder.DistributionError, match="have no zone"):
+        build(source=source, manifest=manifest, output=output)
+
+    assert not output.exists()
+    assert [path.name for path in tmp_path.iterdir() if "staging" in path.name] == []
+
+
+def test_real_manifest_zones_cover_include_paths() -> None:
+    manifest = builder.load_manifest(MANIFEST)
+
+    assert set(manifest.path_zones) == set(manifest.include_paths)
+    assert set(manifest.path_zones.values()) == set(builder.ZONE_NAMES)
+
+
 def test_build_rejects_symlink_included_by_manifest(tmp_path: Path) -> None:
     source, _source_commit = source_repository(tmp_path)
     link = source / "link"
@@ -422,6 +545,7 @@ def test_build_rejects_symlink_included_by_manifest(tmp_path: Path) -> None:
             "procedure.md",
             "script.sh",
         ],
+        zones=zones(harness_paths=["link", "script.sh"]),
     )
 
     with pytest.raises(builder.DistributionError, match="not a regular file"):

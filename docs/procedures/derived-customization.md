@@ -71,24 +71,35 @@
 |---|---|---|
 | 配布されたpathを外した | `.devcontainer/`を外した | する |
 | 配布されたファイルを変えた | 外したアダプタに合わせて`scripts/metered_automation_policy.json`を直した | する |
-| 想定済みの差分（下の表）のうち`Preserve` | setup-projectで`docs/architecture.md`を書いた | しない |
+| 想定済みの差分（下の節）のうち`Preserve`のもの（プロジェクトゾーンのファイルと、混在ゾーンのうち派生の内容を保つ部分） | setup-projectで`docs/architecture.md`を書いた | しない |
 | 切り替えチェックリストの順2で、どの派生も行う変更と、それに伴う`uv.lock`の更新 | `pyproject.toml`の`name`・`description`と、basedpyrightの`include`へのアプリのディレクトリの追加 | しない |
-| 想定済みの差分（下の表）のうち`Merge manually`で、上の行に当たらないもの | `pyproject.toml`にlintの除外を足した | 変えた内容を記録する |
+| 想定済みの差分（下の節）のうち`Merge manually`のもの（混在ゾーンのファイル）の変更で、上の行に当たらないもの | `pyproject.toml`にlintの除外を足した | 変えた内容を記録する |
 | 正典にないpathを足した | `src/`、`tests/app/`、プロダクトの設定ファイル | しない（正典と比べる対象がない） |
 
 ### 想定済みの差分
 
-派生が書き換える前提で配布しているものと、同期時の分類の初期案である。正典の更新が届くように、派生ごとの記録ではなく、この手順書に置く。
+派生が書き換える前提で配布しているもの（プロジェクトゾーンと混在ゾーンのファイル）と、同期時の分類の初期案である。正典の更新が届くように、派生ごとの記録ではなく、この手順書に置く。
 
-| 対象 | 同期時の分類 |
+**配布物の各ファイルがどのゾーンに属するかの正は、同期元releaseの`distribution/template-manifest.json`の`zones`である。** この手順書にはゾーンの所属（pathの一覧）を書かない。ゾーンから、同期時の分類の初期案を次のとおり導く。
+
+| ゾーン | 意味 | 同期時の分類の初期案 |
+|---|---|---|
+| ハーネス（`harness`） | ハーネスの持ち物。派生では変えない前提 | Replace（対象にないときはAdd） |
+| プロジェクト（`project`） | プロジェクトの持ち物。派生が書く前提 | Preserve |
+| 混在（`mixed`） | 1つのファイルに、ハーネスとプロジェクトの内容がある。正典の改善で分けていく | Merge manually（下の統合の規則に従う） |
+
+- 派生で変えたファイルは、ゾーンにかかわらず`docs/derived-deviations.md`の記録が優先する。記録がない派生の変更の扱いは、`docs/procedures/derived-project-rollout.md`の「派生固有差分の記録の使い方」に従う
+- 対象にだけあり、正典から配布されたことのないpath（`src/`など）もプロジェクトの持ち物である。配布物ではないためmanifestには宣言せず、展開手順の規則で`Preserve`とする
+
+混在ゾーンのファイルの統合の規則は次のとおりである。ここにないファイルは、正典の更新と派生の変更をG2で統合する。
+
+| 対象 | 統合の仕方 |
 |---|---|
-| `README.md` | Preserve |
-| `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md`、`docs/glossary.md` | Preserve |
+| `README.md` | 派生の内容を保つ（Preserve） |
 | `AGENTS.md`の「プロダクト固有層」 | Preserve。ただし「永続的ドキュメント一覧」は、実際のファイルに合わせるためMerge manually |
 | `AGENTS.md`の「技術スタック固有層」のうち記入欄2つ（プロダクトの技術スタック、プロダクトの確認コマンド） | Preserve。「ハーネスの道具」と「ハーネスの必須コマンド」は正典に合わせる |
 | `docs/derived-deviations.md` | 派生にない初回だけAdd、以後はPreserve（Replaceしない） |
-| `pyproject.toml`、`.gitignore`、`.devcontainer/`、`.mcp.json.example`、`docs/harness-guide.md` | Merge manually |
-| `uv.lock` | Merge manually（`pyproject.toml`を統合した後、`uv lock`で作り直す） |
+| `uv.lock` | `pyproject.toml`を統合した後、`uv lock`で作り直す |
 
 ### 書式
 
