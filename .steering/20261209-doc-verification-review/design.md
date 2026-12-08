@@ -103,6 +103,12 @@ add-feature 手順のステップ4に、確認方法の4つ目の区分「文書
 | `tests/procedures/test_derived_project_rollout.py` | D3 の5件と補助関数 `outfit_manifest` を削除 |
 | `tests/procedures/test_derived_customization.py`・`tests/procedures/test_tech_stack_neutrality.py` | B2・B5 を削除（使われなくなる補助・定数も削除） |
 
+**実装での変更（tasklist.md に理由を記録）**:
+
+- `tests/procedures/test_derived_project_rollout.py` の補助関数 `outfit_manifest` は、残すテストが使うため削除しない
+- 段3の指摘で `.claude/README.md`（段4の説明）を対象に加え、`docs/procedures/validate-implementation.md` に、文書レビューの条件の判定の優先を足した
+- 手順書から `docs/external-automation-policy.md` へのパスの参照を外し、名前だけにした（外してよい配布物の表の参照元の検査に合わせるため）
+
 ## 検証方針
 
 - **自動テスト**: 段1（pytest・ruff・basedpyright）と最終ゲート。件数 685 → 678 を確認する
