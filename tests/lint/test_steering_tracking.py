@@ -20,9 +20,11 @@ TRACKED_STEERING_PATHS = (
     ".steering/20991231-new-work/requirements.md",
     ".steering/20991231-new-work/acceptance-record.md",
     ".steering/example/tasklist.md",
+    # 蒸留レポート。distill 手順は過去のレポートを読むため、履歴として追跡する
+    # (配布しないのは manifest の forbidden_prefixes `.steering/distill-` の役割)
+    ".steering/distill-20991231.md",
 )
-# 入れ子の作業ツリー内のステアリングは、引き続き親リポジトリから無視される
-NESTED_WORKTREE_STEERING = ".claude/worktrees/feature+example/.steering/20991231-new-work/tasklist.md"
+# 入れ子の作業ツリー内が引き続き無視されることは test_worktree_scan_exclusion.py が確かめる
 
 
 def is_ignored(relative_path: str) -> bool:
@@ -47,7 +49,3 @@ def is_ignored(relative_path: str) -> bool:
 def test_dated_steering_files_are_not_ignored() -> None:
     for path in TRACKED_STEERING_PATHS:
         assert not is_ignored(path), f"{path} が無視対象になっている(git add -f が必要になる)"
-
-
-def test_steering_inside_nested_worktree_stays_ignored() -> None:
-    assert is_ignored(NESTED_WORKTREE_STEERING)
