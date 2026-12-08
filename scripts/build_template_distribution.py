@@ -12,7 +12,8 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Sequence
+from types import MappingProxyType
+from typing import Mapping, Sequence
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = PROJECT_ROOT / "distribution" / "template-manifest.json"
@@ -52,9 +53,10 @@ class Manifest:
     forbidden_paths: tuple[str, ...]
     forbidden_prefixes: tuple[str, ...]
     transformations: tuple[Transformation, ...]
-    zones: dict[str, ZoneDeclaration]
+    # 読み取り専用(MappingProxyType)。frozen の Manifest を後から書き換えさせない
+    zones: Mapping[str, ZoneDeclaration]
     # include_paths の各パスが属するゾーン名
-    path_zones: dict[str, str]
+    path_zones: Mapping[str, str]
 
 
 @dataclass(frozen=True)
@@ -299,8 +301,8 @@ def load_manifest(path: Path) -> Manifest:
         forbidden_paths=forbidden_paths,
         forbidden_prefixes=forbidden_prefixes,
         transformations=transformations,
-        zones=zones,
-        path_zones=path_zones,
+        zones=MappingProxyType(zones),
+        path_zones=MappingProxyType(path_zones),
     )
 
 
