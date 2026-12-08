@@ -142,12 +142,6 @@
   ],
   "transformations": [
     {
-      "path": ".gitignore",
-      "kind": "replace_exact_once",
-      "old": "\n# ステアリング作業ディレクトリはテンプレート複製対象外\n.steering/*\n!.steering/example/\n",
-      "new": "\n"
-    },
-    {
       "path": "AGENTS.md",
       "kind": "replace_exact_once",
       "old": "- **derived-projects.md** - 派生プロジェクト台帳\n",
