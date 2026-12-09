@@ -18,7 +18,7 @@
 **判定理由**:
 
 - 基準1: 満たさない。ステアリングの文書の形（節の構成、PRD の ID による参照、ステアリングの中だけのキー）を新しく決める。新規依存はない
-- 基準2: 満たさない。テスト以外の変更対象は11ファイル（テンプレート3、手順書3、アダプタ2、見本3。一覧は design.md の決定1〜6）
+- 基準2: 満たさない。テスト以外の変更対象は計画時11ファイル: `docs/procedures/templates/{requirements,design,tasklist}.md`、`docs/procedures/{add-feature,steering,validate-implementation}.md`、`.claude/commands/add-feature.md`、`.kiro/agents/implementation-validator.md`、`.steering/example/{requirements,design,tasklist}.md`。段3・段4の指摘対応で3ファイル（`AGENTS.md`、`docs/procedures/review-docs.md`、`.kiro/agents/doc-reviewer.md`）が加わり14ファイル
 - 基準3: 満たさない。テンプレートと手順書（add-feature・steering・validate-implementation）が定める書き方・検証の観点そのものを変える（記録例外に当たらない）
 - 基準4: 満たす。steering_lint・steering_state が読む部分（必須ファイル、Issue URL、軽量パスの宣言行、tasklist の状態・振り返り）は変えない。旧形式のステアリングは引き続き有効で、検証もできる
 
