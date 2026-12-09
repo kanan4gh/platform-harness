@@ -69,7 +69,7 @@ Stopフックによる応答終了ブロックは使用しない。Claude Code�
 2. `.steering/[YYYYMMDD]-[task-name]/`を作成する
 3. 関連する永続ドキュメントと既存パターンを読む
 4. 通常パスでは`requirements.md / design.md / tasklist.md`、軽量パスでは`requirements.md / tasklist.md`を作る
-5. requirementsへIssue URL、使用ハーネス、パス判定を記録する。**通常パス・軽量パスのどちらでも**基準4項目それぞれの判定結果を記録する
+5. requirementsへIssue URL、使用ハーネス、パス判定、G3の要否、対象(PRDのIDと版)、範囲の差分、確認方法を記録する。**通常パス・軽量パスのどちらでも**基準4項目それぞれの判定結果を記録する。requirementsとdesignはテンプレートの差分形式で書き、永続文書を書き写さない(designは決定事項だけ、実装の順序はtasklistだけに書く)
 6. tasklistの状態を`active`として、タイムゾーン付き日時と使用ハーネスを記録する
 7. tasklistをadd-featureの消化ステップごとに排他的なフェーズへ分ける
 

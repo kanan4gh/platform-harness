@@ -147,9 +147,9 @@ def test_template_records_the_judgement_for_both_paths() -> None:
     assert "## パス判定（**通常パス・軽量パスのどちらでも必ず記載する**" in text
     # 「非適用ならセクションごと削除」という旧運用が復活したら落とす
     assert "非適用の場合はこのセクションを削除する" not in text
-    assert "の手順書とテンプレート)の更新が不要" in text
-    assert "**記録例外**" in text
-    assert "変更の実体が対象文書の外にあり" in text
+    # 対象文書の一覧と記録例外の条件は書き写さず、add-feature ステップ4の基準3を参照する(WP-F)
+    assert "3. 対象文書の更新が不要" in text
+    assert "記録例外" in text
     assert "**判定理由**" in text
     # steering lint の LIGHTWEIGHT_PATTERN が依存する行形式を壊さない
     assert "- **軽量パス**: {適用 / 非適用}" in text

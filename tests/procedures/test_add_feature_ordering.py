@@ -323,7 +323,8 @@ def test_acceptance_criteria_verification_methods_are_planned_without_a_new_gate
         assert "人の確認が必要な項目" in step8
         assert "マージ前の人の確認で不合格だった場合" in step8
     template = REQUIREMENTS_TEMPLATE.read_text(encoding="utf-8")
-    assert "(確認方法:" in template
+    # 差分形式(WP-F)では、確認方法は受け入れ条件のキーごとの表で書く
+    assert "## 確認方法" in template
     assert "## 人の確認が必要な項目" in PR_TEMPLATE.read_text(encoding="utf-8")
 
 
