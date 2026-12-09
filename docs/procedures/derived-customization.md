@@ -33,12 +33,12 @@
 | 対象 | 外すと落ちる検査、または外さない理由 |
 |---|---|
 | `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの。`scripts/`と`tests/`には有料自動化lintの対象も含まれる |
-| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。落ちるのは`tests/procedures/test_lightweight_path_criteria.py`（文書一覧）だけである。外すと、`AGENTS.md`の文書一覧、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書と`docs/procedures/derived-project-rollout.md`からの参照を除く）。方針を変えたいときは、正典へ提案する |
+| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書と`docs/procedures/derived-project-rollout.md`からの参照を除く）。方針を変えたいときは、正典へ提案する |
 | `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/hooks/`の収集などが落ちる |
 | `README.md` | 中身は書き換えてよい。外すと有料自動化lintが落ちる |
 | `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。`tests/automation/test_workflow_structure.py`と`tests/procedures/test_add_feature_ordering.py`が落ちる |
 | `.steering/example/` | ステアリングの記入例。`tests/procedures/test_add_feature_ordering.py`が落ちる |
-| `docs/derived-deviations.md` | 差分の記録場所。`tests/procedures/test_lightweight_path_criteria.py`（文書一覧）が落ちる |
+| `docs/derived-deviations.md` | 差分の記録場所。外しても落ちる検査はないが、この手順書と`docs/procedures/derived-project-rollout.md`の同期の手順が使う |
 
 ### 理由があれば外せるもの
 
@@ -49,11 +49,11 @@
 | `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラーで、既定では無効） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
 | `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_kiro_adapter.py`、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
-| `docs/harness-guide.md` | 残す（中身は書き換えてよい） | 有料自動化lint、`tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | `README.md`。`docs/procedures/tech-stack-switch.md`のチェックリストの該当行は変えず、対象外と読み替える |
-| `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint、`tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
-| `docs/glossary.md` | 残す（setup-projectで書く） | `tests/procedures/test_lightweight_path_criteria.py`（文書一覧） | 上の行と同じ |
+| `docs/harness-guide.md` | 残す（中身は書き換えてよい） | 有料自動化lint | `README.md`。`docs/procedures/tech-stack-switch.md`のチェックリストの該当行は変えず、対象外と読み替える |
+| `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
+| `docs/glossary.md` | 残す（setup-projectで書く） | なし | 上の行と同じ |
 
-文書一覧の検査は、`docs/`直下のMarkdownファイルと`AGENTS.md`の「永続的ドキュメント一覧」が完全に一致するかを調べる。文書を外すときは一覧の行を消し、足すときは行を足す。
+`docs/`直下の文書を足す・外すとき、`AGENTS.md`などハーネスのファイルは直さない。`docs/`直下のMarkdownは、そのままadd-feature手順の軽量パス基準3の対象文書になる。
 
 有料自動化lintが落ちるときは、外したpathだけを`include_paths`から消す。**残っている指示面のpathは消さず、`exclude_paths`も増やさない**（除外を増やす条件は`docs/external-automation-policy.md`に従う）。
 
@@ -96,7 +96,6 @@
 | 対象 | 統合の仕方 |
 |---|---|
 | `README.md` | 派生の内容を保つ（Preserve） |
-| `AGENTS.md`の「プロダクト固有層」 | Preserve。ただし「永続的ドキュメント一覧」は、実際のファイルに合わせるためMerge manually |
 | `AGENTS.md`の「技術スタック固有層」のうち記入欄2つ（プロダクトの技術スタック、プロダクトの確認コマンド） | Preserve。「ハーネスの道具」と「ハーネスの必須コマンド」は正典に合わせる |
 | `docs/derived-deviations.md` | 派生にない初回だけAdd、以後はPreserve（Replaceしない） |
 | `uv.lock` | `pyproject.toml`を統合した後、`uv lock`で作り直す |

@@ -149,12 +149,6 @@
     {
       "path": "AGENTS.md",
       "kind": "replace_exact_once",
-      "old": "- **derived-projects.md** - 派生プロジェクト台帳\n",
-      "new": ""
-    },
-    {
-      "path": "AGENTS.md",
-      "kind": "replace_exact_once",
       "old": "ツール層の考え方は `docs/ideas/harness-engineering.md` のツール層セクションを参照。",
       "new": "ツール層の考え方は [platform-harnessのharness-engineering.md](https://github.com/kanan4gh/platform-harness/blob/main/docs/ideas/harness-engineering.md) のツール層セクションを参照。"
     },

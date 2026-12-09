@@ -1,12 +1,11 @@
 """Contracts for the lightweight-path criteria and how the path judgement is surfaced.
 
 Criterion 3 decides whether a change may take the low-cost path, so its wording, its
-record-only exception and the document list it points at must stay in sync across the
+record-only exception and the documents it applies to must stay in sync across the
 neutral procedure, the Claude adapter, the requirements template and the spec validator
 (see GitHub issue #40).
 """
 
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
@@ -15,10 +14,6 @@ NEUTRAL = ROOT / "docs" / "procedures" / "add-feature.md"
 CLAUDE_ADAPTER = ROOT / ".claude" / "commands" / "add-feature.md"
 TEMPLATE = ROOT / "docs" / "procedures" / "templates" / "requirements.md"
 VALIDATOR = ROOT / "docs" / "procedures" / "validate-implementation.md"
-
-DOC_LIST_HEADING = "### 永続的ドキュメント一覧（`docs/`）"
-LISTED_DOC_PATTERN = re.compile(r"^- \*\*([\w.-]+\.md)\*\*", re.MULTILINE)
-
 
 def workflow_files() -> tuple[Path, Path]:
     """中立手順書とClaudeアダプタ。基準の契約は両方に同一で存在する必要がある。"""
@@ -38,29 +33,13 @@ def step_section(path: Path, number: str) -> str:
     return "\n".join(lines[start:])
 
 
-def listed_persistent_docs() -> set[str]:
-    """AGENTS.md プロダクト固有層が列挙する永続ドキュメントのファイル名。"""
-    text = AGENTS.read_text(encoding="utf-8")
-    # 見出しの改名・移動で ValueError になると失敗理由が読めないため、先にガードする
-    assert DOC_LIST_HEADING in text, f"AGENTS.md に {DOC_LIST_HEADING} が見つからない"
-    start = text.index(DOC_LIST_HEADING)
-    end_heading = "### 記憶層の運用"
-    assert end_heading in text[start:], f"AGENTS.md に {end_heading} が見つからない"
-    end = text.index(end_heading, start)
-    return set(LISTED_DOC_PATTERN.findall(text[start:end]))
-
-
-def actual_persistent_docs() -> set[str]:
-    """`docs/` 直下に実在するMarkdownファイル名(サブディレクトリは対象外)。"""
-    return {path.name for path in (ROOT / "docs").glob("*.md")}
-
-
 def test_criterion3_names_the_documents_it_applies_to() -> None:
     plan = step_section(NEUTRAL, "4")
     assert "対象文書の更新が不要" in plan
     # 正典・アダプタ・テンプレートを取りこぼすと、方針の書き換えが基準3を素通りする
     assert "`AGENTS.md`(SDDプロセス正典)と、各ハーネスアダプタの規範記述" in plan
-    assert "AGENTS.md プロダクト固有層が列挙する" in plan
+    # 一覧に頼らず docs/ 直下で決まる定義にする(派生が文書を足しても AGENTS.md を直さない)
+    assert "`docs/` 直下の**永続ドキュメント**" in plan
     assert "`docs/procedures/templates/` の**テンプレート**" in plan
 
 
@@ -170,19 +149,3 @@ def test_validator_applies_the_same_criterion_including_the_exception() -> None:
     assert "通常パスへ昇格すべき乖離" in text
     # 旧・無限定の基準列挙が残っていないこと
     assert "`docs/` 更新不要" not in text
-
-
-def test_agents_document_list_matches_the_docs_directory() -> None:
-    """一覧と実態が食い違うと基準3の判定対象が不定になる。双方向で固定する。"""
-    listed = listed_persistent_docs()
-    actual = actual_persistent_docs()
-
-    assert listed, "AGENTS.md の永続ドキュメント一覧が読み取れていない"
-    assert listed - actual == set(), f"一覧にあるが docs/ に無い: {sorted(listed - actual)}"
-    assert actual - listed == set(), f"docs/ にあるが一覧に無い: {sorted(actual - listed)}"
-
-
-def test_agents_states_the_list_drives_the_path_judgement() -> None:
-    text = AGENTS.read_text(encoding="utf-8")
-    assert "軽量パス基準3" in text
-    assert "一覧と実態が食い違うとパス判定が不定になる" in text

@@ -8,7 +8,7 @@
 - 台帳登録だけで展開を開始しない。G0でユーザーが対象remoteを指定する。
 - 対象リポジトリ内に独立Issue・steering・feature branchを作り、実行・承認・履歴を対象remoteへ閉じ込める。
 - dirtyな既存checkoutを清掃・stash・上書きして移行を始めない。最新baseからclean worktreeまたはclean cloneを用意する。
-- プロダクト固有層、技術スタック固有層、ハーネス固有差分を正典コピーで暗黙に上書きしない。
+- プロダクトの情報（永続的ドキュメント）、技術スタック固有層、ハーネス固有差分を正典コピーで暗黙に上書きしない。
 - GitHub Actions自動run、GitHub APIに依存する自動同期、有料LLM headless modeを必須経路にしない。
 
 ## 実行主体と権限
@@ -132,13 +132,13 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 - 種類が`削除`の行は`Preserve`（ない状態を保つ）とする。親directoryを`Replace`または`Add`に分類するときは、外したpathを同じ行で例外にし、同期で復活させない。
 - 派生側で配布物を変更・削除した差分が、記録にも「想定済みの差分」にもなければ、意図した差分か取り込み漏れかを推測で決めず、`Merge manually`としてG2で裁定する。正典側の更新だけによる差分には当てはめない。
 - **`docs/derived-deviations.md`自体は、対象にない初回だけ`Add`、以後は`Preserve`とする。`Replace`しない**（正典の空の雛形で置き換えると、派生の記録が失われるため）。
-- 初回の`Add`では、`AGENTS.md`の「永続的ドキュメント一覧」への行の追加（`Merge manually`）を同じ同期で行う。片方だけでは`tests/procedures/test_lightweight_path_criteria.py`が落ちる。雛形を追加した後、初回に確認した差分をその表へ追記する。
+- 初回の`Add`では、雛形を追加した後、初回に確認した差分をその表へ追記する。
 
 ## フェーズ3: 移行または直接同期
 
 ### Direct sync
 
-`current-neutral`な対象では、同期元releaseと対象の共通正典ファイルを比較し、manifestに記載した差分だけを取り込む。既存のプロダクト固有層・技術スタック固有層を丸ごとplatform-harness版へ置換しない。
+`current-neutral`な対象では、同期元releaseと対象の共通正典ファイルを比較し、manifestに記載した差分だけを取り込む。既存の技術スタック固有層と永続的ドキュメントを丸ごとplatform-harness版へ置換しない。
 
 ### 任意ワークフローの改名（`steering-lint.yml` → `local-quality-gate.yml`）
 
@@ -151,8 +151,8 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ### Migrate then sync
 
-1. 旧正典からプロダクト固有層・技術スタック固有層を抽出する。
-2. 中立`AGENTS.md`へ汎用層と保持した固有層を配置する。
+1. 旧正典からプロダクト固有の情報と技術スタック固有の設定を抽出する。
+2. 中立`AGENTS.md`へ汎用層と技術スタック固有層を配置し、プロダクトの情報は永続的ドキュメント（概要はPRD）へ移す。
 3. `docs/procedures/`とtemplatesを導入する。
 4. 旧ハーネス資産を中立手順を参照する薄いアダプタへ移行する。
 5. 必要なClaude / Codex / Kiroアダプタと決定論的品質ゲートを導入する。
@@ -237,7 +237,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ### 移行順序
 
-1. outfit固有層を旧CLAUDE.mdから抽出して新AGENTS.mdのプロダクト固有層・技術スタック固有層へ配置する。
+1. outfit固有の設定を旧CLAUDE.mdから抽出し、技術スタックは新AGENTS.mdの技術スタック固有層へ、プロダクトの情報は永続的ドキュメントへ配置する。
 2. 中立`docs/procedures/`とtemplatesを導入する。
 3. Claude資産を薄いアダプタへ更新し、既存権限・hooksをG2の裁定どおり統合する。
 4. Codexアダプタを導入する。

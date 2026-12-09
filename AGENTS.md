@@ -7,7 +7,7 @@
 # 汎用層（AIエージェントとの協働原則）
 
 <!-- SOURCE: github.com/kanan4gh/platform-harness -->
-<!-- UPDATED: 2026-07-28 (Stopフックを廃止し、steeringライフサイクル状態・通常/完了lint・明示対象の単一最終ゲートへ移行) -->
+<!-- UPDATED: 2026-12-10 (プロダクトの情報と文書の列挙を本書から外し、記憶層の運用を汎用層へ移した。プロダクトの情報は永続的ドキュメントに書く) -->
 <!-- 他のリポジトリへの移植時: このセクションはそのままコピーする -->
 
 ## スペック駆動開発の基本原則
@@ -53,8 +53,8 @@
 作業ごとに `.steering/[YYYYMMDD]-[タスク名]/` を作成:
 
 - `requirements.md`: 今回の要求内容（関連IssueのURLを必ず記載）
-- `design.md`: 実装アプローチ
-- `tasklist.md`: 具体的なタスクリスト
+- `design.md`: 今回の決定事項(選んだ案・理由・却下案。永続文書の構成は書き写さない)
+- `tasklist.md`: 具体的なタスクリスト(実装の順序はここだけに書く)
 
 **通常パスは上記3ファイル、軽量パスは `design.md` を省略した2ファイル**とする。軽量パスは add-feature 手順の適用基準4項目をすべて満たす場合にのみ選択でき、`requirements.md` に `- **軽量パス**: 適用` の宣言行を置く。**判定結果(基準4項目それぞれ)は通常パス・軽量パスのどちらでも `requirements.md` の「パス判定」セクションに記録し、add-feature 手順ステップ4.5で選択したパスにかかわらずユーザーへ提示する**(設計判断が発生しないことが適用条件のため、設計の記述は requirements.md の「対象」と「範囲の差分」で足りる)。基準と判定手順の正は `docs/procedures/add-feature.md` ステップ4にある。
 
@@ -74,7 +74,7 @@ steering 手順の実体は `docs/procedures/steering.md`(テンプレートは 
 
 #### 品質ゲートと実機受け入れ
 
-- **必須の正**: `uv run python3 scripts/local_quality_gate.py`で、テスト・lint・型検査・steering規律・外部有料自動化の再混入をローカル検証する
+- **必須の正**: `uv run python3 scripts/local_quality_gate.py`で、テスト・lint・型検査・steering規律・外部有料自動化の再混入をローカル検証する(外部自動化の方針と検査範囲の正は `docs/external-automation-policy.md`)
 - **作業状態**: tasklist.mdの`active / paused / complete`をsteering手順で遷移する。通常の応答終了は状態変更ではなく、意図的な中断だけを`paused`と中断記録で表す
 - **通常/完了lint**: 作業中は通常lintが正当な未完了を許容し、PR前のローカル品質ゲートは明示対象だけ`complete`を要求する
 - **GitHub Actions**: 自動起動しない任意の手動ミラーであり、成功をPR完了の必須証拠にしない
@@ -101,7 +101,7 @@ steering 手順の実体は `docs/procedures/steering.md`(テンプレートは 
 - **development-guidelines.md** - 開発ガイドライン
 - **glossary.md** - ユビキタス言語定義
 
-プロダクトによって不要なものは省略し、必要なものを追加してよい。実際の構成はプロダクト固有層で定義する。
+置き場は `docs/` 直下とする。プロダクトによって不要なものは省略し、必要なものを追加してよい。追加する文書も `docs/` 直下に置き、本書への登録は要らない(`docs/` 直下のMarkdownは、add-feature 手順の軽量パス基準3の対象文書になる)。プロダクトの情報(概要・目的・利用者等)は本書に書かず、これらの永続的ドキュメント(概要は `product-requirements.md`)に書く。
 
 追加例:
 - **game-design.md** - ゲームメカニクス・レベル設計（ゲーム開発の場合）
@@ -113,7 +113,7 @@ steering 手順の実体は `docs/procedures/steering.md`(テンプレートは 
 特定の開発作業における「今回何をするか」を定義:
 
 - `requirements.md`: 今回の作業の要求内容
-- `design.md`: 変更内容の設計（軽量パス適用時は省略する）
+- `design.md`: 今回の決定事項（軽量パス適用時は省略する）
 - `tasklist.md`: タスクリスト
 
 `.steering/` の作業ディレクトリは Git で追跡し、履歴として保持する(`.gitignore` の例やツールの既定で除外して履歴を失わない)。
@@ -163,51 +163,13 @@ SDDプロセスの各手順(steering / distill / add-feature / review-docs / val
 - 作業ごとに新規作成
 - 履歴として保持
 
----
-
-# プロダクト固有層
-
-<!-- 他のリポジトリへの移植時: このセクションをプロダクトの情報に書き換える -->
-
-## プロダクト固有設定
-
-### 永続的ドキュメント一覧（`docs/`）
-
-推奨セットをすべて採用:
-
-- **product-requirements.md** - プロダクト要求定義書
-- **functional-design.md** - 機能設計書
-- **architecture.md** - 技術仕様書
-- **repository-structure.md** - リポジトリ構造定義書
-- **development-guidelines.md** - 開発ガイドライン
-- **glossary.md** - ユビキタス言語定義
-
-本プロダクト固有の追加:
-
-- **harness-guide.md** - ハーネス運用ガイド
-- **external-automation-policy.md** - 外部自動化ポリシー（禁止する非対話LLM実行と検査範囲の正典）
-- **derived-deviations.md** - 派生プロジェクトが正典から意図的に変えた箇所の記録（正典では空の雛形）
-- **derived-projects.md** - 派生プロジェクト台帳
-
-推奨セット以外に必要なドキュメントがあればここに追記する。
-
-**この一覧は add-feature 手順の軽量パス基準3（対象文書の更新が不要）の判定対象そのものである。** `docs/` 直下にドキュメントを追加・削除したら必ずこの一覧も更新する（一覧と実態が食い違うとパス判定が不定になる。両者の一致は `tests/procedures/test_lightweight_path_criteria.py` が検証する）。
-
-### 記憶層の運用
+## 記憶層の運用
 
 セッションをまたぐ知見は、使用中ハーネスが提供する記憶機能に記録する(自作の `memory/` ディレクトリは作らない。具体的な機構はハーネスアダプタが定義する)。ハーネスが記憶機能を提供しない場合は、`.steering/` の振り返りへの記録で代替する。
 
 - **書くべきもの**: セッションをまたいで必要になるユーザー決定・まだドキュメント化されていない作業方針
 - **書かないもの**: リポジトリが既に記録しているもの(コード・docs/・git履歴・.steering/)
 - `/distill` が分類した「プロジェクト内知見」は、セッション横断で有用なものに限り保存を提案する
-
-### 初回セットアップ
-
-1. このテンプレートを使用
-2. `AGENTS.md` のプロダクト固有層をプロダクトに合わせて書き換える(技術スタック固有層の記入欄はまだ書き換えない)
-3. `/setup-project` で永続的ドキュメント作成（対話的に6つ作成）
-4. `docs/architecture.md` で決めた技術スタックに合わせ、`docs/procedures/tech-stack-switch.md` に従って技術スタック固有層と関連ファイルを切り替える(`/add-feature` で1つの作業として行う)
-5. `/add-feature [機能]` で機能実装
 
 ---
 
@@ -285,20 +247,21 @@ uv run python3 scripts/local_quality_gate.py  # 必須の単一ローカル品�
 
 # 補足：この文書の運用方法
 
-AGENTS.mdはSDDプロセスの正典であり、3層構造になっています。ハーネス固有の運用差分は各ハーネスのアダプタファイル(Claude Code の `CLAUDE.md` 等)が定義します。状況に応じて以下のように運用してください。
+AGENTS.mdはSDDプロセスの正典であり、汎用層と技術スタック固有層からなります。プロダクトの情報は本書に書かず、永続的ドキュメント(`docs/`。概要はPRD)に書きます。ハーネス固有の運用差分は各ハーネスのアダプタファイル(Claude Code の `CLAUDE.md` 等)が定義します。状況に応じて以下のように運用してください。
 
 ### 新しいプロダクトを始めるとき
 
 1. このテンプレートリポジトリを "Use this template" で複製する
-2. **汎用層はそのまま残す**
-3. **プロダクト固有層**を新しいプロダクトの情報に書き換える
-4. **技術スタック固有層**の記入欄を、新しい技術スタックの情報に書き換える(setup-project で architecture.md を承認した後。`docs/procedures/tech-stack-switch.md`)
+2. **汎用層はそのまま残す**。プロダクトの情報は本書に書かない
+3. `/setup-project` で永続的ドキュメントを作る（対話的に6つ作成。プロダクトの概要はPRDに書く）
+4. **技術スタック固有層**の記入欄を、`docs/architecture.md` で決めた技術スタックに合わせて書き換え、関連ファイルを切り替える(setup-project で architecture.md を承認した後。`docs/procedures/tech-stack-switch.md` に従い、`/add-feature` で1つの作業として行う)
+5. `/add-feature [機能]` で機能実装
 
 ### 技術スタックを変更するとき
 
 - **技術スタック固有層だけ**書き換える(「ハーネスの道具」と「ハーネスの必須コマンド」は残し、記入欄を書き換える)
 - 関連ファイル(`pyproject.toml`、`.devcontainer/`、`.mcp.json.example` 等)は `docs/procedures/tech-stack-switch.md` のチェックリストに従って直す
-- 汎用層・プロダクト固有層はそのまま
+- 汎用層と永続的ドキュメントはそのまま
 
 ### ハーネスを換装・併用するとき
 
@@ -317,5 +280,5 @@ AGENTS.mdはSDDプロセスの正典であり、3層構造になっています�
 ### チームで使うとき
 
 - 汎用層は `platform-harness` リポジトリを正典として共有する
-- プロダクト固有層・技術スタック固有層は各リポジトリで管理する
+- 技術スタック固有層と、プロダクトの情報(永続的ドキュメント)は各リポジトリで管理する
 - 新メンバーは `platform-harness` から汎用層をコピーしてプロジェクトに参加する

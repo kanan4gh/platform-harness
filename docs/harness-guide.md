@@ -54,11 +54,7 @@ postCreate.sh が自動実行され、以下がインストールされます:
 - uv（Pythonパッケージマネージャー）
 - ruff・basedpyright
 
-### 3. AGENTS.md のプロダクト固有層をカスタマイズ
-
-`AGENTS.md` のプロダクト固有層をプロダクトに合わせて書き換えます(ハーネス固有の運用を変える場合のみアダプタファイルも調整します)。技術スタック固有層の記入欄は、まだ書き換えません。技術スタックは次の setup-project で `docs/architecture.md` を承認したときに決まるためです(setup-project の品質ゲートは、記入欄のままでもハーネスの道具だけで動きます)。
-
-### 4. プロジェクトをセットアップ
+### 3. プロジェクトをセットアップ
 
 選択したAIコーディングエージェントでsetup-projectを実行します。呼び出し方は各アダプタを参照してください。
 
@@ -66,13 +62,13 @@ postCreate.sh が自動実行され、以下がインストールされます:
 /setup-project
 ```
 
-対話的に `docs/` 以下の6つのドキュメントを作成します。`feature/setup-project` ブランチ上で、承認したドキュメントごとにコミットし、最後にローカル品質ゲートを実行し、確認のうえpush・PR作成を行います(GitHub Issueとステアリングは作りません)。手順3のAGENTS.mdのカスタマイズを未コミットのまま実行した場合は、ブランチ作成の直後に独立のコミットになります。手順の正は `docs/procedures/setup-project.md` です。
+対話的に `docs/` 以下の6つのドキュメントを作成します。プロダクトの情報(概要・目的等)は `AGENTS.md` に書かず、これらのドキュメント(概要はPRD)に書きます。AGENTS.md の技術スタック固有層の記入欄は、まだ書き換えません(技術スタックは setup-project で `docs/architecture.md` を承認したときに決まり、品質ゲートは記入欄のままでもハーネスの道具だけで動きます)。`feature/setup-project` ブランチ上で、承認したドキュメントごとにコミットし、最後にローカル品質ゲートを実行し、確認のうえpush・PR作成を行います(GitHub Issueとステアリングは作りません)。ハーネスのアダプタのカスタマイズ等を未コミットのまま実行した場合は、ブランチ作成の直後に独立のコミットになります。手順の正は `docs/procedures/setup-project.md` です。
 
-### 5. 技術スタックを切り替える
+### 4. 技術スタックを切り替える
 
 setup-project のPRをマージした後、`docs/architecture.md` で決めた技術スタックに合わせて、`docs/procedures/tech-stack-switch.md` のチェックリストに従い、AGENTS.md の技術スタック固有層の記入欄と関連ファイル(`pyproject.toml`、`.devcontainer/`、`.mcp.json.example` 等)を書き換えます。add-feature で1つの作業(GitHub Issue とステアリング)として行います。クラウド等を使う場合の例も同じ手順書の付録にあります。
 
-### 6. 配布物を外す・変えるとき
+### 5. 配布物を外す・変えるとき
 
 配布物は残すのが既定です。外すときは、`docs/procedures/derived-customization.md` の判断基準と修正箇所の一覧に従います。正典から意図的に変えた箇所は `docs/derived-deviations.md` に記録し、次に正典の新しい版を取り込むときに使います(記録する範囲も同じ手順書にあります)。
 
