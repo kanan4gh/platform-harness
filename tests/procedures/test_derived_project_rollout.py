@@ -171,7 +171,7 @@ def test_procedure_protects_dirty_worktrees_and_target_history() -> None:
     assert "dirtyな既存checkoutを清掃・stash・上書きして移行を始めない" in text
     assert "clean worktreeまたはclean clone" in text
     assert "対象リポジトリ内に独立Issue・steering・feature branch" in text
-    assert "プロダクト固有層、技術スタック固有層" in text
+    assert "プロダクトの情報（永続的ドキュメント）、技術スタック固有層" in text
 
 
 def test_procedure_requires_local_and_interactive_validation_without_paid_automation() -> None:

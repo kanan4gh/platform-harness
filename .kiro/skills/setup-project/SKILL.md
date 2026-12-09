@@ -11,4 +11,4 @@ description: テンプレート複製直後に6つの永続ドキュメントを
 
 - 各文書の作成後、選択肢（承認して次へ／修正を指示する／スキップ）を明示して回答を待つ。承認済みドキュメントの訂正と、push・PR作成の前の確認も、選択肢を明示して回答を待つ
 - 作成ガイドは現時点では`.claude/skills/`配下のprd-writing / functional-design / architecture-design / repository-structure / development-guidelines / glossary-creationにある。内容は中立なので、各SKILL.md・guide.md・template.mdを読んで使用する
-- ルート`AGENTS.md`のプロダクト固有層と技術スタック固有層を前提に文書を具体化する
+- ルート`AGENTS.md`の推奨セット（文書の名前と置き場）に従って文書を作る。プロダクトの情報は`AGENTS.md`に書かず、各文書（概要はPRD）に書く

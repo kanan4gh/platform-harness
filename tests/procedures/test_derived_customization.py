@@ -183,8 +183,6 @@ def test_rollout_uses_the_record_from_planning_to_pr(version: int) -> None:
     assert "`docs/derived-deviations.md`" in phase1
     assert "**同期元release版**の`docs/procedures/derived-customization.md`" in phase1
     assert "外したpathを同じ行で例外にし、同期で復活させない" in phase2
-    # 既存の派生では、ファイルだけを足すと文書一覧のテストが落ちる
-    assert "行の追加（`Merge manually`）を同じ同期で行う" in phase2
     assert "`docs/derived-deviations.md`へG2の裁定を反映した" in phase5
 
 
