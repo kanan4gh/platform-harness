@@ -15,6 +15,7 @@ CLAUDE_ADAPTER = ROOT / ".claude" / "commands" / "add-feature.md"
 TEMPLATE = ROOT / "docs" / "procedures" / "templates" / "requirements.md"
 VALIDATOR = ROOT / "docs" / "procedures" / "validate-implementation.md"
 
+
 def workflow_files() -> tuple[Path, Path]:
     """中立手順書とClaudeアダプタ。基準の契約は両方に同一で存在する必要がある。"""
     return (NEUTRAL, CLAUDE_ADAPTER)

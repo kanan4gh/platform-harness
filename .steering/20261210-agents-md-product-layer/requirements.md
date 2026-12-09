@@ -18,14 +18,14 @@ AGENTS.md から「プロダクト固有層」と「永続的ドキュメント�
 **判定理由**（満たさない項目はその理由、記録例外を使った項目はその内容を書く）:
 
 - 基準1: 満たす。節の削除と移動、参照の追従だけで、新しい依存や仕組みは入れない(`docs/project/` の新しい規則も入れない。design.md 決定5)
-- 基準2: 満たさない。テストを除いて11ファイル: `AGENTS.md`、`docs/procedures/add-feature.md`、`docs/procedures/validate-implementation.md`、`docs/procedures/derived-customization.md`、`docs/procedures/derived-project-rollout.md`、`docs/procedures/distill.md`、`docs/procedures/setup-project.md`、`docs/harness-guide.md`、`.claude/commands/setup-project.md`、`.kiro/skills/setup-project/SKILL.md`、`distribution/template-manifest.json`(`transformations` の1件だけ)。テストは `tests/procedures/test_lightweight_path_criteria.py`、`test_derived_project_rollout.py`、`test_distill_procedure.py`、`test_derived_customization.py`
+- 基準2: 満たさない。テストを除いて12ファイル: `AGENTS.md`、`docs/procedures/add-feature.md`、`docs/procedures/validate-implementation.md`、`docs/procedures/derived-customization.md`、`docs/procedures/derived-project-rollout.md`、`docs/procedures/distill.md`、`docs/procedures/setup-project.md`、`docs/harness-guide.md`、`.claude/commands/setup-project.md`、`.claude/commands/add-feature.md`(段3の指摘で追加)、`.kiro/skills/setup-project/SKILL.md`、`distribution/template-manifest.json`(`transformations` の1件だけ)。テストは `tests/procedures/test_lightweight_path_criteria.py`、`test_derived_project_rollout.py`、`test_distill_procedure.py`、`test_derived_customization.py`
 - 基準3: 満たさない。AGENTS.md の構成そのもの(層と節)と、基準3の「対象文書」の定義(手順書の方針)を変える。記録例外には当たらない
 - 基準4: 満たす。AGENTS.md の見出しを読むコードはない(`scripts/` を確認。読むのは `test_lightweight_path_criteria.py` だけで、この作業で更新する)。配布 manifest の変換は、なくなる行を消す変換を1件消すだけで、形式は変えない
 
 ## G3受け入れの要否判定
 
 - **判定**: 不要
-- **理由**: アダプタで変えるのは `.claude/commands/setup-project.md` と `.kiro/skills/setup-project/SKILL.md` の本文の手順記述だけで、frontmatter・ファイル名・配置・`.claude/settings.json`・フックは変えない。add-feature ステップ4の「アダプタ本文の手順記述だけを書き換えた変更」に当たる
+- **理由**: アダプタで変えるのは `.claude/commands/setup-project.md`・`.claude/commands/add-feature.md`・`.kiro/skills/setup-project/SKILL.md` の本文の手順記述だけで、frontmatter・ファイル名・配置・`.claude/settings.json`・フックは変えない。add-feature ステップ4の「アダプタ本文の手順記述だけを書き換えた変更」に当たる
 
 ## 背景
 

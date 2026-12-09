@@ -63,7 +63,7 @@
 ### 決定9: derived 系の手順書は、一覧の保守の記述を消し、移行の規則は E3 に申し送る
 
 - **決定**:
-  - derived-customization: 修正箇所の一覧から「`test_lightweight_path_criteria.py`(文書一覧)」を外し、文書一覧の検査の段落を「文書を足す・外すとき、AGENTS.md などハーネスのファイルは直さない」に改める。統合の規則の表の「`AGENTS.md`の「プロダクト固有層」」の行は削除する。外すと落ちる検査は、配布物で1つずつ外して確かめ直す(S-AC4 と同じ一時コピーで行う)
+  - derived-customization: 修正箇所の一覧から「`test_lightweight_path_criteria.py`(文書一覧)」を外し、文書一覧の検査の段落を「文書を足す・外すとき、AGENTS.md などハーネスのファイルは直さない」に改める。統合の規則の表の「`AGENTS.md`の「プロダクト固有層」」の行は、旧版の AGENTS.md を持つ派生のための移行の規則（Merge manually。中身を永続的ドキュメントへ移してから節を消す）に置き換える（段3の指摘。E3 を待たずに同期しても派生のプロダクトの情報を失わないため）。外すと落ちる検査は、配布物で1つずつ外して確かめ直す(S-AC4 と同じ一時コピーで行う)
   - derived-project-rollout: 初回 `Add` の「一覧への行の追加」を削除する。「プロダクト固有層」の語は、新しい AGENTS.md を指す箇所を「プロダクトの情報(永続的ドキュメント)」に直す。Outfit パイロットの初期 manifest(232行)は、outfit の旧 `CLAUDE.md` に実在する節の名前なので残す。移行順序(240行)の配置先は新しい形に直す
   - distill: 展開完了記録の「残したプロダクト固有層」を「残した技術スタック固有層・アダプタ差分」に直す
 - **理由**: v1.11.0 は E1〜E3 をまとめて出すので、E1 と E3 の間の版で派生が同期することはない。既存の派生の AGENTS.md にあるプロダクト固有層の移し方は E3 の移行手順で決める
@@ -82,13 +82,15 @@ v1.10.0 以前の AGENTS.md を持つ派生(task3b など)が v1.11.0 を取り�
 
 1. **プロダクト固有層の中身の移し先**: 派生が書き足した内容(task3b の「プロダクト概要」7行など)を、PRD(`docs/product-requirements.md`)など該当する永続的ドキュメントへ移してから、節を消す。PRD にすでに同じ事実があれば移さずに消す
 2. **永続的ドキュメント一覧の行**: 派生が足した行・消した行は、そのまま消してよい(`docs/` 直下の実ファイルが対象文書になる)。派生が足した文書の説明は、必要ならその文書の冒頭へ移す
-3. **記憶層の運用・初回セットアップ**: 派生で変えていなければ正典どおり置き換わる。変えていれば、差分を `docs/derived-deviations.md` の記録と照らす
-4. **同期の分類**: AGENTS.md は mixed のままなので、プロダクト固有層の削除は「正典の更新」として Merge manually で扱う。derived-customization の統合の規則から「プロダクト固有層は Preserve」の行を消したため、E3 で旧版からの移行の分類を明記する
+3. **記憶層の運用・初回セットアップ**: 派生で変えていなければ正典どおり置き換わる。変えていれば、移した先(汎用層・補足)は同期で正典に合わせる節になったため、Merge manually で扱い、差分を `docs/derived-deviations.md` の記録と照らす(段3の指摘)
+4. **同期の分類**: AGENTS.md は mixed のままなので、プロダクト固有層の削除は Merge manually で扱う。derived-customization の統合の規則に、移行の規則を1行だけ置いた（中身を永続的ドキュメントへ移してから節を消す）。E3 で移行手順として詳しくする
 5. **テスト**: 派生の `test_lightweight_path_criteria.py` は、正典の版で置き換えれば文書一覧の検査がなくなる。派生で一覧の検査を直していた場合は、その記録を消す
 6. **初回 `Add` の記述**: `derived-deviations.md` を初めて取り込む派生で、一覧の行を足す必要はなくなった
+7. **tech-stack-switch.md 30行**: 「`uv run pytest tests/procedures`（文書一覧等の整合）」の文書一覧の検査はこの作業で削除した。E2 で文言を直す（段3の指摘。E2 の範囲のため E1 では変えない）
 
 ### 参照を残す箇所(S-AC5 の例外)
 
+- `docs/procedures/derived-customization.md` の統合の規則に置いた移行の規則の行: 旧版の AGENTS.md の節名(段3の指摘で追加)
 - `docs/procedures/derived-project-rollout.md` の Outfit パイロット初期 manifest: outfit の旧 `CLAUDE.md` の節名(実在する名前)
 - `docs/procedures/tech-stack-switch.md` 30行の「文書一覧等の整合」: 除外の範囲(E2)。E2 で直す
 - `.steering/` と `docs/ideas/`: 履歴・構想のため対象外

@@ -63,18 +63,24 @@ _記録なし_
 
 ## フェーズ4: 4段検証（ステップ6）
 
-- [ ] 段1: 静的検証
-  - [ ] `uv run pytest`
-  - [ ] `uv run ruff check .`
-  - [ ] `uv run basedpyright`
-  - [ ] `python3 scripts/steering_lint.py` と `python3 scripts/metered_automation_lint.py`
-- [ ] 段2: 実挙動検証
-  - [ ] 参照の残りを grep で数える（S-AC5）
-  - [ ] 配布物を一時ディレクトリに生成し、`docs/` に文書を1つ足してゲートを流す。変更前の配布物でも同じ操作をして比べる（S-AC4）
-  - [ ] 配布物で derived-customization の表の文書を1つずつ外し、落ちる検査を確かめる（決定9）
-  - [ ] `git diff main -- tests/` で追加したテスト関数がないことを確かめる（S-AC8）
-- [ ] 段3: コードレビューと指摘対応
-- [ ] 段4: スペック準拠検証と指摘対応
+- [x] 段1: 静的検証
+  - [x] `uv run pytest`
+  - [x] `uv run ruff check .`
+  - [x] `uv run basedpyright`
+  - [x] `python3 scripts/steering_lint.py` と `python3 scripts/metered_automation_lint.py`
+- [x] 段2: 実挙動検証
+  - [x] 参照の残りを grep で数える（S-AC5）: 残り2件。`tech-stack-switch.md` 30行（E2）と、derived-project-rollout の Outfit 初期 manifest（旧 CLAUDE.md の実在の節名）。どちらも design.md で例外とした箇所
+  - [x] 配布物を一時ディレクトリに生成し、`docs/` に文書を1つ足してゲートを流す。変更前の配布物でも同じ操作をして比べる（S-AC4）: 一時ディレクトリに生成（`git init` 済み）。変更後は `docs/api-design.md` を足してもゲートが全緑（exit 0）。変更前は `test_agents_document_list_matches_the_docs_directory` の1件だけで落ちた
+  - [x] 配布物で derived-customization の表の文書を1つずつ外し、落ちる検査を確かめる（決定9）: harness-guide と setup-project で書く5文書は有料自動化lint（と `test_metered_automation_lint.py`）だけで落ちる。external-automation-policy・derived-deviations・glossary は何も落ちない。更新後の表と一致
+  - [x] `git diff main -- tests/` で追加したテスト関数がないことを確かめる（S-AC8）: 追加0件。削除2件、assert の置き換え3件
+- [x] 段3: コードレビューと指摘対応
+  - `/code-review medium`（ブランチ全体）: 重要1・軽微4
+  - 重要: 旧版の AGENTS.md を持つ派生が E3 を待たずに同期すると、プロダクト固有層を守る規則がない → derived-customization の統合の規則に移行の規則（Merge manually。中身を永続的ドキュメントへ移してから節を消す）を1行置いた
+  - 軽微: add-feature ステップ2（手順書と `.claude/commands/add-feature.md`）の「AGENTS.md で全体像を把握」を「規範を把握」「全体像は永続ドキュメント（概要はPRD）」に直した。`.claude/commands/setup-project.md` のステップ7に手順書と同じ1文を足した。tech-stack-switch 30行は E2 の範囲のため申し送りへ。記憶層を変えていた派生の扱いは申し送り3へ追記
+  - 再検証（増分）: `uv run pytest tests/procedures` 398件通過、ruff 通過
+- [x] 段4: スペック準拠検証と指摘対応
+  - implementation-validator: 重大・中なし。軽微2件を修正(derived-customization の「落ちる検査」の確認日を追記、テストの空行)
+  - doc-reviewer: S-AC1・2・3・5・6・7・9 すべて合格。軽微 F1(validate-implementation の定義に「Markdown」を追記して add-feature と揃えた)は修正。F2(`docs/` 直下の更新が基準3の対象になる副作用)は、変更前の一覧も `docs/` 直下と完全一致を強制していたため範囲は変わらない(design.md 決定1の理由に記載済み)として対応なし。F3(振り返りへの申し送りの参照)はステップ7で記録。F4(AGENTS.md の「6つ」の個数)は変更前からある記述で対応なし
 
 ## フェーズ5: 振り返りとドキュメント更新（ステップ7）
 

@@ -26,7 +26,7 @@
 
 ## 修正箇所の一覧
 
-「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。
+「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。
 
 ### 外さないもの
 
@@ -96,6 +96,7 @@
 | 対象 | 統合の仕方 |
 |---|---|
 | `README.md` | 派生の内容を保つ（Preserve） |
+| `AGENTS.md`の「プロダクト固有層」（正典では削除した節。旧版の`AGENTS.md`を持つ派生にだけある） | Merge manually。節の中身を永続的ドキュメント（概要はPRD）へ移してから節を消す。移し終えるまで正典の版で上書きしない |
 | `AGENTS.md`の「技術スタック固有層」のうち記入欄2つ（プロダクトの技術スタック、プロダクトの確認コマンド） | Preserve。「ハーネスの道具」と「ハーネスの必須コマンド」は正典に合わせる |
 | `docs/derived-deviations.md` | 派生にない初回だけAdd、以後はPreserve（Replaceしない） |
 | `uv.lock` | `pyproject.toml`を統合した後、`uv lock`で作り直す |
