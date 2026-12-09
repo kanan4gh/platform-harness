@@ -58,12 +58,15 @@ _記録なし_
 
 ## フェーズ4: 4段検証（ステップ6）
 
-- [ ] 段1: 静的検証
-  - [ ] `uv run pytest`
-  - [ ] `uv run ruff check .`
-  - [ ] `uv run basedpyright`
-  - [ ] `python3 scripts/steering_lint.py`
-- [ ] 段2: 実挙動検証
+- [x] 段1: 静的検証
+  - [x] `uv run pytest`（678 passed）
+  - [x] `uv run ruff check .`
+  - [x] `uv run basedpyright`（0 errors）
+  - [x] `python3 scripts/steering_lint.py`（と metered_automation_lint）
+- [x] 段2: 実挙動検証（手順・定義ファイルの成果物の観察）
+  - テンプレートの SHA の取り方 `git log -1 --format=%h -- docs/product-requirements.md` を実行して `77a1320` を得た。`git show 77a1320:docs/product-requirements.md` で当時の PRD を復元できた
+  - 新しい観点1で見本をたどった: 対象 F3-AC1〜F3-AC5 のうち F3-AC5 は除外にあり、残る4件が表のキーにある（食い違いなし）。この WP の S-AC1〜S-AC9 もすべて表にある
+  - 旧形式の判別: 既存の日付付きステアリング（例 20261209-doc-verification-review）は「## 実装対象の機能」を持ち「## 対象」を持たないため、旧形式の読み方に入る
 - [ ] 段3: コードレビューと指摘対応
 - [ ] 段4: スペック準拠検証と文書レビュー、指摘対応
 
