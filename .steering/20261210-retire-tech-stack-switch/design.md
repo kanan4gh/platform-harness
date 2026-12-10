@@ -93,6 +93,10 @@
     - 統合の規則: 記入欄の行（Preserve）を、旧版の AGENTS.md の記入欄2つのための移行の行（Merge manually。中身を `docs/architecture.md`・`docs/development-guidelines.md` へ移してから節を消す。移し終えるまで正典の版で上書きしない）に置き換える。表の前の文を「混在ゾーンのファイルと、旧版の AGENTS.md の節の統合の規則。ここに定めがあれば、ゾーンの初期案に優先する」に改める（AGENTS.md が harness ゾーンへ移っても、E1 の行とあわせて効くように）
   - derived-project-rollout: 11行・141行の「技術スタック固有層」を「技術スタック（永続的ドキュメント）」に、155行・240行の配置先を「技術スタックは `docs/architecture.md` へ」に直す。232行（Outfit パイロットの初期 manifest）は旧 `CLAUDE.md` の実在の節名なので残す
   - distill: 「技術スタック層候補(AGENTS.md技術スタック固有層へ)」を「技術スタック候補(永続的ドキュメントへ。`docs/architecture.md`・`docs/development-guidelines.md`)」に、展開完了記録の「残した技術スタック固有層・アダプタ差分」を「残したアダプタ差分」にする
+  - （段3・段4の指摘で追加）統合の規則に2行を足し、E1 の行の移し先を補う。AGENTS.md と harness-guide.md が harness ゾーン（Replace）になるため、混在ゾーンだった版で派生が書き足した内容を失わないようにする:
+    - 旧版の AGENTS.md で、上の2行にない書き足し（エージェント向けの約束等）: Merge manually。約束は `docs/development-guidelines.md` へ移す
+    - 旧版の harness-guide.md の表に足したプロダクトの道具の行: Merge manually。`docs/architecture.md` へ移してから置き換える
+    - E1 の「プロダクト固有層」の行の移し先に「エージェント向けの約束は `docs/development-guidelines.md`」を足す（AGENTS.md の冒頭の段落と合わせる）
 - **理由**: E1 と同じく、v1.11.0 で E1〜E3 をまとめて出す前提だけに頼らず、E3 の前に同期しても派生の記入欄の中身を失わないようにする
 - **却下案**: 移行の行を置かず E3 に任せる — E1 の段3で重要指摘になった状況と同じ
 - **更新が要る永続文書**: なし
@@ -103,7 +107,7 @@
   - 削除: `test_tech_stack_layer_is_a_neutral_form_with_one_example`、`test_every_fill_in_field_is_found_by_the_checklist_grep`、`test_switch_procedure_has_checklist_and_aws_example`（検査の対象がなくなる）
   - 更新: `test_harness_required_commands_stay_in_the_tech_stack_layer` は新しい見出しの範囲を読む（add-feature 段1がそこを読むため）。`test_aws_appears_only_in_the_switch_procedure` は許可リストを空にする（関数名も実態に合わせる）。モジュールの docstring を直す
   - 残す: devcontainer・postCreate・ruff・設計スキルの注記・architecture テンプレート・process ガイド・.gitignore 例の検査
-  - `test_derived_customization.py` の「アプリのテストの置き場」の検査は、読む場所を AGENTS.md へ移す（manifest のテストのディレクトリが規則にすべて書かれているかの整合の検査なので残す）。テンプレートの「`tests/app/` に読み替える」の検査は、新しい参照の形に合わせる
+  - `test_derived_customization.py` の「アプリのテストの置き場」の検査は、読む場所を AGENTS.md へ移す（manifest のテストのディレクトリが規則にすべて書かれているかの整合の検査なので残す）。テンプレートの「`tests/app/` に読み替える」の検査はそのまま残す（新しい参照の文言の検査は足さない）
 - **理由**: 中立の既定（特定のクラウドに結びつけない）は配布物の実ファイルの検査で、文言の固定ではない。契約テストの基準（承認・外部書き込み・秘密・ガード・有料自動化）には当たらないが、既存の検査なので残す。新しい文言固定のテストは足さない（H の規則）
 - **却下案**: ファイルごと削除する — 中立の既定を守る検査まで失う
 - **更新が要る永続文書**: なし
