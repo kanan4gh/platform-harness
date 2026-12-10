@@ -55,7 +55,7 @@ G2はG1で裁定できなかった実競合がある場合だけ停止する。�
 4. ローカルcheckoutのdirty / ahead / behind、active Issue / PR / branchを確認する。
 5. 同一remoteの複数checkoutがある場合、勝手に統合せず、参照用・作業用・除外を区別する。
 6. 同期元platform-harness release tagとcommitを確認する。未リリースmainを同期元にしない。
-   - あわせて**前回の同期元**（対象が今の内容を取り込んだrelease）も確認する。対象の過去の展開完了記録、台帳の`Last source`、`.platform-harness-source.json`（配布テンプレートから作成し、まだ同期していない場合）の順に調べる。確定できなければ`不明`と記録する。
+   - あわせて**前回の同期元**（対象が今の内容を取り込んだrelease）も確認する。対象の過去の展開完了記録、台帳の`Last source`、`.platform-harness-source.json`の`source_tag`の順に調べる。`.platform-harness-source.json`は、配布テンプレートから作成した派生と、この記録を同期で置き換えるようになった版（チェックサムの記録`harness_checksums`を持つ版）以降を取り込んだ派生では、最後に取り込んだreleaseを表す。それより前の版で同期した派生では、作成時のreleaseのままのことがある。確定できなければ`不明`と記録する。
    - 対象に`.github/workflows/`のワークフローがあれば、`gh workflow list --all`で状態を調べ、有効なら利用者が意図したものかを確認する。どちらも記録し、マージ後の確認（フェーズ5）で使う。
 7. clean worktreeまたはclean cloneの方式と予定pathを記録する。branch付き作業場所は、阻害要因の解消とbase OIDの再確認後、対象側Issueを作成してから確保する。
 
@@ -116,13 +116,19 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 ```
 
 - `Preserve`は対象リポジトリを正とする。
-- `Replace`と`Add`はrelease tagの内容を正とし、コピー元commitを記録する。
+- `Replace`と`Add`は、**同期元releaseの配布物**（配布テンプレートの、そのreleaseに対応するcommit。または`platform-harness`の配布の手順でそのrelease tagから生成したもの）の内容を正とし、コピー元（配布物のcommit、またはrelease tagと生成の記録）を記録する。正典のrelease tagから直接コピーしない。配布時の変換があるファイルでは内容が違い、ハーネスゾーンの同一性の検査（`derived-customization.md`の「ハーネスゾーンの同一性の検査」）が同期の直後に落ちるためである。
 - `Merge manually`はG2で選択肢を提示する。ユーザー裁定前に片方を上書きしない。
 - `Exclude`は読み取り・コピー・コミットが不要な実行時資産を含む。秘密情報の内容を記録しない。
 - manifest変更が承認済み計画を実質的に変える場合は、design / tasklistへ理由を記録して再承認する。
 - manifestでは各具体pathまたは明示した文書sectionをちょうど1分類へ割り当てる。親directoryを分類する場合は例外subpathを同じ行で除外し、別分類との包含・重複を残さない。
 - **分類の初期案は、配布物の各pathの持ち主（ゾーン）から導く。** 配布物の各pathのゾーン（ハーネス・プロジェクト・混在）は、同期元releaseの`distribution/template-manifest.json`の`zones`で確認する。所属の一覧の正はmanifestであり、`zones`にないpathにゾーンを推測で割り当てない。同期元releaseのmanifestに`zones`がない（`schema_version`が2より前の）場合は、従来どおりファイルごとに分類を決め、G1で確認する。ゾーンと分類の対応、混在ゾーンのファイルの統合の仕方は、`derived-customization.md`の「想定済みの差分」に従う。派生ごとの記録との優先関係は、下の「派生固有差分の記録の使い方」に従う。
 - **正典で削除されたpath**は、派生で変えていなければ`Replace`とし、行に「正典で削除（対象からも削除）」と書く。**正典で改名されたpath**は、派生で変えていなければ、旧pathを`Replace`（「新pathへ改名（旧pathを削除）」と書く）、新pathを`Add`とする。どちらも派生で変えていれば`Merge manually`とする。
+- **配布から外れたpath**（前回の同期元の配布物にあって、今回の同期元の配布物にないpath。正典には残っていてもよい）は、派生で変えていなければ`Replace`とし、行に「配布から外れた（対象からも削除）」と書く。派生で変えていれば`Merge manually`とする。前回の同期元が`不明`なら、今回の同期元の`distribution/template-manifest.json`の`include_paths`にない、正典由来のpathを候補にしてG1で確認する。
+  - そのpathを対象にした`docs/derived-deviations.md`の行は、同じ同期で消す（記録自体は`Preserve`のまま、行だけを直す）。
+- **`.platform-harness-source.json`**（配布物の出所とチェックサムの記録。`distribution/template-manifest.json`の`zones`には宣言されない）は、毎回`Replace`とし、同期元releaseの配布物の版で置き換える。派生で書き換えない。記録の形は`derived-customization.md`の「ハーネスゾーンの同一性の検査」に従う。
+- 同期の後、ハーネスゾーンの同一性の検査が落ちたファイルは、次のどちらかで直す。
+  - コピー漏れなら、同期元releaseの配布物の版に戻す。
+  - G2で派生の変更を残すと決めたものなら、`docs/derived-deviations.md`に記録する。
 - 対象にだけあり、正典から配布されたことのないpath（`src/`、`tests/app/`等）は`Preserve`とする。プロジェクトの持ち物だが、配布物ではないため、manifestの`zones`には宣言されていない。記録は要らず、G2の対象にもならない。
 - 配布物に含まれない正典専用のファイル（`distribution/`、`tests/distribution/`、`tests/procedures/test_derived_customization.py`等）は、派生へ取り込まず`Exclude`とする。配布の範囲は、同期元releaseの`distribution/template-manifest.json`の`include_paths`で確認する。たとえば`test_derived_customization.py`は正典の記録が空であることを検査するため、派生に入れると、差分を記録した時点で品質ゲートが落ちる。
 
@@ -162,7 +168,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 ## フェーズ4: 検証とG3対話型受け入れ
 
 1. 対象固有の既存テスト、lint、型検査を実行する。
-2. 導入したsteering lint、有料自動化lint、アダプタ構造テストを実行する。
+2. 導入したsteering lint、有料自動化lint、アダプタ構造テスト、ハーネスゾーンの同一性の検査を実行する。
 3. docs変更を独立した文脈でレビューし、実装とsteeringの準拠を検証する。
 4. アダプタ・権限・hooks・ハーネス設定(MCPサーバーの有効化・許可を含む)の変更についてG3要否と対象ハーネスを確定する。要否は`add-feature.md`ステップ4の基準(判定の軸と、含める / 含めない設定の範囲)で判定する。G3要の場合は人がIDEまたは対話型CLI受け入れを行うが、実施自体はフェーズ5で状態を`complete`へ遷移し候補ゲートと候補コミットを終えた後に行う。
 5. GitHub Actions自動runと有料LLM headless mode起動が0件であることを記録する。

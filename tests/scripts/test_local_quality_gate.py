@@ -130,6 +130,17 @@ def test_commands_for_appends_explicit_completion_target_once() -> None:
     assert len(commands) == len(gate.COMMANDS)
 
 
+def test_command_list_runs_harness_checksum_lint_once_without_steering_target() -> None:
+    for commands in (gate.COMMANDS, gate.commands_for("20260728-explicit")):
+        checksum_commands = [
+            command
+            for command in commands
+            if "scripts/harness_checksum_lint.py" in command.argv
+        ]
+        assert len(checksum_commands) == 1
+        assert checksum_commands[0].argv[-1] == "scripts/harness_checksum_lint.py"
+
+
 REAL_STEERING_LINT = SCRIPT_PATH.parent / "steering_lint.py"
 
 

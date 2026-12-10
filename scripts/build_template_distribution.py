@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -23,6 +24,9 @@ SCHEMA_VERSION = 2
 # 配布物の各ファイルの持ち主。harness はハーネス、project はプロジェクト、
 # mixed は1ファイルに両方の内容があるもの(後続の作業で分ける)
 ZONE_NAMES = ("harness", "mixed", "project")
+# チェックサムを記録するゾーンと、その算出方法
+CHECKSUM_ZONE = "harness"
+CHECKSUM_ALGORITHM = "sha256"
 
 
 class DistributionError(ValueError):
@@ -401,8 +405,15 @@ def _write_metadata(
     source_commit: str,
     publisher_repository: str,
     publisher_revision: str,
+    harness_checksums: Mapping[str, str],
 ) -> None:
     metadata = {
+        # 派生の scripts/harness_checksum_lint.py が、ハーネスゾーンのファイルが
+        # このリリースと同一であることを確かめるための記録(変換の後の内容)
+        "harness_checksums": {
+            "algorithm": CHECKSUM_ALGORITHM,
+            "files": dict(sorted(harness_checksums.items())),
+        },
         "manifest_version": manifest.schema_version,
         "publisher_repository": publisher_repository,
         "publisher_revision": publisher_revision,
@@ -501,6 +512,7 @@ def build_distribution(
     staging = Path(
         tempfile.mkdtemp(prefix=f".{output.name}.staging-", dir=output.parent)
     )
+    harness_checksums: dict[str, str] = {}
     try:
         for path in manifest.include_paths:
             entry = tree.get(path)
@@ -514,6 +526,8 @@ def build_distribution(
             content = _run_git(source_repository, ("cat-file", "blob", entry.object_id))
             for transformation in transformations.get(path, []):
                 content = _apply_transformation(content, transformation)
+            if manifest.path_zones[path] == CHECKSUM_ZONE:
+                harness_checksums[path] = hashlib.sha256(content).hexdigest()
             destination = staging / PurePosixPath(path)
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(content)
@@ -525,6 +539,7 @@ def build_distribution(
             source_commit=source_commit,
             publisher_repository=publisher_repository,
             publisher_revision=publisher_revision,
+            harness_checksums=harness_checksums,
         )
         _validate_output(staging, manifest)
         if output.exists():
