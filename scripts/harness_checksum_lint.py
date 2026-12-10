@@ -207,6 +207,8 @@ def run(root: Path) -> int:
     )
     for path in result.excluded:
         print(f"  除外(docs/derived-deviations.md に記録あり): {path}")
+    # 続く標準エラーの一覧より先に、要約を出す
+    sys.stdout.flush()
     if result.ok:
         print("harness checksum lint: ハーネスゾーンはリリースと同一")
         return 0

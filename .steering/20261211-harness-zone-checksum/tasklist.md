@@ -68,7 +68,14 @@
   - [x] `uv run pytest`(690件通過)
   - [x] `uv run ruff check .`
   - [x] `uv run basedpyright`(0 errors)
-- [ ] 段2: 実挙動検証(S-AC2〜S-AC5: 一時クローンから配布物を生成し、一時コピーで検査と品質ゲートを観察。件数の計測)
+- [x] 段2: 実挙動検証(S-AC2〜S-AC5: 一時クローンから配布物を生成し、一時コピーで検査と品質ゲートを観察。件数の計測)
+  - 生成: 一時クローン(origin を GitHub の URL、ローカルコミット cf7acf8 にタグ `v0.0.0-itest`)から生成。100ファイル(include_paths 99 と記録1)。記録は harness ゾーンの85ファイルを持ち、変換のある `AGENTS.md` などを含めて生成物と一致。外した6ファイル・`.platform-harness-canonical`・manifest は配布物にない(S-AC1・S-AC5)
+  - 派生のコピー(`git init`、origin は配布テンプレートの GitHub の URL): 品質ゲートの6検査が全緑(pytest 328件、比較85ファイル)。`docs/procedures/steering.md` を書き換えると、検査が「変更: docs/procedures/steering.md」と直し方を出して落ち、記録すると通った。標準エラーが要約より先に出たため、要約の後で標準出力を flush するよう直した(S-AC2)
+  - `.kiro/` を消すと9ファイルが「欠落」で落ち、`.kiro/` を記録すると通った(除外10ファイルを表示)。ほかの検査(有料自動化lint、Stop フックの検査)が落ちるのは、カスタマイズの手順書の一覧のとおりで、この条件の範囲外(S-AC3)
+  - 旧版の派生(task3b の `.platform-harness-source.json`、v1.9.0)の記録を置いたコピーでは、「harness_checksums がない(source_tag: v1.9.0)」と取り込み方を出して落ちた。正典では「スキップ」を表示して成功(S-AC4・S-AC10)
+  - 件数: 正典で外した6ファイルは73件が収集される。配布される文書の検査は、関数の数で 86→13、pytest の収集数で配布物 93(正典の作業ツリーでは同じ3ファイルで95。ガードの検査が、配布物にある文書の数だけ増えるため)
+  - v1.10.0 の配布物(105ファイル)との差: 100ファイル。この WP で -6(外したテスト)、+2(`scripts/harness_checksum_lint.py`、`tests/scripts/test_harness_checksum_lint.py`)。ほかに E2 で `docs/procedures/tech-stack-switch.md` が -1。内容の変更は F・E1・E2 の分を含む
+  - 上位の計測スクリプト(harness_metrics.py)はこのマシンになく、pytest と関数の数で数えた
 - [ ] 段3: コードレビューと指摘対応
 - [ ] 段4: スペック準拠検証と指摘対応
 
