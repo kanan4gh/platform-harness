@@ -74,7 +74,6 @@
     "docs/procedures/review-docs.md",
     "docs/procedures/setup-project.md",
     "docs/procedures/steering.md",
-    "docs/procedures/tech-stack-switch.md",
     "docs/procedures/templates/design.md",
     "docs/procedures/templates/harness-acceptance-record.md",
     "docs/procedures/templates/requirements.md",
@@ -122,7 +121,6 @@
     "docs/procedures/add-feature.md",
     "docs/procedures/derived-customization.md",
     "docs/procedures/steering.md",
-    "docs/procedures/tech-stack-switch.md",
     "pyproject.toml",
     "scripts/local_quality_gate.py",
     "scripts/steering_lint.py",
@@ -209,8 +207,10 @@
   "zones": {
     "harness": {
       "paths": [
+        "AGENTS.md",
         "CLAUDE.md",
-        "docs/external-automation-policy.md"
+        "docs/external-automation-policy.md",
+        "docs/harness-guide.md"
       ],
       "prefixes": [
         ".agents/",
@@ -235,10 +235,8 @@
         ".devcontainer/postCreate.sh",
         ".gitignore",
         ".mcp.json.example",
-        "AGENTS.md",
         "README.md",
         "docs/derived-deviations.md",
-        "docs/harness-guide.md",
         "pyproject.toml",
         "uv.lock"
       ],

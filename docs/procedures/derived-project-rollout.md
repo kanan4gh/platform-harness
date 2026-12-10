@@ -8,7 +8,7 @@
 - 台帳登録だけで展開を開始しない。G0でユーザーが対象remoteを指定する。
 - 対象リポジトリ内に独立Issue・steering・feature branchを作り、実行・承認・履歴を対象remoteへ閉じ込める。
 - dirtyな既存checkoutを清掃・stash・上書きして移行を始めない。最新baseからclean worktreeまたはclean cloneを用意する。
-- プロダクトの情報（永続的ドキュメント）、技術スタック固有層、ハーネス固有差分を正典コピーで暗黙に上書きしない。
+- プロダクトの情報と技術スタック（永続的ドキュメント）、ハーネス固有差分を正典コピーで暗黙に上書きしない。
 - GitHub Actions自動run、GitHub APIに依存する自動同期、有料LLM headless modeを必須経路にしない。
 
 ## 実行主体と権限
@@ -138,7 +138,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ### Direct sync
 
-`current-neutral`な対象では、同期元releaseと対象の共通正典ファイルを比較し、manifestに記載した差分だけを取り込む。既存の技術スタック固有層と永続的ドキュメントを丸ごとplatform-harness版へ置換しない。
+`current-neutral`な対象では、同期元releaseと対象の共通正典ファイルを比較し、manifestに記載した差分だけを取り込む。既存の永続的ドキュメント（プロダクトの情報と技術スタック）を丸ごとplatform-harness版へ置換しない。
 
 ### 任意ワークフローの改名（`steering-lint.yml` → `local-quality-gate.yml`）
 
@@ -152,7 +152,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 ### Migrate then sync
 
 1. 旧正典からプロダクト固有の情報と技術スタック固有の設定を抽出する。
-2. 中立`AGENTS.md`へ汎用層と技術スタック固有層を配置し、プロダクトの情報は永続的ドキュメント（概要はPRD）へ移す。
+2. 中立`AGENTS.md`を配置し、プロダクトの情報は永続的ドキュメント（概要はPRD）へ、技術スタックは`docs/architecture.md`へ移す。
 3. `docs/procedures/`とtemplatesを導入する。
 4. 旧ハーネス資産を中立手順を参照する薄いアダプタへ移行する。
 5. 必要なClaude / Codex / Kiroアダプタと決定論的品質ゲートを導入する。
@@ -237,7 +237,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ### 移行順序
 
-1. outfit固有の設定を旧CLAUDE.mdから抽出し、技術スタックは新AGENTS.mdの技術スタック固有層へ、プロダクトの情報は永続的ドキュメントへ配置する。
+1. outfit固有の設定を旧CLAUDE.mdから抽出し、技術スタックは`docs/architecture.md`へ、プロダクトの情報は永続的ドキュメントへ配置する。
 2. 中立`docs/procedures/`とtemplatesを導入する。
 3. Claude資産を薄いアダプタへ更新し、既存権限・hooksをG2の裁定どおり統合する。
 4. Codexアダプタを導入する。

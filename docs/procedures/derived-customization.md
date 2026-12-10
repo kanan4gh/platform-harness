@@ -2,7 +2,7 @@
 
 派生プロジェクトが、配布物を残すか外すかを判断し、正典から意図的に変えた箇所を記録するための手順書である。ハーネス中立の正であり、どのハーネスでも同じ手順で行う。
 
-- 技術スタックの切り替えは`docs/procedures/tech-stack-switch.md`に従う
+- プロダクトの道具の設定は、それを初めて使う機能の作業で入れる（`docs/procedures/add-feature.md`の「プロダクトの道具の導入」）
 - 正典の新しい版を取り込む同期は`docs/procedures/derived-project-rollout.md`に従う
 
 ## 判断基準
@@ -44,12 +44,12 @@
 
 | 対象 | 既定 | 外すと落ちる検査（同じPRで直す） | 検査で検出されない参照（同じPRで直す） |
 |---|---|---|---|
-| `.devcontainer/` | 残す | なし | `AGENTS.md`（技術スタック固有層の開発環境。汎用の例は変えない）、`docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
+| `.devcontainer/` | 残す | なし | `docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
 | `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
 | `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラーで、既定では無効） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
 | `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_kiro_adapter.py`、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
-| `docs/harness-guide.md` | 残す（中身は書き換えてよい） | 有料自動化lint | `README.md`。`docs/procedures/tech-stack-switch.md`のチェックリストの該当行は変えず、対象外と読み替える |
+| `docs/harness-guide.md` | 残す | 有料自動化lint | `README.md` |
 | `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
 | `docs/glossary.md` | 残す（setup-projectで書く） | なし | 上の行と同じ |
 
@@ -72,7 +72,7 @@
 | 配布されたpathを外した | `.devcontainer/`を外した | する |
 | 配布されたファイルを変えた | 外したアダプタに合わせて`scripts/metered_automation_policy.json`を直した | する |
 | 想定済みの差分（下の節）のうち`Preserve`のもの（プロジェクトゾーンのファイルと、混在ゾーンの統合の規則で`Preserve`とされたファイル・節） | setup-projectで`docs/architecture.md`を書いた | しない |
-| 切り替えチェックリストの順2で、どの派生も行う変更と、それに伴う`uv.lock`の更新 | `pyproject.toml`の`name`・`description`と、basedpyrightの`include`へのアプリのディレクトリの追加 | しない |
+| add-feature手順の「プロダクトの道具の導入」で、どの派生も行う`pyproject.toml`の変更と、それに伴う`uv.lock`の更新 | `pyproject.toml`の`name`・`description`と、basedpyrightの`include`へのアプリのディレクトリの追加 | しない |
 | 想定済みの差分（下の節）のうち`Merge manually`のもの（混在ゾーンのファイル）の変更で、上の行に当たらないもの | `pyproject.toml`にlintの除外を足した | 変えた内容を記録する |
 | 正典にないpathを足した | `src/`、`tests/app/`、プロダクトの設定ファイル | しない（正典と比べる対象がない） |
 
@@ -91,13 +91,13 @@
 - 派生で変えたファイルは、ゾーンにかかわらず`docs/derived-deviations.md`の記録が優先する。記録がない派生の変更の扱いは、`docs/procedures/derived-project-rollout.md`の「派生固有差分の記録の使い方」に従う
 - 配布物ではないpath（対象にだけあるもの）の扱いは、`docs/procedures/derived-project-rollout.md`のフェーズ2に従う
 
-混在ゾーンのファイルの統合の規則は次のとおりである。ここにないファイル・節は、正典の更新と派生の変更をG2で統合する。
+混在ゾーンのファイルと、旧版の`AGENTS.md`の節の統合の規則は次のとおりである。ここに定めがあるファイル・節は、ゾーンの初期案に優先する（`AGENTS.md`はハーネスゾーンだが、旧版の節は下の行に従う）。ここにない混在ゾーンのファイル・節は、正典の更新と派生の変更をG2で統合する。
 
 | 対象 | 統合の仕方 |
 |---|---|
 | `README.md` | 派生の内容を保つ（Preserve） |
 | `AGENTS.md`の「プロダクト固有層」（正典では削除した節。旧版の`AGENTS.md`を持つ派生にだけある） | Merge manually。節の中身を永続的ドキュメント（概要はPRD）へ移してから節を消す。移し終えるまで正典の版で上書きしない |
-| `AGENTS.md`の「技術スタック固有層」のうち記入欄2つ（プロダクトの技術スタック、プロダクトの確認コマンド） | Preserve。「ハーネスの道具」と「ハーネスの必須コマンド」は正典に合わせる |
+| `AGENTS.md`の「技術スタック固有層」のうち記入欄2つ（プロダクトの技術スタック、プロダクトの確認コマンド。正典では削除した節。旧版の`AGENTS.md`を持つ派生にだけある） | Merge manually。プロダクトの技術スタックは`docs/architecture.md`へ、プロダクトの確認コマンドは`docs/development-guidelines.md`へ移してから節を消す。移し終えるまで正典の版で上書きしない |
 | `docs/derived-deviations.md` | 派生にない初回だけAdd、以後はPreserve（Replaceしない） |
 | `uv.lock` | `pyproject.toml`を統合した後、`uv lock`で作り直す |
 

@@ -15,7 +15,7 @@
 //   3. .mcp.json として保存（// コメントを除いた valid JSON にすること）
 //   4. Claude Code を再起動してサーバーが認識されたか確認
 //
-// クラウド等を使う場合の例は docs/procedures/tech-stack-switch.md の付録を参照。
+// プロダクトの技術スタックに合うサーバーは、それを使う機能の作業で足す(docs/procedures/add-feature.md の「プロダクトの道具の導入」)。
 // 既定で有効なサーバーはない（下の例はすべてコメントアウト）。
 {
   "mcpServers": {

@@ -2,7 +2,7 @@
 set -e
 
 # ハーネスの道具(uv・ruff・basedpyright)を入れる。プロダクトの技術スタックの道具は
-# docs/procedures/tech-stack-switch.md のチェックリストに従って足す
+# それを初めて使う機能の作業で足す(docs/procedures/add-feature.md の「プロダクトの道具の導入」)
 
 # uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
