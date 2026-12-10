@@ -3,7 +3,8 @@
 派生プロジェクトでは、ハーネスゾーンのファイルが、取り込んだリリースの配布物と同一である
 ことを、`.platform-harness-source.json` のチェックサムの記録と比べて確かめる。
 `docs/derived-deviations.md` に記録した差分(外した・変えたファイル)は比較から除く。
-正典(配布の manifest があり、出所の記録がない)では、比べる相手がないためスキップする。
+正典(出所の記録がなく、目印の .platform-harness-canonical がある)では、
+比べる相手がないためスキップする。
 """
 
 from __future__ import annotations

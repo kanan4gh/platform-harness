@@ -130,7 +130,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
   - コピー漏れなら、同期元releaseの配布物の版に戻す。
   - G2で派生の変更を残すと決めたものなら、`docs/derived-deviations.md`に記録する。
 - 対象にだけあり、正典から配布されたことのないpath（`src/`、`tests/app/`等）は`Preserve`とする。プロジェクトの持ち物だが、配布物ではないため、manifestの`zones`には宣言されていない。記録は要らず、G2の対象にもならない。
-- 配布物に含まれない正典専用のファイル（`distribution/`、`tests/distribution/`、`tests/procedures/test_derived_customization.py`等）は、派生へ取り込まず`Exclude`とする。配布の範囲は、同期元releaseの`distribution/template-manifest.json`の`include_paths`で確認する。たとえば`test_derived_customization.py`は正典の記録が空であることを検査するため、派生に入れると、差分を記録した時点で品質ゲートが落ちる。
+- 配布物に含まれない正典専用のファイル（`distribution/`、`tests/distribution/`、正典の目印`.platform-harness-canonical`、`tests/procedures/test_derived_customization.py`等）は、派生へ取り込まず`Exclude`とする。配布の範囲は、同期元releaseの`distribution/template-manifest.json`の`include_paths`で確認する。たとえば`test_derived_customization.py`は正典の記録が空であることを検査するため、派生に入れると、差分を記録した時点で品質ゲートが落ちる。
 
 ### 派生固有差分の記録の使い方
 
