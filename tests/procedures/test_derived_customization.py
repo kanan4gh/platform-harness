@@ -25,7 +25,7 @@ ROOT = Path(__file__).parents[2]
 CUSTOMIZATION = ROOT / "docs" / "procedures" / "derived-customization.md"
 DEVIATIONS = ROOT / "docs" / "derived-deviations.md"
 ROLLOUT = ROOT / "docs" / "procedures" / "derived-project-rollout.md"
-SWITCH = ROOT / "docs" / "procedures" / "tech-stack-switch.md"
+AGENTS = ROOT / "AGENTS.md"
 STRUCTURE_TEMPLATE = ROOT / ".claude" / "skills" / "repository-structure" / "template.md"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
 POLICY = ROOT / "scripts" / "metered_automation_policy.json"
@@ -232,14 +232,14 @@ def test_manifest_distributes_only_the_renamed_workflow() -> None:
 
 
 def test_app_test_location_is_defined_where_the_layout_is_decided() -> None:
-    text = SWITCH.read_text(encoding="utf-8")
-    guide = section(text, "\n## アプリのテストの置き場\n", "\n## 付録")
+    text = AGENTS.read_text(encoding="utf-8")
+    guide = section(text, "\n## アプリのテストの置き場\n", "\n## PR・リリースフロー")
     assert "**Python のアプリのテストは `tests/app/` に置く。**" in guide
     assert "`conftest.py` は `tests/app/` 以下に置く" in guide
     assert "`__init__.py` を置かない" in guide
     used = {path.split("/")[1] for path in include_paths() if path.startswith("tests/")}
     assert {name for name in used if f"`{name}/`" not in guide} == set()
-    # 配置は、切り替え手順より先に setup-project のスキルで決まる
+    # 配置は setup-project のスキルで決まる。テンプレートは規則を写さず AGENTS.md を指す
     template = STRUCTURE_TEMPLATE.read_text(encoding="utf-8")
     assert "`tests/app/` に読み替える" in template
 

@@ -7,7 +7,7 @@
 # 汎用層（AIエージェントとの協働原則）
 
 <!-- SOURCE: github.com/kanan4gh/platform-harness -->
-<!-- UPDATED: 2026-12-10 (プロダクトの情報と文書の列挙を本書から外し、記憶層の運用を汎用層へ移した。プロダクトの情報は永続的ドキュメントに書く) -->
+<!-- UPDATED: 2026-12-10 (技術スタックの記入欄と切り替えの手順書をなくし、本書をハーネスの内容だけにした。プロダクトの技術スタックは docs/architecture.md に書く) -->
 <!-- 他のリポジトリへの移植時: このセクションはそのままコピーする -->
 
 ## スペック駆動開発の基本原則
@@ -120,7 +120,7 @@ steering 手順の実体は `docs/procedures/steering.md`(テンプレートは 
 
 ### 手順書(`docs/procedures/`)
 
-SDDプロセスの各手順(steering / distill / add-feature / review-docs / validate-implementation / setup-project / tech-stack-switch)のハーネス中立な手順書と、ステアリング用テンプレート(`templates/`)を置く。**手順の正はここにあり**、各ハーネスのスキル・コマンド・カスタムプロンプトは手順書を参照する薄いラッパとして実装する。
+SDDプロセスの各手順(steering / distill / add-feature / review-docs / validate-implementation / setup-project)のハーネス中立な手順書と、ステアリング用テンプレート(`templates/`)を置く。**手順の正はここにあり**、各ハーネスのスキル・コマンド・カスタムプロンプトは手順書を参照する薄いラッパとして実装する。
 
 ### ツール設定
 
@@ -173,13 +173,13 @@ SDDプロセスの各手順(steering / distill / add-feature / review-docs / val
 
 ---
 
-# 技術スタック固有層
+# ハーネスの道具と運用
 
-<!-- 技術スタックを決めたら、「プロダクトの技術スタック」と「プロダクトの確認コマンド」の記入欄を書き換える(手順: docs/procedures/tech-stack-switch.md) -->
+本書にはプロジェクトの内容を書かない。プロダクトの技術スタックは `docs/architecture.md`、プロダクトの確認コマンド(ローカル品質ゲートに含まれない検査)は `docs/development-guidelines.md` が正であり、本書に写さない。エージェント向けのプロジェクト固有の約束(例: 機密情報を扱わない)も `docs/development-guidelines.md` に書く。プロダクトの道具の設定は、それを初めて使う機能の作業に含める(`docs/procedures/add-feature.md` の「プロダクトの道具の導入」)。
 
 ## ハーネスの道具（固定）
 
-ハーネス自身(`scripts/`・`tests/`・各アダプタのフック)を動かす道具である。プロダクトの技術スタックにかかわらず残し、書き換えない。
+ハーネス自身(`scripts/`・`tests/`・各アダプタのフック)を動かす道具である。プロダクトの技術スタックにかかわらず残し、書き換えない。プロダクトが Python 以外でも、`pyproject.toml` の dev 依存・`uv.lock`・`scripts/` を削除しない。
 
 - Python 3.12
 - パッケージマネージャー: uv
@@ -200,39 +200,18 @@ python3 scripts/metered_automation_lint.py  # 外部有料自動化lint
 uv run python3 scripts/local_quality_gate.py  # 必須の単一ローカル品質ゲート
 ```
 
-## プロダクトの技術スタック（記入欄）
+## アプリのテストの置き場
 
-**既定は決めていない。特定のクラウドにも結びつけない。** setup-project で `docs/architecture.md` を承認した後、`docs/procedures/tech-stack-switch.md` のチェックリストに従って書き換える。
+`tests/` 直下の `adapters/`・`automation/`・`hooks/`・`lint/`・`procedures/`・`scripts/` は、ハーネスのテストが使う。同期で正典の内容に置き換わるため、アプリのテストを混ぜない。
 
-- 開発環境: [記入。例: devcontainer]
-- 言語・ランタイム: [記入]
-- パッケージマネージャー: [記入]
-- フレームワーク・主要ライブラリ: [記入。なければ「なし」]
-- インフラ(クラウド等): [記入。なければ「なし」]
-- テスト: [記入]
-- 型チェック: [記入。なければ「なし」]
-- リンター: [記入]
+**Python のアプリのテストは `tests/app/` に置く。** 種類で分けるときは、その下に作る(例: `tests/app/unit/`、`tests/app/integration/`)。品質ゲートの pytest・ruff・basedpyright と、外部有料自動化 lint の対象になる。
 
-> **記入の例(例であって既定ではない)**: ハーネスの道具と同じ構成で、クラウドを使わない場合。
->
-> - 開発環境: devcontainer
-> - 言語・ランタイム: Python 3.12
-> - パッケージマネージャー: uv
-> - フレームワーク・主要ライブラリ: なし
-> - インフラ(クラウド等): なし
-> - テスト: pytest
-> - 型チェック: basedpyright
-> - リンター: ruff
->
-> クラウド等を使う場合の例は `docs/procedures/tech-stack-switch.md` の付録にある。
+- **`conftest.py` は `tests/app/` 以下に置く**。`tests/` 直下に置くと、fixture や hook がハーネスのテストにも効く
+- **`tests/app/` 以下に `__init__.py` を置かない**。置くと、テストが `app` パッケージとして import され、プロダクトの `app` パッケージと衝突することがある
+- **テストのファイル名は `tests/` 全体で重ならないようにする**(例: `test_app_*.py`。`tests/app/` の中でも同じ名前を使わない)。`__init__.py` がない場合、pytest の既定の import 方式では、同じ名前のファイルが別のディレクトリにあると収集エラーになる
+- `pyproject.toml` の pytest の設定は、ハーネスのテストにも効く。変えたら、ハーネスのテストも通ることを確かめる
 
-## プロダクトの確認コマンド（記入欄）
-
-プロダクト固有の確認コマンドを書く。ハーネスの必須コマンドで足りる場合(上の記入の例の構成)は「なし」と書く。
-
-```bash
-# [記入。例: npm test、プロダクトのビルド、クラウドの認証確認]
-```
+Python 以外のテストは、その言語の標準の配置でよい(ハーネスが使うディレクトリには置かない)。すでに別の場所にテストがある派生プロジェクトは、移動しなくてよい。この規則は派生プロジェクトの文書に写さず、ここを参照する。
 
 ## PR・リリースフロー
 
@@ -247,21 +226,19 @@ uv run python3 scripts/local_quality_gate.py  # 必須の単一ローカル品�
 
 # 補足：この文書の運用方法
 
-AGENTS.mdはSDDプロセスの正典であり、汎用層と技術スタック固有層からなります。プロダクトの情報は本書に書かず、永続的ドキュメント(`docs/`。概要はPRD)に書きます。ハーネス固有の運用差分は各ハーネスのアダプタファイル(Claude Code の `CLAUDE.md` 等)が定義します。状況に応じて以下のように運用してください。
+AGENTS.mdはSDDプロセスの正典であり、汎用層と「ハーネスの道具と運用」からなります。ハーネスの内容だけを持ち、プロジェクトの内容(プロダクトの情報・技術スタック)は本書に書かず、永続的ドキュメント(`docs/`。概要はPRD、技術スタックは `docs/architecture.md`)に書きます。ハーネス固有の運用差分は各ハーネスのアダプタファイル(Claude Code の `CLAUDE.md` 等)が定義します。状況に応じて以下のように運用してください。
 
 ### 新しいプロダクトを始めるとき
 
 1. このテンプレートリポジトリを "Use this template" で複製する
-2. **汎用層はそのまま残す**。プロダクトの情報は本書に書かない
+2. **本書はそのまま残す**。プロダクトの情報は本書に書かない
 3. `/setup-project` で永続的ドキュメントを作る（対話的に6つ作成。プロダクトの概要はPRDに書く）
-4. **技術スタック固有層**の記入欄を、`docs/architecture.md` で決めた技術スタックに合わせて書き換え、関連ファイルを切り替える(setup-project で architecture.md を承認した後。`docs/procedures/tech-stack-switch.md` に従い、`/add-feature` で1つの作業として行う)
-5. `/add-feature [機能]` で機能実装
+4. `/add-feature [機能]` で機能実装。プロダクトの道具の設定(依存・設定ファイル・`.devcontainer/` 等)は、それを初めて使う機能の作業に含める(独立の切り替えの作業はしない。`docs/procedures/add-feature.md` の「プロダクトの道具の導入」)
 
 ### 技術スタックを変更するとき
 
-- **技術スタック固有層だけ**書き換える(「ハーネスの道具」と「ハーネスの必須コマンド」は残し、記入欄を書き換える)
-- 関連ファイル(`pyproject.toml`、`.devcontainer/`、`.mcp.json.example` 等)は `docs/procedures/tech-stack-switch.md` のチェックリストに従って直す
-- 汎用層と永続的ドキュメントはそのまま
+- `docs/architecture.md` の技術スタックを更新し、関連ファイル(`pyproject.toml`、`.devcontainer/`、`.mcp.json.example` 等)は、その変更を使う機能の作業で直す(`docs/procedures/add-feature.md` の「プロダクトの道具の導入」)
+- 本書(「ハーネスの道具」と「ハーネスの必須コマンド」を含む)は変えない
 
 ### ハーネスを換装・併用するとき
 
@@ -271,14 +248,14 @@ AGENTS.mdはSDDプロセスの正典であり、汎用層と技術スタック�
   - 成果物(`.steering/` のステアリングファイル(通常パス3ファイル・軽量パス2ファイル)・tasklist更新形式)は手順書とテンプレートが固定しており、どのハーネスでも同一ステアリングを継続できる
   - 編集中のtasklistリマインドはClaude Codeのみ。他ハーネスではリアルタイム更新を自律的に徹底する。中断・再開・完了は全ハーネスで同じ状態遷移スクリプトを使い、ローカル品質ゲートを共通の最終ゲートとする
 
-### 汎用層を更新したとき（スペック駆動開発の原則を改善した等）
+### 本書を更新したとき（スペック駆動開発の原則を改善した等）
 
 1. `platform-harness` リポジトリを更新する
-2. 各プロジェクトのAGENTS.mdの汎用層を手動で同期する
+2. 各プロジェクトのAGENTS.mdを同期する(`docs/procedures/derived-project-rollout.md`)
 3. `UPDATED` の日付を更新して同期済みであることを記録する
 
 ### チームで使うとき
 
-- 汎用層は `platform-harness` リポジトリを正典として共有する
-- 技術スタック固有層と、プロダクトの情報(永続的ドキュメント)は各リポジトリで管理する
-- 新メンバーは `platform-harness` から汎用層をコピーしてプロジェクトに参加する
+- 本書は `platform-harness` リポジトリを正典として共有する
+- プロダクトの情報と技術スタック(永続的ドキュメント)は各リポジトリで管理する
+- 新メンバーは `platform-harness` から本書をコピーしてプロジェクトに参加する

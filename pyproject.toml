@@ -26,7 +26,7 @@ select = ["E", "F", "I"]
 
 [tool.basedpyright]
 # アプリのコードを置いたら、そのディレクトリ(例: "src")をここへ足す
-# (docs/procedures/tech-stack-switch.md のチェックリスト)
+# (docs/procedures/add-feature.md の「プロダクトの道具の導入」)
 include = [".claude/hooks", ".codex/hooks", ".kiro/hooks", "tests", "scripts"]
 # フックが scripts/steering_lint.py をimportするための解決パス
 extraPaths = ["scripts"]

@@ -2,12 +2,13 @@
 
 派生プロジェクト task3 の R1 で、配布テンプレート(v1.8.0)に AWS・TypeScript・npm・lint の既定への
 前提が多数のファイルに分散して残っていた(https://github.com/kanan4gh/project-uroboros-neo/issues/54)。
-決定 D4 に従い、既定は「クラウドに結びつけない中立な記入欄 + 具体例1つ」とし、AWS の記述は
-``docs/procedures/tech-stack-switch.md`` の付録「AWS を使う場合の例」の1か所に集約する。
+配布物の既定はクラウドに結びつけず、AWS の語を配布物のどこにも置かない。WP-E2 で、記入欄と
+切り替えの手順書をなくし、プロダクトの技術スタックの正を各プロジェクトの
+``docs/architecture.md`` にした。
 
 このテストは正典の既定を守るためのもので、配布しない(``distribution/template-manifest.json`` の
 ``forbidden_paths`` に入れ、``required_paths`` に入れた手順書とあわせてビルダーが検査する)。
-派生プロジェクトが技術スタックを切り替えた後は成り立たないため。
+派生プロジェクトがプロダクトの道具を入れた後は成り立たないため。
 """
 
 from __future__ import annotations
@@ -24,7 +25,6 @@ import pytest
 
 ROOT = Path(__file__).parents[2]
 AGENTS = ROOT / "AGENTS.md"
-SWITCH = ROOT / "docs" / "procedures" / "tech-stack-switch.md"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
 SKILLS = ROOT / ".claude" / "skills"
 
@@ -32,8 +32,6 @@ SKILLS = ROOT / ".claude" / "skills"
 AWS_TERMS = re.compile(
     r"(?i)(?<![A-Za-z0-9_])(aws|cdk|sam|s3|dynamodb)(?![A-Za-z0-9_])|cloudformation|amazon"
 )
-# 配布対象のうち、AWS の語を置いてよいのは切り替え手順書だけ
-AWS_ALLOWED = frozenset({"docs/procedures/tech-stack-switch.md"})
 # テキストとして検査しないファイル
 NON_TEXT = frozenset({"uv.lock"})
 
@@ -63,9 +61,9 @@ def distributed_text(relative: str) -> str:
     return content.decode("utf-8")
 
 
-def tech_stack_layer() -> str:
+def harness_tools_layer() -> str:
     text = AGENTS.read_text(encoding="utf-8")
-    start = text.index("\n# 技術スタック固有層\n")
+    start = text.index("\n# ハーネスの道具と運用\n")
     end = text.index("\n# 補足", start)
     return text[start:end]
 
@@ -107,39 +105,12 @@ def distributed_paths() -> list[str]:
     return [path for path in data["include_paths"] if path not in NON_TEXT]
 
 
-# --- AGENTS.md 技術スタック固有層 -------------------------------------------
+# --- AGENTS.md ハーネスの道具と運用 -----------------------------------------
 
 
-def test_tech_stack_layer_is_a_neutral_form_with_one_example() -> None:
-    layer = tech_stack_layer()
-    assert not AWS_TERMS.search(layer)
-    assert "## ハーネスの道具（固定）" in layer
-    assert "## プロダクトの技術スタック（記入欄）" in layer
-    assert "既定は決めていない。特定のクラウドにも結びつけない。" in layer
-    assert "例であって既定ではない" in layer
-    example = layer[layer.index("記入の例") :]
-    for tool in ("Python 3.12", "uv", "pytest", "basedpyright", "ruff"):
-        assert tool in example
-    assert "インフラ(クラウド等): なし" in example
-    assert "docs/procedures/tech-stack-switch.md" in layer
-
-
-def test_every_fill_in_field_is_found_by_the_checklist_grep() -> None:
-    # 切り替えチェックリストの順1は `grep -n '\\[記入' AGENTS.md` で記入欄の残りを検出する
-    layer = tech_stack_layer()
-    form = layer[
-        layer.index("## プロダクトの技術スタック（記入欄）") : layer.index("> **記入の例")
-    ]
-    commands = layer[layer.index("## プロダクトの確認コマンド（記入欄）") :]
-    placeholders = re.findall(r"\[[^\]]*\]", form + commands)
-    assert placeholders
-    assert all(item.startswith("[記入") for item in placeholders), placeholders
-    assert "grep -n '\\[記入' AGENTS.md" in SWITCH.read_text(encoding="utf-8")
-
-
-def test_harness_required_commands_stay_in_the_tech_stack_layer() -> None:
-    # add-feature 段1と最終ゲートは、技術スタック固有層のコマンドを参照する
-    layer = tech_stack_layer()
+def test_harness_required_commands_stay_in_the_harness_tools_layer() -> None:
+    # add-feature 段1と最終ゲートは、AGENTS.md の「ハーネスの必須コマンド」を参照する
+    layer = harness_tools_layer()
     for command in (
         "uv run pytest",
         "uv run ruff check .",
@@ -163,47 +134,13 @@ def test_agents_md_refers_to_the_setup_project_exception() -> None:
 
 
 @pytest.mark.parametrize("relative", distributed_paths())
-def test_aws_appears_only_in_the_switch_procedure(relative: str) -> None:
-    if relative in AWS_ALLOWED:
-        return
+def test_aws_does_not_appear_in_distributed_files(relative: str) -> None:
     hits = [
         line
         for line in distributed_text(relative).splitlines()
         if AWS_TERMS.search(line)
     ]
     assert hits == [], f"{relative}: {hits[:3]}"
-
-
-def test_switch_procedure_has_checklist_and_aws_example() -> None:
-    text = SWITCH.read_text(encoding="utf-8")
-    checklist = text[text.index("## 切り替えチェックリスト") : text.index("## 付録")]
-    assert "| 順 | 対象ファイル | 変える内容 | 確認コマンド |" in checklist
-    for target in (
-        "`AGENTS.md`",
-        "`pyproject.toml`",
-        "`.devcontainer/devcontainer.json`",
-        "`.mcp.json.example`",
-        "`docs/harness-guide.md`",
-        "scripts/local_quality_gate.py",
-        "`uv lock`",
-    ):
-        assert target in checklist
-    assert "## いつ行うか（順序）" in text
-    appendix = text[text.index("## 付録: AWS を使う場合の例") :]
-    for item in ("aws-cli", "~/.aws", "AWS_PROFILE", "aws-cdk", "aws-sam-cli", "aws-mcp"):
-        assert item in appendix
-    # 付録の AGENTS.md 記入例は、記入欄と同じ見出しと項目で書く
-    start = appendix.index("### AGENTS.md の記入例")
-    example = appendix[start : appendix.index("### `.devcontainer")]
-    for heading in (
-        "## プロダクトの技術スタック（記入欄）",
-        "## プロダクトの確認コマンド（記入欄）",
-    ):
-        assert heading in example
-    form = tech_stack_layer()
-    form = form[form.index("## プロダクトの技術スタック（記入欄）") : form.index("> **記入の例")]
-    for field in re.findall(r"(?m)^- ([^:]+): ", form):
-        assert f"- {field}: " in example, field
 
 
 def test_devcontainer_has_no_aws_defaults() -> None:

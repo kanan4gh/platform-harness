@@ -56,7 +56,7 @@ def test_defines_canonical_sync_order_and_record() -> None:
     assert positions == sorted(positions)
     assert "release tagまたはcommit" in text
     assert "テンプレート化を兼ねる" in text
-    assert "残した技術スタック固有層・アダプタ差分" in text
+    assert "残したアダプタ差分" in text
 
 
 def test_keeps_paid_or_remote_automation_out_of_required_path() -> None:
