@@ -74,7 +74,7 @@ steering 手順の実体は `docs/procedures/steering.md`(テンプレートは 
 
 #### 品質ゲートと実機受け入れ
 
-- **必須の正**: `uv run python3 scripts/local_quality_gate.py`で、テスト・lint・型検査・steering規律・外部有料自動化の再混入をローカル検証する(外部自動化の方針と検査範囲の正は `docs/external-automation-policy.md`)
+- **必須の正**: `uv run python3 scripts/local_quality_gate.py`で、テスト・lint・型検査・steering規律・外部有料自動化の再混入と、派生ではハーネスのファイルが取り込んだリリースと同一であること(`docs/procedures/derived-customization.md` の「ハーネスゾーンの同一性の検査」)をローカル検証する(外部自動化の方針と検査範囲の正は `docs/external-automation-policy.md`)
 - **作業状態**: tasklist.mdの`active / paused / complete`をsteering手順で遷移する。通常の応答終了は状態変更ではなく、意図的な中断だけを`paused`と中断記録で表す
 - **通常/完了lint**: 作業中は通常lintが正当な未完了を許容し、PR前のローカル品質ゲートは明示対象だけ`complete`を要求する
 - **GitHub Actions**: 自動起動しない任意の手動ミラーであり、成功をPR完了の必須証拠にしない
@@ -197,6 +197,7 @@ uv run ruff check .  # リント
 uv run basedpyright  # 型チェック
 python3 scripts/steering_lint.py  # ステアリング規律lint
 python3 scripts/metered_automation_lint.py  # 外部有料自動化lint
+python3 scripts/harness_checksum_lint.py  # ハーネスのファイルの同一性(派生。正典ではスキップ)
 uv run python3 scripts/local_quality_gate.py  # 必須の単一ローカル品質ゲート
 ```
 

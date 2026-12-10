@@ -60,7 +60,7 @@ python3 "${PUBLISHER_CHECKOUT}/scripts/build_template_distribution.py" \
 
 生成後、次をすべて観察・記録する。
 
-1. `.platform-harness-source.json`の`source_repository`、`source_tag`、`source_commit`、`publisher_repository`、`publisher_revision`がpreflight記録と一致する。
+1. `.platform-harness-source.json`の`source_repository`、`source_tag`、`source_commit`、`publisher_repository`、`publisher_revision`がpreflight記録と一致する。チェックサムの記録`harness_checksums`が、manifestの`zones`の`harness`の全ファイルを持ち、生成物の内容と一致する（形は`docs/procedures/derived-customization.md`の「ハーネスゾーンの同一性の検査」。一致は項目5のローカル品質ゲートの検査で確かめる）。
 2. file setがmanifestの`include_paths`とmetadata 1ファイルだけであり、`forbidden_paths`と`forbidden_prefixes`が0件である。
 3. `.steering/`には`example/`の3ファイルだけがあり、日付付きsteeringと蒸留履歴がない。
 4. 同じ入力から別の空directoryへ再生成し、path、内容、実行bitが一致する。

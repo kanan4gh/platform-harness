@@ -29,6 +29,11 @@ COMMANDS: tuple[Command, ...] = (
         "metered automation lint",
         ("uv", "run", "python3", "scripts/metered_automation_lint.py"),
     ),
+    # 派生では、ハーネスゾーンが取り込んだリリースと同一であることを確かめる(正典ではスキップ)
+    Command(
+        "harness checksum lint",
+        ("uv", "run", "python3", "scripts/harness_checksum_lint.py"),
+    ),
 )
 
 Runner = Callable[..., subprocess.CompletedProcess[bytes]]

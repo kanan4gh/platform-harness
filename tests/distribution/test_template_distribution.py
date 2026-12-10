@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -17,6 +18,7 @@ import pytest
 ROOT = Path(__file__).parents[2]
 SCRIPT = ROOT / "scripts" / "build_template_distribution.py"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
+CHECKSUM_LINT = ROOT / "scripts" / "harness_checksum_lint.py"
 # 正典だけにある .gitignore の行。replace_exact_once が配布物から消すことを確かめる。
 # 正典の .gitignore は .steering/ を除外しない(過去のステアリングを配布しないのは
 # include_paths の許可リストの役割)ため、フィクスチャもその前提に合わせる
@@ -159,6 +161,10 @@ def build(
     )
 
 
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def file_snapshot(root: Path) -> dict[str, tuple[bytes, int]]:
     snapshot: dict[str, tuple[bytes, int]] = {}
     for path in root.rglob("*"):
@@ -245,6 +251,13 @@ def test_build_uses_tagged_blobs_applies_transforms_and_preserves_mode(
         (output / builder.METADATA_PATH).read_text(encoding="utf-8")
     )
     assert metadata == {
+        "harness_checksums": {
+            "algorithm": "sha256",
+            "files": {
+                ".steering/example/tasklist.md": sha256(output / ".steering/example/tasklist.md"),
+                "script.sh": sha256(output / "script.sh"),
+            },
+        },
         "manifest_version": 2,
         "publisher_repository": "example/publisher",
         "publisher_revision": "a" * 40,
@@ -252,6 +265,56 @@ def test_build_uses_tagged_blobs_applies_transforms_and_preserves_mode(
         "source_repository": "example/canonical",
         "source_tag": "v1.0.0",
     }
+
+
+def test_harness_checksums_cover_only_the_harness_zone_after_transformation(
+    tmp_path: Path,
+) -> None:
+    # 変換のあるファイルを harness ゾーンに置き、記録が変換の後の内容を表すことを確かめる
+    source, _source_commit = source_repository(tmp_path)
+    manifest = write_manifest(
+        tmp_path / "manifest.json",
+        zones=zones(
+            harness_paths=["procedure.md", "script.sh"],
+            project_paths=[],
+        ),
+    )
+    output = tmp_path / "output"
+    build(source=source, manifest=manifest, output=output)
+
+    metadata = json.loads((output / builder.METADATA_PATH).read_text(encoding="utf-8"))
+    files = metadata["harness_checksums"]["files"]
+    assert set(files) == {".steering/example/tasklist.md", "procedure.md", "script.sh"}
+    source_procedure = git(source, "show", "v1.0.0:procedure.md") + "\n"
+    assert files["procedure.md"] == sha256(output / "procedure.md")
+    assert files["procedure.md"] != hashlib.sha256(source_procedure.encode()).hexdigest()
+
+
+def test_generated_distribution_passes_the_harness_checksum_lint(tmp_path: Path) -> None:
+    source, _source_commit = source_repository(tmp_path)
+    manifest = write_manifest(tmp_path / "manifest.json")
+    output = tmp_path / "output"
+    build(source=source, manifest=manifest, output=output)
+
+    result = subprocess.run(
+        (sys.executable, str(CHECKSUM_LINT), str(output)),
+        check=False,
+        shell=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    (output / "script.sh").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    result = subprocess.run(
+        (sys.executable, str(CHECKSUM_LINT), str(output)),
+        check=False,
+        shell=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert "script.sh" in result.stderr
 
 
 def test_same_inputs_produce_identical_files_and_modes(tmp_path: Path) -> None:

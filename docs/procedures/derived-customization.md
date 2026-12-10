@@ -26,7 +26,9 @@
 
 ## 修正箇所の一覧
 
-「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。
+「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。2026-12-11に、配布しなくなった文書の検査を一覧から外した。
+
+ハーネスゾーンのファイルを外す・変えると、`docs/derived-deviations.md`に記録するまで、ハーネスゾーンの同一性の検査（下の「ハーネスゾーンの同一性の検査」）が落ちる。どのファイルにも当てはまるため、一覧の「落ちる検査」には書かない。
 
 ### 外さないもの
 
@@ -36,8 +38,8 @@
 | `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書と`docs/procedures/derived-project-rollout.md`からの参照を除く）。方針を変えたいときは、正典へ提案する |
 | `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/hooks/`の収集などが落ちる |
 | `README.md` | 中身は書き換えてよい。外すと有料自動化lintが落ちる |
-| `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。`tests/automation/test_workflow_structure.py`と`tests/procedures/test_add_feature_ordering.py`が落ちる |
-| `.steering/example/` | ステアリングの記入例。`tests/procedures/test_add_feature_ordering.py`が落ちる |
+| `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。`tests/automation/test_workflow_structure.py`が落ちる |
+| `.steering/example/` | ステアリングの記入例。新しいステアリングを書くときの見本として残す |
 | `docs/derived-deviations.md` | 差分の記録場所。外しても落ちる検査はないが、この手順書と`docs/procedures/derived-project-rollout.md`の同期の手順が使う |
 
 ### 理由があれば外せるもの
@@ -47,8 +49,8 @@
 | `.devcontainer/` | 残す | なし | `docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
 | `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
 | `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラーで、既定では無効） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
-| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
-| `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_kiro_adapter.py`、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py`、`tests/procedures/test_setup_project_procedure.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `docs/harness-guide.md` | 残す | 有料自動化lint | `README.md` |
 | `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
 | `docs/glossary.md` | 残す（setup-projectで書く） | なし | 上の行と同じ |
@@ -131,3 +133,51 @@
 
 - **差分を作る・変える・なくすPR**: 変更と同じPRで記録を直す。正典に戻した差分は行を消す（履歴はGitとPRに残る）
 - **同期のPR**: G2で決めた内容を反映する。同期での使い方は`docs/procedures/derived-project-rollout.md`に従う
+
+## ハーネスゾーンの同一性の検査
+
+ローカル品質ゲートの検査の1つ（`scripts/harness_checksum_lint.py`）は、派生のハーネスゾーンのファイルが、取り込んだreleaseの配布物と同一であることを、チェックサムの記録と比べて確かめる。上の差分の記録にあるファイルは比較から除く。
+
+**この節は、配布物を作る側とこの検査の約束の正である。** 配布物の生成も同期も、記録の形をこの節に合わせる。
+
+### チェックサムの記録
+
+配布物の`.platform-harness-source.json`に、キー`harness_checksums`で次の形に書く。
+
+```json
+"harness_checksums": {
+  "algorithm": "sha256",
+  "files": {
+    "AGENTS.md": "64桁の小文字の16進数"
+  }
+}
+```
+
+- `files`には、配布物を作る側がハーネスゾーンと宣言したファイル（正典の`distribution/template-manifest.json`の`zones`の`harness`）を、すべて書く（空の`files`は記録として扱わない）。混在・プロジェクトのゾーンのファイルは書かない
+- キーはリポジトリルートからのPOSIXの相対path（`..`と絶対pathは不可）、値はSHA-256である。`algorithm`は`sha256`だけとする
+- ハッシュは、**配布時の変換の後の内容**（配布物にあるバイト列）から取る。正典のタグの内容とは、変換のあるファイルで違う
+- 実行bitは記録しない
+- 派生はこの記録を書き換えない。同期で、同期元releaseの配布物の版に置き換える（`docs/procedures/derived-project-rollout.md`）
+
+### 差分の記録の読み方
+
+- `docs/derived-deviations.md`の「差分の一覧」の節の表だけを読む
+- 各行の「対象」の列の、最初のバッククォートで囲んだ内容を読む。それが正規化された相対path（`..`と絶対pathを含まない）なら対象にし、そうでなければその行は何も除かない。`/`で終われば、その下のファイルをすべて除く
+- 節だけを書いた行（pathと節の見出し）でも、ファイル全体が比較から外れる。節の差分を記録すると、そのファイルのほかの部分の変更も検査されなくなる
+- 種類（`削除`・`変更`）は区別しない
+- 除いたファイルは、検査のたびに一覧で表示される。正典に戻した差分は、記録の行を消して比較に戻す
+
+### 結果と直し方
+
+| 状態 | 結果 |
+|---|---|
+| 正典（`.platform-harness-source.json`がなく、正典だけに置く目印`.platform-harness-canonical`がある） | 比べる相手がないため、スキップする |
+| `.platform-harness-source.json`がない、または`harness_checksums`がない（チェックサムを記録する前の版から作り、まだ記録を取り込んでいない派生） | 落ちる。同期元releaseの配布物から`.platform-harness-source.json`を取り込む |
+| 記録と違うファイル・ないファイルがある | 落ちて、ファイルごとに「変更」「欠落」を表示する |
+
+違うファイルは、ファイルごとに次のどちらかで直す。
+
+- **意図しない変更**（同期での取り込み漏れ、手での編集）: 正典の版に戻す。同期元releaseの配布物（配布テンプレートの対応するcommit）から、そのファイルを取り直す
+- **意図した差分**: 上の判断基準に従い、`docs/derived-deviations.md`に記録する
+
+内容が同じに見えて落ちるときは、改行の変換（Gitの`core.autocrlf`等）を確かめる。
