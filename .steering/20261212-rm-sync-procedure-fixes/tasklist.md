@@ -61,18 +61,27 @@ _記録なし_
   - 9: 参照先の `AGENTS.md` の「アプリのテストの置き場」に「この規則は派生プロジェクトの文書に写さず、ここを参照する」がある
   - 11: 節を読む検査2件(`outfit_manifest()`、`outfit-studio本体を変更しない` 等)は、中身を変えないため通る
 - [x] `git diff` で `transformations` の `old` の文と `marker` が変わっていないことを確かめ、`tests/distribution` と `tests/procedures` をローカルで流す(S-AC5・S-AC6)
-  - 10件の `old`・`marker` がそれぞれ1回ずつ現れる。削除行は、変換の対象でない6行(add-feature 2、customization 1、rollout 3)だけ。テストの差分なし
+  - 10件の `old`・`marker` がそれぞれ1回ずつ現れる。削除行は、変換の対象でない7行(add-feature 2、customization 1、rollout 4。rollout の1行はフェーズ2の「`Merge manually`はG2で選択肢を提示する」で、段4の指摘で数を直した)だけ。テストの差分なし
   - `uv run pytest -q tests/distribution tests/procedures`: 426 passed(rollout のフェーズ2の参照を足す前の実行。足した1文は検査の対象の文字列を変えない)
 
 ## フェーズ4: 4段検証（ステップ6）
 
-- [ ] 段1: 静的検証
-  - [ ] `uv run pytest`
-  - [ ] `uv run ruff check .`
-  - [ ] `uv run basedpyright`
-- [ ] 段2: 実挙動検証(手順書と台帳だけの変更。観察できるものがあれば観察し、なければスキップを記録する)
-- [ ] 段3: コードレビューと指摘対応(`/code-review` をブランチ全体に対して)
-- [ ] 段4: スペック準拠検証(implementation-validator と doc-reviewer)と指摘対応
+- [x] 段1: 静的検証
+  - [x] `uv run pytest`(690 passed)
+  - [x] `uv run ruff check .`(All checks passed)
+  - [x] `uv run basedpyright`(0 errors)
+- [x] 段2: 実挙動検証(純ドキュメントのため観察対象がなくスキップ。変えたのは手順書・台帳の行・アダプタ本文の1行で、実行可能なコードと定義メタデータの変更はない。配布物の版の矛盾(Outfit 節の切り捨て、変換の対象の文)は段1の `tests/distribution` で確かめた)
+- [x] 段3: コードレビューと指摘対応(`/code-review` をブランチ全体 `main...feature/rm-sync-procedure-fixes` に対して)
+  - 指摘4件(すべて important)。いずれも正当として直した(design.md の決定2・3、5、6、8の「直した点」)
+    1. 「以降の同期元releaseの」の定義が「同期元releaseの配布物」(配布物の commit)まで tag の内容と読める → 範囲を手順書と manifest に絞り、配布物は commit を指すと明記
+    2. G3 の新文言が、表示や強制化を変えるフックの実装を「不要」に分類しうる → G3 が観察する4つの対象(強制化を含む)で書いた(アダプタも同じ)
+    3. 前回の同期元が `不明`・前回になかったファイルで3者の統合の基準がない → 今回の版と派生の版の違いごとに G1/G2 で決める、を足した
+    4. 早い事前の確認の結果が、base の移動で古くなりうる(copier の経路は特に) → 手で同期する経路だけにし、OID が変わっていれば実行し直す
+  - 再検証(増分): 変換の対象10件がそれぞれ1回現れることと、`tests/distribution`・`tests/procedures` の 426 passed を確かめた
+- [x] 段4: スペック準拠検証(implementation-validator と doc-reviewer)と指摘対応
+  - implementation-validator: 実装は準拠(⚠️ 要記録の軽微2件)。フェーズ3の削除行の数(6→7)と、机上の当てはめの「決定7」が R-M 側の番号であることを tasklist で直した。台帳の「run は0件」は依頼書の指定の文言
+  - doc-reviewer(総合 4.2/5。必須なし。S-AC1・2・3・5・6・7・8 ✅、S-AC4 ❌): 推奨5件を直した。1(`不明` の3者統合)は段3の3と同じ。2 manifest の `Merge manually` の行に G1 で決めた統合の内容を書く、を Direct sync に足した。3(S-AC4 の ❌ の原因)G3 の箇条を実装に絞り、登録は設定ファイルの箇条で判定(アダプタの `.claude/hooks/` の path のずれも解消)。4 フェーズ0の項目6の箇条の順を入れ替えた。5 customization の「変えていない」を定義した。提案: 1 は対応済み、2 は PR 本文で触れる、3(台帳の「R-M」の略称)は依頼書の「ほかの列は下書きのまま」に従い残す、4(フェーズ2の manifest の path が派生では読めない指示に見える)は配布管理の WP の候補として振り返りに記録
+  - 再検証(増分): S-AC4 の根拠(G3 の箇条)を直し、手順書とアダプタの文言の一致、変換の対象の不変、426 passed を確かめた
 
 ## フェーズ5: 振り返りとドキュメント更新（ステップ7）
 
@@ -93,10 +102,10 @@ _記録なし_
 | 2 | rollout のフェーズ0の項目6の箇条1つ目(同期元の手順書と manifest は、同期元の release tag から読む。manifest の path は書かない) | 決定2・3 |
 | 3 | rollout のフェーズ0の項目6の箇条2つ目(公開記録の Issue の `template commit` の行で引く。なければ `source_tag` で探す)と、事前の確認のコマンドの例の「引き方はフェーズ0の項目6」 | 決定2・3 |
 | 4 | customization の統合の規則の前文(前回の同期元から変えていない混在ゾーンのファイルは Replace。`不明` なら当てはめない) | 決定4 |
-| 5 | rollout の「Direct sync」の段落(3者の統合、例は `git merge-file` の1行、G1 で承認した内容で解ける衝突は G2 にしない)。読む側の確認で、フェーズ2の「`Merge manually`はG2で選択肢を提示する」に「Direct sync」への参照を足した | 決定5 |
-| 6 | add-feature 手順ステップ4の項目3の「要」の箇条と、`.claude/commands/add-feature.md` のステップ4の3の写し(承認時の補足) | 決定6 |
+| 5 | rollout の「Direct sync」の段落(3者の統合、例は `git merge-file` の1行、G1 で承認した内容で解ける衝突は G2 にしない。`不明` の場合と、G1 の前に決めた統合の内容を manifest に書くこと)。読む側の確認で、フェーズ2の「`Merge manually`はG2で選択肢を提示する」に「Direct sync」への参照を足した | 決定5 |
+| 6 | add-feature 手順ステップ4の項目3の「要」の箇条(フックの実装のうち G3 が観察する対象を変えるもの。登録は設定ファイルの箇条)と、`.claude/commands/add-feature.md` のステップ4の3の写し(承認時の補足) | 決定6 |
 | 7 | rollout のフェーズ0の項目1の下の箇条(行がなければ preflight に記録して進め、フェーズ5で足す) | 決定7 |
-| 8 | rollout のフェーズ3の事前の確認のコマンドの例の前置き(base の OID の clean checkout、同期の変更の前なら時期を問わない) | 決定8 |
+| 8 | rollout のフェーズ3の事前の確認のコマンドの例の前置き(base の OID の clean checkout。手で同期する経路では早く実行した結果を使ってよく、使う時点で OID が変わっていれば実行し直す) | 決定8 |
 | 9 | rollout の「v1.11.0への移行」の手順5の後段(写した規則は消して参照にし、派生の決定だけを残す) | 決定9 |
 | 10 | customization の「書式」の箇条(理由の列の直し方)。rollout の手順4から参照 | 決定10 |
 | 11 | rollout の Outfit-studio パイロット節の見出しの直後に、経緯の段落(見出し=切り捨ての目印は不変。消す・縮めるは manifest と既存の検査2件の更新が要るため選ばない) | 決定11 |
@@ -111,7 +120,7 @@ R-M の tasklist(task3b の main の `.steering/20261212-sync-platform-harness-v
 | 2 | 手元(v1.9.0)の手順書から読めず、platform-harness のタグから `gh api` で読んだ(手順書に書きがない) | フェーズ0の項目6の箇条が、tag から読むことと例(`git show`・API)を示す。R-M の読み方は手順どおりになる |
 | 3 | 18bb9e4・90df601 を依頼書で知った | 公開記録の Issue #74(v1.9.0)・#87(v1.11.0)の `template commit` の行で引ける(#87 に 90df601 がある)。依頼書は要らない |
 | 4 | `.devcontainer/` の2件と `.mcp.json.example` を、規則なしに Replace とし G1 で確認した | 前回の同期元(v1.9.0)から変えていない混在ゾーンのファイルとして、統合の規則の前文で Replace になる。G1 の個別の確認は要らない |
-| 5 | `pyproject.toml` が `git merge-file` でテキストの衝突になり、G1 の範囲内として G2 で止めなかった(根拠の書きがない) | 「Direct sync」が3者の統合と例を示し、G1 で承認した統合の内容(決定7)で解ける衝突は G2 にしないと定める。R-M の扱いが手順どおりになる |
+| 5 | `pyproject.toml` が `git merge-file` でテキストの衝突になり、G1 の範囲内として G2 で止めなかった(根拠の書きがない) | 「Direct sync」が3者の統合と例を示し、G1 で承認した統合の内容(R-M の design.md の決定7)で解ける衝突は G2 にしないと定める。R-M の扱いが手順どおりになる |
 | 6 | フックの実装だけが変わり、登録(settings.json)は同じ。軸で不要としたが、文言では要とも読めた | 箇条が「登録が同じで、承認境界・Stop 挙動を変えない実装だけの変更は不要」と言い切る。リマインドのフックの変更は不要と文言から読める |
 | 7 | 台帳に task3b の行がなく、G0 で裁定した | フェーズ0の項目1の箇条で、preflight に記録して進め、フェーズ5で足す(この WP の A が、その足す作業に当たる) |
 | 8 | 事前の確認を、G0 の前に同じ OID の clean な main の checkout で実行した(定めでは worktree で、フェーズ1の項目5) | base の OID の clean checkout なら作業用の worktree でなくてよく、定めた時期より前に実行して結果をその時期(G1 の manifest)に使える。R-M の実行は手順どおりになる |

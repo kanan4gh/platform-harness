@@ -56,9 +56,9 @@ G2はG1で裁定できなかった実競合がある場合だけ停止する。�
 4. ローカルcheckoutのdirty / ahead / behind、active Issue / PR / branchを確認する。
 5. 同一remoteの複数checkoutがある場合、勝手に統合せず、参照用・作業用・除外を区別する。
 6. 同期元platform-harness release tagとcommitを確認する。未リリースmainを同期元にしない。
-   - 同期元releaseの手順書（本書と`derived-customization.md`）と、配布物の範囲とゾーンを宣言したmanifestは、platform-harnessの同期元のrelease tagから読む（例: 正典のcloneで`git show <tag>:<path>`、またはGitHubのAPI）。派生の手元にあるのは前回の同期元の版の手順書で、manifestは配布物に含まれないためである。以降の「同期元release版の」「同期元releaseの」は、ここで読んだものを指す。
-   - 前回と今回の同期元releaseに対応する配布物のcommitは、platform-harnessの公開記録（releaseごとのIssue「Template distribution record: vX.Y.Z」の`template commit`の行）で引く。見つからなければ、配布テンプレートの履歴で、`.platform-harness-source.json`の`source_tag`がそのreleaseになったcommitを探す。
+   - 同期元releaseの手順書（本書と`derived-customization.md`）と、配布物の範囲とゾーンを宣言したmanifestは、platform-harnessの同期元のrelease tagから読む（例: 正典のcloneで`git show <tag>:<path>`、またはGitHubのAPI）。派生の手元にあるのは前回の同期元の版の手順書で、manifestは配布物に含まれないためである。以降の「同期元release版の手順書」と「同期元releaseの`distribution/template-manifest.json`」は、ここで読んだものを指す。「同期元releaseの配布物」は、tagの内容ではなく、下の箇条で引く配布物のcommitを指す（フェーズ2）。
    - あわせて**前回の同期元**（対象が今の内容を取り込んだrelease）も確認する。対象の過去の展開完了記録、台帳の`Last source`、`.platform-harness-source.json`の`source_tag`の順に調べる。`.platform-harness-source.json`は、配布テンプレートから作成した派生と、この記録を同期で置き換えるようになった版（チェックサムの記録`harness_checksums`を持つ版）以降を取り込んだ派生では、最後に取り込んだreleaseを表す。それより前の版で同期した派生では、作成時のreleaseのままのことがある。確定できなければ`不明`と記録する。
+   - 前回と今回の同期元releaseに対応する配布物のcommitは、platform-harnessの公開記録（releaseごとのIssue「Template distribution record: vX.Y.Z」の`template commit`の行）で引く。見つからなければ、配布テンプレートの履歴で、`.platform-harness-source.json`の`source_tag`がそのreleaseになったcommitを探す。
    - 対象に`.github/workflows/`のワークフローがあれば、`gh workflow list --all`で状態を調べ、有効なら利用者が意図したものかを確認する。どちらも記録し、マージ後の確認（フェーズ5）で使う。
 7. clean worktreeまたはclean cloneの方式と予定pathを記録する。branch付き作業場所は、阻害要因の解消とbase OIDの再確認後、対象側Issueを作成してから確保する。
 
@@ -161,7 +161,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 - 手で同期する経路: フェーズ1の項目5の調査の中で行い、結果をmanifestに入れてG1で確認する
 - copierの経路: G1の後、取り込みの前に行う。copierは、削除・配布から外れたpathを、派生で変えていても警告なしに消すためである。結果を取り込みの結果と合わせてmanifestに書き、G2で裁定する
 
-コマンドの例（派生の、preflightで記録したbaseのOIDのclean checkoutで実行する。同期の変更を入れる前なら作業用のworktreeでなくてもよく、上の時期より前に実行して、結果をその時期に使ってよい。`<前回>`と`<今回>`は、同期元releaseに対応する配布テンプレートのcommitまたはtag。引き方はフェーズ0の項目6）:
+コマンドの例（派生の、preflightで記録したbaseのOIDのclean checkoutで実行する。同期の変更を入れる前なら作業用のworktreeでなくてもよい。手で同期する経路では、上の時期より前に実行した結果を使ってよいが、使う時点でbaseのOIDが変わっていれば実行し直す。`<前回>`と`<今回>`は、同期元releaseに対応する配布テンプレートのcommitまたはtag。引き方はフェーズ0の項目6）:
 
 ```bash
 git -C <配布テンプレートのclone> diff --name-only --no-renames --diff-filter=D <前回> <今回> |
@@ -186,7 +186,7 @@ done
 
 `current-neutral`な対象では、同期元releaseと対象の共通正典ファイルを比較し、manifestに記載した差分だけを取り込む。既存の永続的ドキュメント（プロダクトの情報と技術スタック）を丸ごとplatform-harness版へ置換しない。
 
-`Merge manually`のファイルは、3者（前回の同期元の配布物の版・今回の同期元の配布物の版・派生の版）で統合する（例: `git merge-file <派生のファイル> <前回の版> <今回の版>`。結果は派生のファイルに書かれる）。隣り合う行の変更もテキストの衝突になる。G1で承認したmanifestの統合の内容で解ける衝突は、そのとおりに解き、G2にしない。G1で決めていない選択が要る衝突だけを、G2で裁定する（ゲートの表の下の「G2はG1で裁定できなかった実競合がある場合だけ停止する」）。
+`Merge manually`のファイルは、3者（前回の同期元の配布物の版・今回の同期元の配布物の版・派生の版）で統合する（例: `git merge-file <派生のファイル> <前回の版> <今回の版>`。結果は派生のファイルに書かれる）。前回の同期元が`不明`のときや、前回の同期元の配布物になかったファイルは、基準の版がないため、今回の同期元の配布物の版と派生の版を比べ、違いごとにG1で決める（G1で決めていない違いはG2）。隣り合う行の変更もテキストの衝突になる。G1の前に統合の内容を決められるものは、manifestの`Merge manually`の行に、競合点と選択肢に代えて統合の内容を書き、G1で承認する。G1で承認したmanifestの統合の内容で解ける衝突は、そのとおりに解き、G2にしない。G1で決めていない選択が要る衝突だけを、G2で裁定する（ゲートの表の下の「G2はG1で裁定できなかった実競合がある場合だけ停止する」）。
 
 ### copierの経路
 
