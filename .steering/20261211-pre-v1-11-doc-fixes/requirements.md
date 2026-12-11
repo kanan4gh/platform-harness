@@ -20,7 +20,7 @@ v1.11.0 の前に、波1(F・E1・E2・I・E3)の振り返りにたまった「�
 **判定理由**（満たさない項目はその理由、記録例外を使った項目はその内容を書く）:
 
 - 基準1: 満たす。文書の記述だけを変える。スクリプト・テスト・依存・配布の仕組みは変えない
-- 基準2: 満たさない。6ファイル: `docs/procedures/derived-customization.md`(1)、`docs/procedures/derived-project-rollout.md`(1)、`AGENTS.md`(2)、`docs/procedures/add-feature.md`(4・5・7・8)、`.github/pull_request_template.md`(6)、`.claude/commands/add-feature.md`(8。design.md の決定6)。3 の決定(design.md の決定3)により `docs/harness-guide.md` は変えない
+- 基準2: 満たさない。6ファイル: `docs/procedures/derived-customization.md`(1)、`docs/procedures/derived-project-rollout.md`(1)、`AGENTS.md`(2)、`docs/procedures/add-feature.md`(4・5・7・8)、`.github/pull_request_template.md`(6)、`.claude/commands/add-feature.md`(8。design.md の決定6)。段4の文書レビューの指摘で7ファイル目 `docs/procedures/validate-implementation.md`(7。基準3の対象文書の旧い列挙を参照に直す)を足した(判定理由の更新。結論は変わらない)。3 の決定(design.md の決定3)により `docs/harness-guide.md` は変えない
 - 基準3: 満たさない。手順書の手順そのもの(統合の規則の優先関係、計画で確かめること、パス判定の更新、ステップ7.2のレビューの対象、基準3の対象文書の範囲)を変える。記録例外には当たらない
 - 基準4: 満たす。manifest・`.platform-harness-source.json`・`docs/derived-deviations.md`・ステアリングの書式は変えない
 
