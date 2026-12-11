@@ -50,12 +50,15 @@ G2はG1で裁定できなかった実競合がある場合だけ停止する。�
 ### 対象の再確認
 
 1. `docs/derived-projects.md`からユーザーが指定したremoteを特定する。
+   - 台帳にそのremoteの行がなければ、その旨をpreflightに記録して進め、フェーズ5の台帳の更新で行を足す。
 2. GitHub上のdefault branch、archive / template状態、最新commitを確認する。
 3. 利用するremote-tracking refをfetchした日時・方法とcommit OIDを記録する。
 4. ローカルcheckoutのdirty / ahead / behind、active Issue / PR / branchを確認する。
 5. 同一remoteの複数checkoutがある場合、勝手に統合せず、参照用・作業用・除外を区別する。
 6. 同期元platform-harness release tagとcommitを確認する。未リリースmainを同期元にしない。
+   - 同期元releaseの手順書（本書と`derived-customization.md`）と、配布物の範囲とゾーンを宣言したmanifestは、platform-harnessの同期元のrelease tagから読む（例: 正典のcloneで`git show <tag>:<path>`、またはGitHubのAPI）。派生の手元にあるのは前回の同期元の版の手順書で、manifestは配布物に含まれないためである。以降の「同期元release版の手順書」と「同期元releaseの`distribution/template-manifest.json`」は、ここで読んだものを指す。「同期元releaseの配布物」は、tagの内容ではなく、下の箇条で引く配布物のcommitを指す（フェーズ2）。
    - あわせて**前回の同期元**（対象が今の内容を取り込んだrelease）も確認する。対象の過去の展開完了記録、台帳の`Last source`、`.platform-harness-source.json`の`source_tag`の順に調べる。`.platform-harness-source.json`は、配布テンプレートから作成した派生と、この記録を同期で置き換えるようになった版（チェックサムの記録`harness_checksums`を持つ版）以降を取り込んだ派生では、最後に取り込んだreleaseを表す。それより前の版で同期した派生では、作成時のreleaseのままのことがある。確定できなければ`不明`と記録する。
+   - 前回と今回の同期元releaseに対応する配布物のcommitは、platform-harnessの公開記録（releaseごとのIssue「Template distribution record: vX.Y.Z」の`template commit`の行）で引く。見つからなければ、配布テンプレートの履歴で、`.platform-harness-source.json`の`source_tag`がそのreleaseになったcommitを探す。
    - 対象に`.github/workflows/`のワークフローがあれば、`gh workflow list --all`で状態を調べ、有効なら利用者が意図したものかを確認する。どちらも記録し、マージ後の確認（フェーズ5）で使う。
 7. clean worktreeまたはclean cloneの方式と予定pathを記録する。branch付き作業場所は、阻害要因の解消とbase OIDの再確認後、対象側Issueを作成してから確保する。
 
@@ -124,7 +127,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 - `Preserve`は対象リポジトリを正とする。
 - `Replace`と`Add`は、**同期元releaseの配布物**（配布テンプレートの、そのreleaseに対応するcommit。または`platform-harness`の配布の手順でそのrelease tagから生成したもの）の内容を正とし、コピー元（配布物のcommit、またはrelease tagと生成の記録）を記録する。正典のrelease tagから直接コピーしない。配布時の変換があるファイルでは内容が違い、ハーネスゾーンの同一性の検査（`derived-customization.md`の「ハーネスゾーンの同一性の検査」）が同期の直後に落ちるためである。
-- `Merge manually`はG2で選択肢を提示する。ユーザー裁定前に片方を上書きしない。
+- `Merge manually`はG2で選択肢を提示する。ユーザー裁定前に片方を上書きしない。手で同期する経路で、G1で統合の内容を承認したものは、フェーズ3の「Direct sync」に従う。
 - `Exclude`は読み取り・コピー・コミットが不要な実行時資産を含む。秘密情報の内容を記録しない。
 - manifest変更が承認済み計画を実質的に変える場合は、design / tasklistへ理由を記録して再承認する。
 - manifestでは各具体pathまたは明示した文書sectionをちょうど1分類へ割り当てる。親directoryを分類する場合は例外subpathを同じ行で除外し、別分類との包含・重複を残さない。
@@ -158,7 +161,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 - 手で同期する経路: フェーズ1の項目5の調査の中で行い、結果をmanifestに入れてG1で確認する
 - copierの経路: G1の後、取り込みの前に行う。copierは、削除・配布から外れたpathを、派生で変えていても警告なしに消すためである。結果を取り込みの結果と合わせてmanifestに書き、G2で裁定する
 
-コマンドの例（派生のclean worktreeで実行する。`<前回>`と`<今回>`は、同期元releaseに対応する配布テンプレートのcommitまたはtag）:
+コマンドの例（派生の、preflightで記録したbaseのOIDのclean checkoutで実行する。同期の変更を入れる前なら作業用のworktreeでなくてもよい。手で同期する経路では、上の時期より前に実行した結果を使ってよいが、使う時点でbaseのOIDが変わっていれば実行し直す。`<前回>`と`<今回>`は、同期元releaseに対応する配布テンプレートのcommitまたはtag。引き方はフェーズ0の項目6）:
 
 ```bash
 git -C <配布テンプレートのclone> diff --name-only --no-renames --diff-filter=D <前回> <今回> |
@@ -182,6 +185,8 @@ done
 ### Direct sync（手で同期する経路。正）
 
 `current-neutral`な対象では、同期元releaseと対象の共通正典ファイルを比較し、manifestに記載した差分だけを取り込む。既存の永続的ドキュメント（プロダクトの情報と技術スタック）を丸ごとplatform-harness版へ置換しない。
+
+`Merge manually`のファイルは、3者（前回の同期元の配布物の版・今回の同期元の配布物の版・派生の版）で統合する（例: `git merge-file <派生のファイル> <前回の版> <今回の版>`。結果は派生のファイルに書かれる）。前回の同期元が`不明`のときや、前回の同期元の配布物になかったファイルは、基準の版がないため、今回の同期元の配布物の版と派生の版を比べ、違いごとにG1で決める（G1で決めていない違いはG2）。隣り合う行の変更もテキストの衝突になる。G1の前に統合の内容を決められるものは、manifestの`Merge manually`の行に、競合点と選択肢に代えて統合の内容を書き、G1で承認する。G1で承認したmanifestの統合の内容で解ける衝突は、そのとおりに解き、G2にしない。G1で決めていない選択が要る衝突だけを、G2で裁定する（ゲートの表の下の「G2はG1で裁定できなかった実競合がある場合だけ停止する」）。
 
 ### copierの経路
 
@@ -232,8 +237,12 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
    - これまでの同期で、正典のrelease tagから直接コピーしたことがあるか（過去の展開完了記録で確かめる）。あれば、配布時の変換があるファイル（同期元releaseのmanifestの`transformations`のpath）が、同一性の検査で「変更」になりうる。フェーズ2の規則どおり、配布物の版に戻す
 2. **派生の内容を移す**: `AGENTS.md`と`docs/harness-guide.md`に派生が書き足した内容を、統合の規則の旧版の`AGENTS.md`・`docs/harness-guide.md`の行に従って、永続的ドキュメントへ移す。manifestでは、移す節を`Merge manually`とする。移し終えるまで、2つを置き換えない（copierの経路では、取り込みの前に移し終えてコミットする）。
 3. **置き換える**: 2つを同期元releaseの配布物の版で置き換える（copierの経路では取り込みが置き換え、衝突はG2で配布物の版を取る）。`docs/derived-deviations.md`に、2つ（またはその節）を対象にした行があれば、内容を移した後で消す（記録の行との優先関係は、統合の規則の前文に従う）。行を残すと、ファイル全体が同一性の検査から外れ続ける（`derived-customization.md`の「差分の記録の読み方」）。
-4. **配布から外れたファイルを扱う**: 事前の確認の結果に従い、フェーズ2の「配布から外れたpath」の規則で扱う。`docs/procedures/tech-stack-switch.md`を前提にした記録の行（切り替えのチェックリストの読み替え等）は、消すか、add-feature手順の「プロダクトの道具の導入」への読み替えに直す。
-5. **参照を直す**: 事後の確認の3に加えて、pathを含まない参照（`AGENTS.md`から消えた節の名前「プロダクト固有層」「技術スタック固有層」と、切り替えのチェックリストへの言及）も、`docs/derived-deviations.md`の行を含めて探す（3の検索では見つからない）。`docs/procedures/tech-stack-switch.md`への参照の直し先は、プロダクトの道具の設定なら`docs/procedures/add-feature.md`の「プロダクトの道具の導入」、アプリのテストの置き場（派生の文書に写した規則を含む）なら`AGENTS.md`の「アプリのテストの置き場」でよい。プロジェクトの文書の直し方は派生が決める。
+4. **配布から外れたファイルを扱う**: 事前の確認の結果に従い、フェーズ2の「配布から外れたpath」の規則で扱う。`docs/procedures/tech-stack-switch.md`を前提にした記録の行（切り替えのチェックリストの読み替え等）は、消すか、add-feature手順の「プロダクトの道具の導入」への読み替えに直す（理由の列の直し方は`derived-customization.md`の「書式」）。
+5. **参照を直す**: 事後の確認の3に加えて、pathを含まない参照も、`docs/derived-deviations.md`の行を含めて探す（3の検索では見つからない）。探す語は、v1.11.0で消えた節の名前と、切り替えのチェックリストへの言及である。
+   - `AGENTS.md`: 「プロダクト固有層」（中の「プロダクト固有設定」「永続的ドキュメント一覧」「初回セットアップ」）、「技術スタック固有層」（中の「プロダクトの技術スタック（記入欄）」「プロダクトの確認コマンド（記入欄）」）、「汎用層を更新したとき」（「本書を更新したとき」へ改名）。「記憶層の運用」は節が移っただけで、名前は残る
+   - `docs/harness-guide.md`: 「技術スタックを切り替える」（「AGENTS.md のプロダクト固有層をカスタマイズ」は上の語で見つかる）
+
+   `docs/procedures/tech-stack-switch.md`への参照の直し先は、プロダクトの道具の設定なら`docs/procedures/add-feature.md`の「プロダクトの道具の導入」、アプリのテストの置き場（派生の文書に写した規則を含む）なら`AGENTS.md`の「アプリのテストの置き場」でよい。写した規則は、その節の定め（派生の文書に写さない）に従って消して参照にし、派生の決定（例: テストのファイル名の付け方）だけを残す。プロジェクトの文書のそれ以外の直し方は派生が決める。
 6. **記録する**: 展開完了記録の「移行」に、移した内容と移し先を書く。台帳の`Decision / next action`に、v1.11.0への移行を行ったことと経路を書く（`Harness generation`と`Strategy`は変えない）。
 
 ### Migrate then sync
@@ -295,6 +304,8 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 - 対象固有テストの失敗を、正典による固有設定の上書きでしか解消できない。
 
 ## Outfit-studioパイロット
+
+この節は、v1.2.0当時の、outfit-studioの初回移行（旧`CLAUDE.md`からの移行）の計画の記録（経緯）であり、今の手順ではない。outfit-studioの状態と次の作業は台帳を見る。版ごとの同期は、上のフェーズ0〜5に従う。
 
 ### 現況
 
