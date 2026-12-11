@@ -141,7 +141,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ### 派生固有差分の記録の使い方
 
-- `docs/derived-deviations.md`の各行と、ゾーンから導いた分類（`derived-customization.md`の「想定済みの差分」）を、manifestの分類の**初期案**にする。同じ対象が両方にあれば、派生の判断である`docs/derived-deviations.md`の行を優先する。正典の変更と競合する場合はG2で裁定し、結果を同じ同期PRで記録へ反映する。
+- `docs/derived-deviations.md`の各行と、ゾーンから導いた分類（`derived-customization.md`の「想定済みの差分」）を、manifestの分類の**初期案**にする。同じ対象が両方にあれば、派生の判断である`docs/derived-deviations.md`の行を優先する（例外は`derived-customization.md`の統合の規則の前文）。正典の変更と競合する場合はG2で裁定し、結果を同じ同期PRで記録へ反映する。
 - 種類が`削除`の行は`Preserve`（ない状態を保つ）とする。親directoryを`Replace`または`Add`に分類するときは、外したpathを同じ行で例外にし、同期で復活させない。
 - 派生側で配布物を変更・削除した差分が、記録にも「想定済みの差分」にもなければ、意図した差分か取り込み漏れかを推測で決めず、`Merge manually`としてG2で裁定する。正典側の更新だけによる差分には当てはめない。
 - **`docs/derived-deviations.md`自体は、対象にない初回だけ`Add`、以後は`Preserve`とする。`Replace`しない**（正典の空の雛形で置き換えると、派生の記録が失われるため）。
@@ -231,7 +231,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
    - `.platform-harness-source.json`に`harness_checksums`があるか。なければ、記録を置き換えるまで同一性の検査が落ちる（`derived-customization.md`の「結果と直し方」）。検査も同じ同期で入るため、同期のPRの中で通ればよい
    - これまでの同期で、正典のrelease tagから直接コピーしたことがあるか（過去の展開完了記録で確かめる）。あれば、配布時の変換があるファイル（同期元releaseのmanifestの`transformations`のpath）が、同一性の検査で「変更」になりうる。フェーズ2の規則どおり、配布物の版に戻す
 2. **派生の内容を移す**: `AGENTS.md`と`docs/harness-guide.md`に派生が書き足した内容を、統合の規則の旧版の`AGENTS.md`・`docs/harness-guide.md`の行に従って、永続的ドキュメントへ移す。manifestでは、移す節を`Merge manually`とする。移し終えるまで、2つを置き換えない（copierの経路では、取り込みの前に移し終えてコミットする）。
-3. **置き換える**: 2つを同期元releaseの配布物の版で置き換える（copierの経路では取り込みが置き換え、衝突はG2で配布物の版を取る）。`docs/derived-deviations.md`に、2つ（またはその節）を対象にした行があれば、内容を移した後で消す。この2つの行には、記録の行より統合の規則が優先する（統合の規則の前文）。行を残すと、ファイル全体が同一性の検査から外れ続ける（`derived-customization.md`の「差分の記録の読み方」）。
+3. **置き換える**: 2つを同期元releaseの配布物の版で置き換える（copierの経路では取り込みが置き換え、衝突はG2で配布物の版を取る）。`docs/derived-deviations.md`に、2つ（またはその節）を対象にした行があれば、内容を移した後で消す（記録の行との優先関係は、統合の規則の前文に従う）。行を残すと、ファイル全体が同一性の検査から外れ続ける（`derived-customization.md`の「差分の記録の読み方」）。
 4. **配布から外れたファイルを扱う**: 事前の確認の結果に従い、フェーズ2の「配布から外れたpath」の規則で扱う。`docs/procedures/tech-stack-switch.md`を前提にした記録の行（切り替えのチェックリストの読み替え等）は、消すか、add-feature手順の「プロダクトの道具の導入」への読み替えに直す。
 5. **参照を直す**: 事後の確認の3に加えて、pathを含まない参照（`AGENTS.md`から消えた節の名前「プロダクト固有層」「技術スタック固有層」と、切り替えのチェックリストへの言及）も、`docs/derived-deviations.md`の行を含めて探す（3の検索では見つからない）。`docs/procedures/tech-stack-switch.md`への参照の直し先は、プロダクトの道具の設定なら`docs/procedures/add-feature.md`の「プロダクトの道具の導入」、アプリのテストの置き場（派生の文書に写した規則を含む）なら`AGENTS.md`の「アプリのテストの置き場」でよい。プロジェクトの文書の直し方は派生が決める。
 6. **記録する**: 展開完了記録の「移行」に、移した内容と移し先を書く。台帳の`Decision / next action`に、v1.11.0への移行を行ったことと経路を書く（`Harness generation`と`Strategy`は変えない）。
