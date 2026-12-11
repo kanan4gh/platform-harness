@@ -95,13 +95,15 @@
 
 混在ゾーンのファイルと、旧版の`AGENTS.md`・`docs/harness-guide.md`に派生が書き足した内容の統合の規則は次のとおりである。ここに定めがあるファイル・節は、ゾーンの初期案に優先する（2つはハーネスゾーンだが、旧版で派生が書き足した内容は下の行に従う）。ここにない混在ゾーンのファイル・節は、正典の更新と派生の変更をG2で統合する。
 
+内容を移す行では、移し先に同じ事実がすでにあれば、移さずに消す。移す順序と同期での段取りは、`docs/procedures/derived-project-rollout.md`の「v1.11.0への移行（v1.10.0以前の派生）」に従う。
+
 | 対象 | 統合の仕方 |
 |---|---|
 | `README.md` | 派生の内容を保つ（Preserve） |
-| `AGENTS.md`の「プロダクト固有層」（正典では削除した節。旧版の`AGENTS.md`を持つ派生にだけある） | Merge manually。節の中身を永続的ドキュメント（概要はPRD。エージェント向けの約束は`docs/development-guidelines.md`）へ移してから節を消す。移し終えるまで正典の版で上書きしない |
+| `AGENTS.md`の「プロダクト固有層」（正典では削除した節。旧版の`AGENTS.md`を持つ派生にだけある） | Merge manually。節の中身を永続的ドキュメント（概要はPRD。エージェント向けの約束は`docs/development-guidelines.md`）へ移してから節を消す。移し終えるまで正典の版で上書きしない。節の中の永続的ドキュメント一覧の行は移さずに消す（`docs/`直下の実ファイルが対象文書になる。派生が足した文書の説明は、要ればその文書の冒頭へ移す）。節の中の「記憶層の運用」「初回セットアップ」は正典では別の節へ移ったため、派生で変えていなければそのまま消し、変えていれば`docs/derived-deviations.md`の記録と照らしてG2で統合する |
 | `AGENTS.md`の「技術スタック固有層」のうち記入欄2つ（プロダクトの技術スタック、プロダクトの確認コマンド。正典では削除した節。旧版の`AGENTS.md`を持つ派生にだけある） | Merge manually。プロダクトの技術スタックは`docs/architecture.md`へ、プロダクトの確認コマンドは`docs/development-guidelines.md`へ移してから節を消す。移し終えるまで正典の版で上書きしない |
 | 旧版の`AGENTS.md`で派生が書き足した、上の2行にない内容（エージェント向けの約束等。混在ゾーンだった版で書き足したもの） | Merge manually。エージェント向けの約束は`docs/development-guidelines.md`へ、プロダクトの情報は永続的ドキュメントへ移してから、正典の版で置き換える |
-| 旧版の`docs/harness-guide.md`の「前提条件」「含まれるツール」の表に派生が足したプロダクトの道具の行 | Merge manually。`docs/architecture.md`へ移してから（すでにあれば移さずに）、正典の版で置き換える |
+| 旧版の`docs/harness-guide.md`の「前提条件」「含まれるツール」の表に派生が足したプロダクトの道具の行 | Merge manually。`docs/architecture.md`へ移してから、正典の版で置き換える |
 | `docs/derived-deviations.md` | 派生にない初回だけAdd、以後はPreserve（Replaceしない） |
 | `uv.lock` | `pyproject.toml`を統合した後、`uv lock`で作り直す |
 
