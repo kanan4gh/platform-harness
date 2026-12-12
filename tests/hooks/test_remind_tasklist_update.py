@@ -167,9 +167,12 @@ def run_hook(
     *,
     cwd: Path | None = None,
     python: str = sys.executable,
+    stdout_encoding: str | None = None,
 ) -> str:
     """フックを別プロセスで起動し、終了コード0でstderrが空であることを確かめてstdoutを返す。"""
     env = {key: value for key, value in os.environ.items() if key != "CLAUDE_PROJECT_DIR"}
+    if stdout_encoding is not None:
+        env["PYTHONIOENCODING"] = stdout_encoding
     if launch_root is not None:
         env["CLAUDE_PROJECT_DIR"] = str(launch_root)
     result = subprocess.run(
@@ -186,9 +189,17 @@ def run_hook(
 
 
 def run_edit(
-    file_path: Path | str, launch_root: Path | None, python: str = sys.executable
+    file_path: Path | str,
+    launch_root: Path | None,
+    python: str = sys.executable,
+    stdout_encoding: str | None = None,
 ) -> str:
-    return run_hook(json.dumps(edit_event(str(file_path))), launch_root, python=python)
+    return run_hook(
+        json.dumps(edit_event(str(file_path))),
+        launch_root,
+        python=python,
+        stdout_encoding=stdout_encoding,
+    )
 
 
 def assert_reminded(stdout: str) -> None:
@@ -214,6 +225,18 @@ def test_hook_process_reminds_on_fifth_edit(tmp_path: Path, python: str) -> None
         assert read_count(tmp_path) == expected
     assert_reminded(run_edit(target, tmp_path, python))
     assert read_count(tmp_path) == 0
+
+
+@pytest.mark.parametrize("encoding", ["ascii", "latin-1"])
+def test_hook_process_reminds_when_stdout_cannot_encode_japanese(
+    tmp_path: Path, python: str, encoding: str
+) -> None:
+    """日本語を出力できない文字コードでも、リマインドが消えない(Issue #92 の項目8)。"""
+    make_active_steering(tmp_path)
+    target = tmp_path / "src" / "foo.py"
+    for _ in range(1, hook.REMIND_THRESHOLD):
+        assert run_edit(target, tmp_path, python, encoding) == ""
+    assert_reminded(run_edit(target, tmp_path, python, encoding))
 
 
 def test_hook_process_steering_edit_resets_counter(tmp_path: Path, python: str) -> None:

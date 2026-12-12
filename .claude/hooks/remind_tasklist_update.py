@@ -154,7 +154,9 @@ def main() -> None:
         project_root = resolve_project_root(Path(file_path), launch_root) if file_path else None
         result = check(event, project_root) if project_root is not None else None
         if result is not None:
-            print(json.dumps(result, ensure_ascii=False))
+            # 非ASCII文字は \uXXXX で書く。標準出力の文字コードが日本語を扱えない
+            # 環境でも書き込みが失敗せず、JSONとして読んだ後の内容は同じになる
+            print(json.dumps(result))
     except Exception:
         pass  # fail-open: フックの不具合でユーザーの作業を止めない
     sys.exit(0)
