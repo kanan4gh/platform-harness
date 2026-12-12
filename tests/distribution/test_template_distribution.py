@@ -231,6 +231,7 @@ def test_real_manifest_removes_references_to_canonical_only_documents() -> None:
         assert "`docs/ideas/harness-engineering.md`" not in output
         assert "`docs/ideas/harness-swap.md`" not in output
         assert "`docs/derived-projects.md`" not in output
+        assert "`docs/procedures/template-distribution.md`" not in output
 
 
 def test_build_uses_tagged_blobs_applies_transforms_and_preserves_mode(

@@ -63,7 +63,7 @@ python3 "${PUBLISHER_CHECKOUT}/scripts/build_template_distribution.py" \
 1. `.platform-harness-source.json`の`source_repository`、`source_tag`、`source_commit`、`publisher_repository`、`publisher_revision`がpreflight記録と一致する。チェックサムの記録`harness_checksums`が、manifestの`zones`の`harness`の全ファイルを持ち、生成物の内容と一致する（形は`docs/procedures/derived-customization.md`の「ハーネスゾーンの同一性の検査」。一致は項目5のローカル品質ゲートの検査で確かめる）。
 2. file setがmanifestの`include_paths`とmetadata 1ファイルだけであり、`forbidden_paths`と`forbidden_prefixes`が0件である。
 3. `.steering/`には`example/`の3ファイルだけがあり、日付付きsteeringと蒸留履歴がない。
-4. 同じ入力から別の空directoryへ再生成し、path、内容、実行bitが一致する。
+4. 同じ入力から別の空directoryへ再生成し、path、内容、実行bitが一致する。生成物のうち実行bit（mode 100755）のファイルの件数を記録し、0件ならそう書く（0件の間は、実行bitの照合に照らす対象がない。初回公開と継続更新の照合でも同じ）。
 5. 使い捨ての検証コピーをGit repositoryとして初期化し、完了済みfixture steeringを追加して`uv run python3 scripts/local_quality_gate.py --steering <fixture名>`を成功させる。
 6. 同じ検証コピーへ新しい日付付きsteeringを追加し、通常の`git add -A`でindexへ入ることを確認する。
 
@@ -129,7 +129,7 @@ commit本文または公開記録へsource commit OIDも記録する。
 
 ## 公開記録
 
-初回・更新・ロールバックごとに、関連Issueまたはsteeringへ次を残す。
+初回・更新・ロールバックごとに、source releaseごとのIssue（題名は`Template distribution record: vX.Y.Z`。`vX.Y.Z`はsource releaseのtag）へ次を残す。ロールバックは、戻した配布物のsource releaseのIssueへ残す。
 
 ```markdown
 ## Template distribution record
@@ -139,6 +139,7 @@ commit本文または公開記録へsource commit OIDも記録する。
 - generated metadata: [内容または配布commitへのリンク]
 - template commit / PR: SHA / URL
 - deterministic comparison: pass / fail
+- executable files: N件
 - forbidden paths: 0件
 - generated steering: example 3ファイルのみ
 - user steering git add contract: pass / fail

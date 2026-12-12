@@ -200,6 +200,12 @@
       "kind": "replace_exact_once",
       "old": "6. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。",
       "new": "6. [platform-harnessの派生プロジェクト台帳](https://github.com/kanan4gh/platform-harness/blob/main/docs/derived-projects.md)を別の台帳更新PRで更新する。"
+    },
+    {
+      "path": "docs/procedures/derived-project-rollout.md",
+      "kind": "replace_exact_once",
+      "old": "（置き場は`docs/procedures/template-distribution.md`の「公開記録」）",
+      "new": "（置き場は[platform-harnessの配布手順](https://github.com/kanan4gh/platform-harness/blob/main/docs/procedures/template-distribution.md)の「公開記録」）"
     }
   ],
   "zones": {

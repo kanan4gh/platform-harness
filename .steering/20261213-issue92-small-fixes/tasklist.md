@@ -63,15 +63,15 @@ _記録なし_
 
 ## フェーズ2: 手順書と配布の変換（実装フェーズ / ステップ5）
 
-- [ ] 項目5: template-distribution.md の「公開記録」に置き場を書き、rollout のフェーズ0の項目6を参照に改める
-  - [ ] manifest に rollout の参照の変換を足し、既存の検査の対象に `docs/procedures/template-distribution.md` を足す
-- [ ] 項目6: template-distribution.md の生成後の検証の項目4と公開記録の書式に、実行bitのファイルの件数を足す
-- [ ] 項目2: add-feature 手順の「プロダクトの道具の導入」の表に README.md の行を足す
+- [x] 項目5: template-distribution.md の「公開記録」に置き場を書き、rollout のフェーズ0の項目6を参照に改める
+  - [x] manifest に rollout の参照の変換を足し、既存の検査の対象に `docs/procedures/template-distribution.md` を足す
+- [x] 項目6: template-distribution.md の生成後の検証の項目4と公開記録の書式に、実行bitのファイルの件数を足す
+- [x] 項目2: add-feature 手順の「プロダクトの道具の導入」の表に README.md の行を足す
 
 ## フェーズ3: スキル（実装フェーズ / ステップ5）
 
-- [ ] 項目1: prd-writing の SKILL.md の「優先順位の明確化」に、重要度との区別と用語集のスキルへの参照を足す
-- [ ] 項目3: development-guidelines の template.md と guides/process.md の PR テンプレートの例を、`.github/pull_request_template.md` への参照に置き換える
+- [x] 項目1: prd-writing の SKILL.md の「優先順位の明確化」に、重要度との区別と用語集のスキルへの参照を足す
+- [x] 項目3: development-guidelines の template.md と guides/process.md の PR テンプレートの例を、`.github/pull_request_template.md` への参照に置き換える
 - [ ] 配布物を一時ディレクトリに生成し、変換の後の rollout・`.gitignore`・`pyproject.toml` に矛盾がないことを確かめる
 
 ## フェーズ4: 4段検証（ステップ6）
