@@ -14,3 +14,6 @@ dist/
 # 無視しないと、.gitignore を尊重するツール(ruff等)が作業ツリー内の
 # checkout全体を走査し、無関係な作業ツリーの状態でゲート結果が変わる
 .claude/worktrees/
+
+# playwright MCP のスクリーンショット等(既定で作業ツリーの .playwright-mcp/ に出力される)
+.playwright-mcp/

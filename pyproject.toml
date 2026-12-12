@@ -27,7 +27,10 @@ select = ["E", "F", "I"]
 [tool.basedpyright]
 # アプリのコードを置いたら、そのディレクトリ(例: "src")をここへ足す
 # (docs/procedures/add-feature.md の「プロダクトの道具の導入」)
-include = [".claude/hooks", ".codex/hooks", ".kiro/hooks", "tests", "scripts"]
+include = [".claude/hooks", "tests", "scripts"]
+# exclude を指定しないと、basedpyright は **/.* も自動で除外し、include にある
+# .claude/hooks を検査しない。既定の除外のうち **/.* だけを外して明示する
+exclude = ["**/node_modules", "**/__pycache__"]
 # フックが scripts/steering_lint.py をimportするための解決パス
 extraPaths = ["scripts"]
 pythonVersion = "3.12"

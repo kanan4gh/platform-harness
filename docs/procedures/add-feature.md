@@ -232,6 +232,7 @@ G3(`docs/procedures/harness-acceptance.md`)は「**成功済みローカル品�
 | `pyproject.toml` | `[project]` の `name`・`description`。Python のアプリなら、アプリのコードのディレクトリ(例: `src`)を `[tool.basedpyright]` の `include` へ足し、パッケージにするなら `[build-system]` を足す(ruff は `*.py` を対象にするため追加は要らない)。変えたら `uv lock`。Python 以外のアプリのコードは各言語の道具で検査し、ここへは足さない。ハーネスの dev 依存は消さない |
 | プロダクトの設定ファイル | 依存定義・リンター・テストの設定(例: `package.json`、`tsconfig.json`) |
 | `.gitignore` | プロダクトが生成するファイル(データ・ビルド成果物等)の除外 |
+| `README.md` | 配布物の雛形の文面を書き換える。名前・概要(PRD の概要に合わせる)は最初の機能の作業で、セットアップ・使い方はそれを決める機能(プロダクトの道具を初めて入れる機能)の作業で書く。setup-project では書き換えない(セットアップと使い方は、道具が決まってから書けるため)。以後は、セットアップや使い方を変える機能の作業で直す |
 | `.devcontainer/` | プロダクトの言語・インフラに要る feature・マウント・環境変数・拡張・インストール。ハーネスの道具(uv・ruff・basedpyright)の導入は残す |
 | `.mcp.json.example`(使うなら `.mcp.json`) | プロダクトの技術スタックに合う MCP サーバー。ハーネス設定での有効化・許可を変えると G3 の対象になる(ステップ4) |
 | `docs/development-guidelines.md` | プロダクトの確認コマンド(ローカル品質ゲートに含まれない検査。例: `npm test`)。段1で実行する |
