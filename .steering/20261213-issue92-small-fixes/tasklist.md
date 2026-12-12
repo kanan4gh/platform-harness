@@ -72,7 +72,10 @@ _記録なし_
 
 - [x] 項目1: prd-writing の SKILL.md の「優先順位の明確化」に、重要度との区別と用語集のスキルへの参照を足す
 - [x] 項目3: development-guidelines の template.md と guides/process.md の PR テンプレートの例を、`.github/pull_request_template.md` への参照に置き換える
-- [ ] 配布物を一時ディレクトリに生成し、変換の後の rollout・`.gitignore`・`pyproject.toml` に矛盾がないことを確かめる
+- [x] 新しい2つのテストを manifest の `include_paths` に足す(計画で明示していなかった追加タスク。配布物は exact allowlist で、足さないと派生に届かない。計画の「派生への影響」はハーネスゾーンのテストとして派生で検出する前提だった)
+- [x] 配布物を一時ディレクトリに生成し、変換の後の rollout・`.gitignore`・`pyproject.toml` に矛盾がないことを確かめる
+  - scratchpad の clone に仮の tag を付けて生成した。rollout の項目6は正典の URL へのリンクになり、`docs/procedures/template-distribution.md` は配布物にない。`.gitignore` の末尾に `.playwright-mcp/`、pyproject は正典と同じ。実行bitのファイルは0件
+  - 生成物を Git に初期化して `local_quality_gate.py` を実行: 6検査とも合格(pytest 337 passed、basedpyright は `Found 20 source files`・0 errors で `Auto-excluding` なし、チェックサムは比較87ファイルで同一)
 
 ## フェーズ4: 4段検証（ステップ6）
 
