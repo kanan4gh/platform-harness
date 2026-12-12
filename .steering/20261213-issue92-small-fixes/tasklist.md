@@ -79,13 +79,28 @@ _記録なし_
 
 ## フェーズ4: 4段検証（ステップ6）
 
-- [ ] 段1: 静的検証
-  - [ ] `uv run pytest`
-  - [ ] `uv run ruff check .`
-  - [ ] `uv run basedpyright`
-- [ ] 段2: 実挙動検証
-- [ ] 段3: コードレビューと指摘対応
-- [ ] 段4: スペック準拠検証と指摘対応
+- [x] 段1: 静的検証(steering lint・外部有料自動化 lint も実行し、合格)
+  - [x] `uv run pytest`(701 passed)
+  - [x] `uv run ruff check .`(All checks passed)
+  - [x] `uv run basedpyright`(0 errors。`--verbose` で33ファイル)
+- [x] 段2: 実挙動検証
+  - フック: 一時ディレクトリに active なステアリングを作り、`PYTHONIOENCODING=ascii`・`latin-1`・`cp1252` で `/usr/bin/python3` と現在の Python から5回起動した。直す前は出力が空、直した後はリマインドの JSON が出る。出力は ASCII だけ(非ASCIIのバイト0)で、JSON として読んだ `additionalContext` は `REMINDER` と同じ。この作業中にも、Claude Code の実際のセッションで、直した後のフックのリマインドが日本語で表示された
+  - 型検査: `uv run basedpyright --verbose` で `Auto-excluding` の行が消え、33ファイル・0 errors
+  - 配布: フェーズ3のとおり、生成物を観察し、品質ゲートを流した
+  - 手順書(項目5): 改めた「公開記録」の置き場で `gh issue list --search "Template distribution record in:title"` を引き、v1.11.1 の記録(#89)の `template commit` の行に届くことを確かめた(読むだけ)
+  - スキル(項目1・3)、手順書(項目2): 定義を実データで1回実行する対象がない(PRD・開発ガイドラインの作成、最初の機能の作業は、正典では行わない)。段4の文書レビューで確かめる
+- [x] 段3: コードレビューと指摘対応
+  - 2回目(`code-review feature/issue92-small-fixes`): 指摘1件(重要)。新しいテストはハーネスゾーンで同期で置き換わるが、検査する `pyproject.toml`・`.gitignore` は混在ゾーンで手で統合する。統合の前にゲートを流すと落ちる
+    - 対応: 手順書は変えない。rollout では、`Merge manually` の統合(フェーズ3)がフェーズ4の検証とゲートより前にあり、落ちるのは統合を飛ばしたときだけである。それは計画で意図した「統合漏れの検出」に当たる。リリースノートの材料(「派生への影響」)に、3つの変更を一緒に統合することを書く
+  - 1回目(`code-review main`)は、このブランチの差分ではなく main の台帳(`docs/derived-projects.md`、PR #94)をレビューした。指摘2件(重要): agentcore-work-neo の行が、凍結した neo に学習路の判断を待つと書いたままである。任意の状態から `excluded` への遷移で、開いた展開の Issue・PR の扱いが決まっていない。台帳は範囲外なので直さず、報告に回す。対象をブランチ名で指定して、やり直した
+- [x] 段4: スペック準拠検証と指摘対応
+  - implementation-validator: 準拠(低の所見のみ)。S-AC8 の件数(計画の時点の 31 → 32 と、実装の後の 33)を requirements.md に合わせた。S-AC12 は振り返りのフェーズで書く
+  - doc-reviewer: 必須の指摘なし(4.2/5)。文書レビューの条件 S-AC1〜4・6・7・10・13 は合格、S-AC12 はステップ7で記載
+    - P1 PR テンプレートの参照: 「配布物の」を外し、雛形に写るメタ指示(「ここに写さない」)を template.md から外した。足してよいが、検証の証跡と人の確認が必要な項目の節は残す、とした(`docs/procedures/derived-customization.md` の `.github/pull_request_template.md` の行と合わせる)
+    - P1 公開記録の置き場: リポジトリ(`kanan4gh/platform-harness`)と、題名で検索して引くことを足した。継続更新の項目7の末尾に「確認の後、公開記録を残す」を足した(初回公開の項目8と対にする)
+    - P2 README の時期: 名前・概要は最初の機能の作業で、セットアップ・使い方は道具を初めて入れる機能の作業で、と2段に分けた。setup-project 手順への参照の追加はしない(ステップ7の1が、既に「プロダクトの道具の導入」を参照している)
+    - P2 優先度の参照先が用語集の例の中にある: 直さない。guide.md に指針だけの節を新しく作ると、用語集のスキルの構成を変えることになる。「同じ語を両方に使わない」は、prd-writing では規則、用語集では例として書かれ、指針の正は参照で1つに保てている
+    - P3 実行bitの件数: 初回公開と継続更新では、GitHub 上の tree でも同じ件数になることを確かめる、と明確にした。継続更新の PR 本文の記載項目には足さない(件数は公開記録の書式にある)
 
 ## フェーズ5: 振り返りとドキュメント更新（ステップ7）
 
