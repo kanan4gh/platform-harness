@@ -3,7 +3,7 @@
 `.steering/[YYYYMMDD]-*/` を1回走査し、全ディレクトリへ通常規則を適用する。
 `--require-complete` 指定時は、同じ走査の中で対象1件だけに完了規則G1を追加する。
 
-- C1: 必須ファイル（軽量パスではdesign.mdを省略可）
+- C1: 必須ファイル（complete相当で完了検査の対象でない履歴だけdesign.mdの欠落を許す）
 - C2: requirements.mdのGitHub Issue URL
 - C3: tasklist.mdの作業状態と未完了タスクの整合性
 - C4: complete相当tasklistの振り返り
@@ -30,7 +30,6 @@ FENCE_PATTERN = re.compile(r"^[ \t]*(`{3,}|~{3,})")
 INLINE_CODE_PATTERN = re.compile(r"(?P<ticks>`+)[^\n]*?(?P=ticks)")
 ISSUE_URL_PATTERN = re.compile(r"github\.com/[^/\s]+/[^/\s]+/issues/\d+")
 PLACEHOLDER_PATTERN = re.compile(r"\{[^{}\n]+\}")
-LIGHTWEIGHT_PATTERN = re.compile(r"^- \*\*軽量パス\*\*: 適用[ \t]*$", re.MULTILINE)
 STATE_PATTERN = re.compile(r"^- \*\*状態\*\*: (.+?)[ \t]*$", re.MULTILINE)
 STATE_UPDATED_PATTERN = re.compile(
     r"^- \*\*状態更新日時\*\*: (.+?)[ \t]*$", re.MULTILINE
@@ -188,15 +187,6 @@ def find_incomplete_tasks(text: str) -> list[str]:
     return INCOMPLETE_PATTERN.findall(text)
 
 
-def has_lightweight_declaration(steering_dir: Path) -> bool:
-    requirements = steering_dir / "requirements.md"
-    if not requirements.is_file():
-        return False
-    return bool(
-        LIGHTWEIGHT_PATTERN.search(strip_code_fences(requirements.read_text(encoding="utf-8")))
-    )
-
-
 def parse_task_state(text: str) -> TaskState:
     """tasklistの状態ブロックを解析する。旧形式はvalue=Noneで返す。"""
     visible = strip_code_fences(text)
@@ -281,9 +271,25 @@ def has_retrospective_content(text: str) -> bool:
     )
 
 
-def check_required_files(steering_dir: Path) -> list[Violation]:
+def check_required_files(
+    steering_dir: Path,
+    context: TasklistContext | None = None,
+    *,
+    completion_target: bool = False,
+) -> list[Violation]:
+    """C1: 必須ファイルを検査する。
+
+    design.mdを省いた完了済みの履歴(廃止した軽量パスのステアリング)を読めるように、
+    complete相当で完了検査の対象でないものだけdesign.mdの欠落を許す。
+    """
     missing = [name for name in REQUIRED_FILES if not (steering_dir / name).is_file()]
-    if "design.md" in missing and has_lightweight_declaration(steering_dir):
+    if (
+        "design.md" in missing
+        and not completion_target
+        and context is not None
+        and context.effective.error is None
+        and context.effective.value == "complete"
+    ):
         missing.remove("design.md")
     return [Violation(steering_dir.name, "C1", f"{name} がありません") for name in missing]
 
@@ -475,12 +481,17 @@ def lint(project_root: Path, completion_target: Path | None = None) -> list[Viol
     normalized_target = completion_target.resolve() if completion_target is not None else None
     for steering_dir in iter_steering_dirs(project_root):
         context = load_tasklist_context(steering_dir)
-        violations.extend(check_required_files(steering_dir))
+        is_target = (
+            normalized_target is not None and steering_dir.resolve() == normalized_target
+        )
+        violations.extend(
+            check_required_files(steering_dir, context, completion_target=is_target)
+        )
         violations.extend(check_issue_url(steering_dir))
         violations.extend(check_task_state(steering_dir, context))
         violations.extend(check_retrospective(steering_dir, context))
         violations.extend(check_pause_record(steering_dir, context))
-        if normalized_target is not None and steering_dir.resolve() == normalized_target:
+        if is_target:
             violations.extend(check_completion_target(steering_dir, context))
     return violations
 

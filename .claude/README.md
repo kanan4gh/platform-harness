@@ -116,7 +116,7 @@
 4. ビルトイン `Plan` エージェントの実装計画を下敷きに、`steering` スキル（計画モード）でステアリングファイル3点を生成
 5. **計画をプランモードで提示し、ユーザー承認を得る**（このワークフロー唯一の承認ゲート）
 6. 承認後、`tasklist.md` の**実装フェーズ**が完了するまで実装ループを自動実行（後続フェーズの先取りは禁止）
-7. 4段検証を実行し、4段検証フェーズを消化（段1: pytest/ruff/basedpyright → 段2: 変更種別に応じた実挙動確認 → 段3: `/code-review` → 段4: `implementation-validator`＋手順書ステップ4の基準3の対象文書（スキルを含む）を変更した場合は `doc-reviewer` を並列起動。`doc-reviewer` は確認方法を「文書レビュー」とした受け入れ条件の合否も判定する）
+7. 4段検証を実行し、4段検証フェーズを消化（段1: pytest/ruff/basedpyright → 段2: 変更種別に応じた実挙動確認 → 段3: `/code-review` → 段4: `implementation-validator`＋手順書ステップ4の対象文書（スキルを含む）を変更した場合は `doc-reviewer` を並列起動。`doc-reviewer` は確認方法を「文書レビュー」とした受け入れ条件の合否も判定する）
 8. `steering` スキル（振り返りモード）で振り返りとdocs更新を完了し、全チェックを`[x]`にして`steering_state.py finish`を実行
 9. 最終品質ゲートを1回実行→コミット→push→PR作成→worktree後片付け（マージはユーザー判断）。ハーネスのアダプタ構成・権限・フックを変更した場合はステップ8-BのG3実機受け入れを挟む
 
@@ -174,7 +174,7 @@
 ### `implementation-validator`
 
 - **モデル**: Claude Sonnet
-- **用途**: `/add-feature` の4段検証・段4で呼び出される。ステアリングファイル（通常パス: requirements.md / design.md / tasklist.md、軽量パス: design.md を省略した2ファイル）と実装の整合性検証に特化
+- **用途**: `/add-feature` の4段検証・段4で呼び出される。ステアリングファイル（requirements.md / design.md / tasklist.md）と実装の整合性検証に特化
 - **観点の正**: `docs/procedures/validate-implementation.md`(エージェント定義はそれを参照する役割宣言のみ)
 
 ---
@@ -191,7 +191,7 @@
 
 | モード | 呼び出しタイミング | 主な動作 |
 |--------|-----------------|---------|
-| 計画モード | `/add-feature` 開始時 | `.steering/` にステアリングファイルを生成（通常パス: requirements.md・design.md・tasklist.md の3ファイル、軽量パス: design.mdを省略した2ファイル） |
+| 計画モード | `/add-feature` 開始時 | `.steering/` にステアリングファイル（requirements.md・design.md・tasklist.md の3ファイル）を生成 |
 | 実装モード | タスク実行中 | tasklist.mdをリアルタイムで更新（`[ ]`→`[x]`）し、進捗を追跡 |
 | 振り返りモード | 実装フェーズと4段検証フェーズの完了後 | tasklist.mdの振り返りセクションに完了日・学びを記録 |
 
