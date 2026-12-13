@@ -20,7 +20,7 @@ mainの作業ツリーを汚さないための機構的な担保。**このス�
 2. 機能名から**英語 kebab-case のタスク名**を決める(例: 「ユーザープロフィール編集」→ `user-profile-edit`)。ステアリングディレクトリ名(`.steering/[日付]-[タスク名]/`)にも同じタスク名を使う(repository-structure.md の命名規則)。
 3. worktreeとフィーチャーブランチを作成する:
   - `EnterWorktree` ツールが利用可能な場合はそれを使用する(名前: `feature/[タスク名]`。worktreeはリポジトリの `.claude/worktrees/` にできる)。
-    - 作成後に `git branch --show-current` でブランチ名を確かめる。`worktree-feature+[タスク名]` のように変わっていたら、`git branch -m feature/[タスク名]` で直す(指定した名前に戻す操作であり、次の4の「自動リネーム」には当たらない)。`feature/[タスク名]` が既にあって直せない場合は、4に従って報告して中断する。
+    - 作成後に `git branch --show-current` でブランチ名を確かめる。`worktree-feature+[タスク名]` のように変わっていたら、`git branch -m feature/[タスク名]` で直す(指定した名前に戻す操作であり、ステップ0の4の「自動リネーム」には当たらない)。`feature/[タスク名]` が既にあって直せない場合は、4に従って報告して中断する。
   - 利用できない場合は以下を実行し、以降の作業ディレクトリを移す:
     ```bash
     git worktree add ../[リポジトリ名]-[タスク名] -b feature/[タスク名]
