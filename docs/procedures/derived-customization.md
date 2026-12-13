@@ -48,7 +48,7 @@
 |---|---|---|---|
 | `.devcontainer/` | 残す | なし | `docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
 | `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
-| `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラーで、既定では無効） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
+| `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラー。状態の扱いは`docs/external-automation-policy.md`） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
 | `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `docs/harness-guide.md` | 残す | 有料自動化lint | `README.md` |

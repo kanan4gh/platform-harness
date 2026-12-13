@@ -59,7 +59,6 @@ G2はG1で裁定できなかった実競合がある場合だけ停止する。�
    - 同期元releaseの手順書（本書と`derived-customization.md`）と、配布物の範囲とゾーンを宣言したmanifestは、platform-harnessの同期元のrelease tagから読む（例: 正典のcloneで`git show <tag>:<path>`、またはGitHubのAPI）。派生の手元にあるのは前回の同期元の版の手順書で、manifestは配布物に含まれないためである。以降の「同期元release版の手順書」と「同期元releaseの`distribution/template-manifest.json`」は、ここで読んだものを指す。「同期元releaseの配布物」は、tagの内容ではなく、下の箇条で引く配布物のcommitを指す（フェーズ2）。
    - あわせて**前回の同期元**（対象が今の内容を取り込んだrelease）も確認する。対象の過去の展開完了記録、台帳の`Last source`、`.platform-harness-source.json`の`source_tag`の順に調べる。`.platform-harness-source.json`は、配布テンプレートから作成した派生と、この記録を同期で置き換えるようになった版（チェックサムの記録`harness_checksums`を持つ版）以降を取り込んだ派生では、最後に取り込んだreleaseを表す。それより前の版で同期した派生では、作成時のreleaseのままのことがある。確定できなければ`不明`と記録する。
    - 前回と今回の同期元releaseに対応する配布物のcommitは、platform-harnessの公開記録（置き場は`docs/procedures/template-distribution.md`の「公開記録」）の`template commit`の行で引く。見つからなければ、配布テンプレートの履歴で、`.platform-harness-source.json`の`source_tag`がそのreleaseになったcommitを探す。
-   - 対象に`.github/workflows/`のワークフローがあれば、`gh workflow list --all`で状態を調べ、有効なら利用者が意図したものかを確認する。どちらも記録し、マージ後の確認（フェーズ5）で使う。
 7. clean worktreeまたはclean cloneの方式と予定pathを記録する。branch付き作業場所は、阻害要因の解消とbase OIDの再確認後、対象側Issueを作成してから確保する。
 
 activeな移行PRや同じ正典ファイルを変更するbranchがある場合、対象を`on-hold`としてG1へ進まない。G0で既存PRをマージする、破棄する、新移行へ引き継ぐ、のいずれかを人が裁定し、阻害要因の解消とbase OIDを再preflightで確認してから対象側Issueを開始する。引継ぎを選んだ後のファイル単位の統合方法だけをG2で裁定する。
@@ -79,7 +78,6 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 - active Issue / PR / branch: ...
 - 同期元: platform-harness vX.Y.Z / SHA
 - 前回の同期元: platform-harness vX.Y.Z / SHA（確定できなければ「不明」）
-- 任意ワークフロー: path / 有効・無効 / 有効なら利用者の意図（なければ「なし」）
 - bootstrap executor: Claude Code / Codex / Kiro / other
 - 取り込みの経路: 手で同期 / copier（版）と、copierなら「使ってよい条件」（フェーズ3）を満たす根拠
 - 作業隔離: worktreeまたはclean cloneの方式と予定path（作成後に確定pathを記録）
@@ -226,7 +224,6 @@ copier update --defaults --vcs-ref <今回の同期元のタグ>
 - 旧名の削除、新名の追加、`tests/automation/test_workflow_structure.py`の更新を、**同じ同期**で行う。manifestでは、フェーズ2の改名の規則に従い、旧名を`Replace`、新名を`Add`とし、テストは`Replace`とする。旧名と新名を並存させない（旧名が残ると、更新後のテストが落ちる）。
 - 派生で旧名のファイルまたはテストを変えていた場合は、`Merge manually`としてG2で裁定し、変更を新名へ引き継ぐ。
 - ワークフローを意図的に外した派生では、新名を追加せず、`Preserve`（ない状態を保つ）とする。記録の対象pathを新名に直す。テストは`Merge manually`とし、旧名がないことの検査を取り込む。
-- 改名すると、GitHubでの有効・無効の設定が引き継がれない可能性がある。マージ後に、preflightで記録した旧名の状態と照合する（フェーズ5）。
 
 ### v1.11.0への移行（v1.10.0以前の派生）
 
@@ -272,9 +269,8 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 1. `docs/derived-deviations.md`へG2の裁定を反映したことを確認する。tasklistへ同期元、manifest、bootstrap executor、authority handoff、検証を記録し、全チェック完了後に状態を`complete`へ遷移する。
 2. 対象に合わせた`local_quality_gate.py`を単一入口とし、G3不要なら`add-feature.md`ステップ8-A、G3要ならステップ8-Bに従う。後者は候補ゲート → 候補コミット → G3 → `acceptance-record.md`へ記録 → 最終ゲート → 記録コミット → PRの順で行う。状態遷移・ゲート・記録をtasklistのチェックボックスにしない。
 3. G4で人がPRをマージする。
-4. ワークフローを追加または改名した場合は、マージ後に`gh workflow list --all`で状態を確認し、preflightの記録と照合する。利用者が意図して有効にしていた場合は有効、それ以外（新しく追加した場合を含む）は既定の無効にそろえる（`docs/external-automation-policy.md`）。状態を変えるときは、人の承認を得てから行う。
-5. 必要な対象プロジェクトreleaseを作成する。
-6. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。
+4. 必要な対象プロジェクトreleaseを作成する。
+5. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。
 
 ```markdown
 ## 展開完了記録
