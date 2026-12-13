@@ -68,7 +68,7 @@ mainの作業ツリーを汚さないための担保。
    - 区分は計画時に決め、環境に応じた条件付きの区分(「使える場合」等)にしない。実行時に観察できなかった分は、区分とは別に段2で「未確認」として記録する
    - 「人の確認」の項目は承認後の実行を止めない。ステップ8でPR本文の「人の確認が必要な項目」に載せ、マージ前に人が確認する
 5. steering 手順(`docs/procedures/steering.md`)の**モード1**で、ステアリングファイル(`requirements.md` / `design.md` / `tasklist.md`)を作成する
-   - requirements.md と design.md は**差分形式**で書く(書き方は steering 手順のモード1)。実装の順序は tasklist.md だけに書く
+   - requirements.md と design.md は**差分形式**で書く(書き方は steering 手順の「requirements.md の書き方」と、design.md のテンプレートの注記)。実装の順序は tasklist.md だけに書く
    - ステップ5・6で、変更対象や機能が requirements.md の「対象」「範囲の差分」より広がった場合は、tasklist.md に理由とともに記録する(段4が照らし合わせる)
    - tasklist.md のフェーズは、テンプレート(`docs/procedures/templates/tasklist.md`)の「フェーズとステップの対応」に従って**消化するステップごとに排他的に分割する**(実装フェーズ=ステップ5 / 4段検証フェーズ=ステップ6 / 振り返りとドキュメント更新フェーズ=ステップ7)。状態遷移・最終品質ゲート・コミット・G3・PRは手順が管理し、チェックボックスにしない
 

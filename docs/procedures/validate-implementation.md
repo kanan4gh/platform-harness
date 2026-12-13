@@ -25,7 +25,7 @@
 2. 実装ファイルと関連する永続ドキュメント(`docs/`)を読む。requirements.md の「対象」に PRD の SHA があれば、対象の ID の条文はその版の PRD(`git show [SHA]:docs/product-requirements.md`)から読む(「この作業で更新」とあれば作業後の PRD から読む)。git を実行できない検証者(読み取りだけのサブエージェント等)には、呼び出し側がその版の条文を渡す。渡されていなければ現在の PRD で判定し、版を確かめられなかったことをレポートに書く
 3. 以下の3観点で検証する
 
-ステアリングは差分形式(requirements.md の書き方の正は `docs/procedures/steering.md` の「requirements.md の書き方」、design.md はテンプレート `docs/procedures/templates/design.md` の注記)で書かれる。形式はファイルごとに判別する。requirements.md に「対象」の節がなく「実装対象の機能」の節がある場合、design.md に「決定事項」の節がなく「コンポーネント設計」の節がある場合は、そのファイルが**旧形式**であり、旧形式も有効である(テンプレートの変更をまたいで作業した場合等、新旧が混在してもよい)。旧形式の requirements.md では、観点1を「実装対象の機能」「受け入れ条件」「スコープ外」の各節で読み替える。旧形式の design.md では、観点2を「コンポーネント設計」で読み替える。旧形式であること自体は指摘しない。
+ステアリングは差分形式(requirements.md の書き方の正は `docs/procedures/steering.md` の「requirements.md の書き方」、design.md はテンプレート `docs/procedures/templates/design.md` の注記)で書かれる。形式はファイルごとに判別する。requirements.md に「対象」の節がなく「実装対象の機能」の節がある場合、design.md に「決定事項」の節がなく「コンポーネント設計」の節がある場合は、そのファイルが**旧形式**であり、旧形式も有効である(テンプレートの変更をまたいで作業した場合等、新旧が混在してもよい)。旧形式の requirements.md では、観点1を「実装対象の機能」「受け入れ条件」「スコープ外」の各節で読み替える。旧形式の design.md では、観点2を「コンポーネント設計」で読み替える。旧形式であること自体は指摘しない。design.md がない完了済みのステアリングは、廃止した軽量パスの履歴であり、欠落自体は指摘しない(requirements.md の「対象」と「範囲の差分」で範囲を読む)。
 
 ### 観点1: 要求の反映(requirements.md)
 
