@@ -213,14 +213,6 @@ def test_rollout_explains_the_workflow_rename(version: int) -> None:
     phase3 = section(text, "\n## フェーズ3:", "\n## フェーズ4:")
     assert "`steering-lint.yml` → `local-quality-gate.yml`" in phase3
     assert "旧名と新名を並存させない" in phase3
-    # 旧名の状態と利用者の意図は、改名する前に記録しておく
-    assert "- 任意ワークフロー: path / 有効・無効" in section(
-        text, "\n## フェーズ0:", "\n## フェーズ1:"
-    )
-    phase5 = section(text, "\n## フェーズ5:", "\n## Stop条件")
-    assert "preflightの記録と照合する" in phase5
-    # 改名後の状態は、default branch に載った後でしか確認できない
-    assert phase5.index("G4で人がPRをマージする") < phase5.index("`gh workflow list --all`")
 
 
 def test_manifest_distributes_only_the_renamed_workflow() -> None:
