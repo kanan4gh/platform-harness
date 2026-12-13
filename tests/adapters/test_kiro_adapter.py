@@ -50,7 +50,6 @@ def test_steering_and_add_feature_cover_kiro_control_points() -> None:
         encoding="utf-8"
     )
     assert "再開依頼" in steering
-    assert "使用ハーネス欄" in steering
     assert "唯一の承認ゲート" in add_feature
     assert "implementation-validator.md" in add_feature
 

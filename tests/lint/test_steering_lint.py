@@ -27,8 +27,37 @@ def load_module() -> ModuleType:
 lint_mod = load_module()
 
 REQUIREMENTS = f"# 要求内容\n\n関連Issue: {ISSUE_URL}\n"
-LIGHTWEIGHT_REQUIREMENTS = (
-    f"# 要求内容\n\n- **関連Issue**: {ISSUE_URL}\n- **軽量パス**: 適用\n"
+# 軽量パスの廃止(#95)より前の形。宣言行・パス判定・使用ハーネス・G3の2項目を持つ
+OLD_FORM_REQUIREMENTS = f"""# 要求内容
+
+## 概要
+
+- **関連Issue**: {ISSUE_URL}
+- **使用ハーネス**: Claude Code
+- **軽量パス**: 適用
+
+## パス判定
+
+- [x] 1. 既存パターンの踏襲のみ
+
+## G3受け入れの要否判定
+
+- **判定**: 不要
+- **理由**: 手順書だけを変える
+"""
+# 廃止の後の形
+NEW_FORM_REQUIREMENTS = f"""# 要求内容
+
+## 概要
+
+- **関連Issue**: {ISSUE_URL}
+
+## G3受け入れの要否判定
+
+- **G3受け入れ**: 不要: 手順書だけを変える
+"""
+REQUIREMENTS_FORMS = pytest.mark.parametrize(
+    "requirements", [OLD_FORM_REQUIREMENTS, NEW_FORM_REQUIREMENTS], ids=["old", "new"]
 )
 RETROSPECTIVE = """## 実装後の振り返り
 
@@ -126,35 +155,55 @@ def test_c1_requires_three_files_for_normal_path(tmp_path: Path) -> None:
     assert "tasklist.md" in violations[1].message
 
 
-def test_c1_lightweight_declaration_allows_missing_design(tmp_path: Path) -> None:
+@REQUIREMENTS_FORMS
+def test_c1_allows_missing_design_for_finished_history(
+    tmp_path: Path, requirements: str
+) -> None:
+    make_steering(tmp_path, "20260728-history", requirements=requirements, design=None)
     make_steering(
         tmp_path,
-        "20260728-light",
-        requirements=LIGHTWEIGHT_REQUIREMENTS,
+        "20260729-legacy-history",
+        requirements=requirements,
         design=None,
+        tasklist_text=tasklist(None, "- [x] done"),
     )
     assert lint_mod.lint(tmp_path) == []
 
 
-@pytest.mark.parametrize(
-    "non_declaration",
-    [
-        "```markdown\n- **軽量パス**: 適用\n```\n",
-        "- **非軽量パス**: 適用\n",
-        "例として軽量パス: 適用\n",
-    ],
-)
-def test_c1_ignores_lightweight_like_text(
-    tmp_path: Path, non_declaration: str
+@REQUIREMENTS_FORMS
+def test_c1_requires_design_while_work_is_unfinished(
+    tmp_path: Path, requirements: str
 ) -> None:
-    requirements = f"# 要求内容\n\n関連Issue: {ISSUE_URL}\n{non_declaration}"
+    # 宣言行(旧い形)は読まない。作業中のステアリングには design.md が要る
     make_steering(
         tmp_path,
-        "20260728-not-lightweight",
+        "20260728-active",
         requirements=requirements,
         design=None,
+        tasklist_text=tasklist("active", "- [ ] next"),
     )
-    assert ids(lint_mod.lint(tmp_path)) == ["C1"]
+    make_steering(
+        tmp_path,
+        "20260729-paused",
+        requirements=requirements,
+        design=None,
+        tasklist_text=tasklist("paused", "- [ ] next", history=pause_record()),
+    )
+    violations = lint_mod.lint(tmp_path)
+    assert ids(violations) == ["C1", "C1"]
+    assert all("design.md" in violation.message for violation in violations)
+
+
+@REQUIREMENTS_FORMS
+def test_c1_requires_design_for_completion_target(
+    tmp_path: Path, requirements: str
+) -> None:
+    target = make_steering(
+        tmp_path, "20260728-target", requirements=requirements, design=None
+    )
+    violations = lint_mod.lint(tmp_path, completion_target=target)
+    assert ids(violations) == ["C1"]
+    assert "design.md" in violations[0].message
 
 
 def test_c2_requires_issue_url(tmp_path: Path) -> None:

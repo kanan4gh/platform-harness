@@ -55,7 +55,7 @@
 | `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
 | `docs/glossary.md` | 残す（setup-projectで書く） | なし | 上の行と同じ |
 
-`docs/`直下の文書を足す・外すとき、`AGENTS.md`などハーネスのファイルは直さない。`docs/`直下のMarkdownは、そのままadd-feature手順の軽量パス基準3の対象文書になる。
+`docs/`直下の文書を足す・外すとき、`AGENTS.md`などハーネスのファイルは直さない。`docs/`直下のMarkdownは、そのままadd-feature手順ステップ4の対象文書(文書レビューの対象)になる。
 
 有料自動化lintが落ちるときは、外したpathだけを`include_paths`から消す。**残っている指示面のpathは消さず、`exclude_paths`も増やさない**（除外を増やす条件は`docs/external-automation-policy.md`に従う）。
 
