@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -611,6 +612,108 @@ def run_cli(project_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         text=True,
         check=False,
     )
+
+
+def run_git(root: Path, *args: str) -> None:
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    subprocess.run(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+         "-c", "commit.gpgsign=false", *args],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        check=True,
+    )
+
+
+def test_completion_profile_checks_branch_changes_and_keeps_history(tmp_path: Path) -> None:
+    run_git(tmp_path, "init", "-b", "main")
+    make_steering(tmp_path, "20260701-history", design=None)
+    edited = make_steering(tmp_path, "20260702-edited")
+    explicit = make_steering(
+        tmp_path, "20260703-explicit", tasklist_text=tasklist("active", "- [ ] next")
+    )
+    run_git(tmp_path, "add", ".")
+    run_git(tmp_path, "commit", "-m", "base")
+    run_git(tmp_path, "switch", "-c", "feature/check-steering")
+    older = make_steering(tmp_path, "20260704-older", design=None)
+    latest = make_steering(tmp_path, "20260705-latest", design=None)
+    run_git(tmp_path, "add", str(older), str(latest))
+    run_git(tmp_path, "commit", "-m", "finish two steering entries")
+    (edited / "design.md").unlink()
+    untracked = make_steering(tmp_path, "20260706-untracked", design=None)
+
+    result = run_cli(tmp_path, "--require-complete", latest.name, "--include-changed")
+    assert result.returncode == 1, result.stderr
+    assert result.stdout.count("[C1]") == 4
+    assert all(path.name in result.stdout for path in (edited, older, latest, untracked))
+    assert "20260701-history" not in result.stdout
+
+    result = run_cli(tmp_path, "--require-complete", explicit.name, "--include-changed")
+    assert result.returncode == 1
+    assert f"[G1] .steering/{explicit.name}/" in result.stdout
+
+
+@pytest.mark.parametrize("initial_commit", [False, True])
+def test_completion_profile_with_no_base_in_initial_repository(
+    tmp_path: Path, initial_commit: bool
+) -> None:
+    run_git(tmp_path, "init", "-b", "distribution-check")
+    first = make_steering(tmp_path, "20260701-initial", design=None)
+    selected = make_steering(tmp_path, "20260702-selected")
+    run_git(tmp_path, "add", str(first))
+    if initial_commit:
+        run_git(tmp_path, "commit", "-m", "initial snapshot")
+    staged = make_steering(tmp_path, "20260703-staged", design=None)
+    run_git(tmp_path, "add", str(staged))
+    untracked = make_steering(tmp_path, "20260704-untracked", design=None)
+
+    result = run_cli(tmp_path, "--require-complete", selected.name, "--include-changed")
+    assert result.returncode == 1, result.stderr
+    assert result.stdout.count("[C1]") == 3
+    assert all(path.name in result.stdout for path in (first, staged, untracked))
+
+    for entry in (first, staged, untracked):
+        (entry / "design.md").write_text("# 設計書\n", encoding="utf-8")
+    result = run_cli(tmp_path, "--require-complete", selected.name, "--include-changed")
+    assert result.returncode == 0, result.stderr
+
+
+def test_completion_profile_requires_valid_base_outside_initial_repository(tmp_path: Path) -> None:
+    run_git(tmp_path, "init", "-b", "topic")
+    entry = make_steering(tmp_path, "20260701-entry")
+    run_git(tmp_path, "add", ".")
+    run_git(tmp_path, "commit", "-m", "initial snapshot")
+    args = ("--require-complete", entry.name, "--include-changed")
+    assert run_cli(tmp_path, *args, "--base=does-not-exist").returncode == 2
+    run_git(tmp_path, "commit", "--allow-empty", "-m", "follow-up")
+    assert run_cli(tmp_path, *args).returncode == 2
+    assert run_cli(tmp_path, *args, "--base=HEAD^").returncode == 0
+
+
+def test_completion_profile_uses_project_root_with_inherited_git_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = tmp_path / "other"
+    other.mkdir()
+    run_git(other, "init", "-b", "main")
+    run_git(other, "commit", "--allow-empty", "-m", "other repository")
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))
+    root = tmp_path / "project"
+    root.mkdir()
+    run_git(root, "init", "-b", "main")
+    run_git(root, "commit", "--allow-empty", "-m", "project baseline")
+    run_git(root, "branch", "project-base")
+    bad = make_steering(root, "20260701-bad", design=None)
+    selected = make_steering(root, "20260702-selected")
+    result = run_cli(
+        root, "--require-complete", selected.name, "--include-changed", "--base=project-base"
+    )
+    assert result.returncode == 1, result.stderr
+    assert f"[C1] .steering/{bad.name}/" in result.stdout
+    assert {entry.name for entry in other.iterdir()} == {".git"}
+    assert (root / ".git" / "HEAD").is_file()
 
 
 def test_cli_normal_and_completion_profiles(tmp_path: Path) -> None:
