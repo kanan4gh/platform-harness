@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 from collections.abc import Callable
@@ -123,11 +124,19 @@ def test_commands_for_appends_explicit_completion_target_once() -> None:
         command for command in commands if "scripts/steering_lint.py" in command.argv
     ]
     assert len(steering_commands) == 1
-    assert steering_commands[0].argv[-2:] == (
+    assert steering_commands[0].argv[-3:] == (
         "--require-complete",
         "20260728-explicit",
+        "--include-changed",
     )
     assert len(commands) == len(gate.COMMANDS)
+
+
+def test_commands_for_passes_custom_base_to_steering_lint() -> None:
+    commands = gate.commands_for("20260728-explicit", "refs/heads/trunk")
+    steering_commands = [command for command in commands if command.name == "steering lint"]
+    assert len(steering_commands) == 1
+    assert steering_commands[0].argv[-1] == "--base=refs/heads/trunk"
 
 
 def test_command_list_runs_harness_checksum_lint_once_without_steering_target() -> None:
@@ -201,6 +210,40 @@ def test_run_gate_fails_for_missing_explicit_steering_without_dated_steering(
     assert gate.run_gate(root, commands=commands, runner=real_steering_lint_runner(outputs)) == 2
     assert len(outputs) == 1
     assert "見つかりません" in outputs[0]
+
+
+def test_run_gate_checks_untracked_fixture_in_initial_distribution_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = zero_dated_steering_project(tmp_path)
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "different-repository"))
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    for args in (("init", "-b", "distribution-check"), ("add", "."), ("commit", "-m", "initial")):
+        subprocess.run(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+             "-c", "commit.gpgsign=false", *args],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            check=True,
+        )
+    fixture = root / ".steering" / "20260728-fixture"
+    fixture.mkdir()
+    (fixture / "requirements.md").write_text(
+        "https://github.com/test/repo/issues/1\n", encoding="utf-8"
+    )
+    (fixture / "design.md").write_text("# 設計書\n", encoding="utf-8")
+    (fixture / "tasklist.md").write_text(
+        "# タスクリスト\n\n- [x] 確認\n\n## 実装後の振り返り\n\n- 確認完了\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(gate.shutil, "which", lambda _name: "/usr/bin/uv")
+    outputs: list[str] = []
+    commands = gate.commands_for(fixture.name)
+    assert gate.run_gate(root, commands=commands, runner=real_steering_lint_runner(outputs)) == 0
+    assert outputs == [""]
+    assert not (tmp_path / "different-repository").exists()
 
 
 def test_main_rejects_too_many_arguments(capsys: pytest.CaptureFixture[str]) -> None:

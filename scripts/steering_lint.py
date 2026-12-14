@@ -1,7 +1,7 @@
 """ステアリング規律の状態対応lint CLI。
 
 `.steering/[YYYYMMDD]-*/` を1回走査し、全ディレクトリへ通常規則を適用する。
-`--require-complete` 指定時は、同じ走査の中で対象1件だけに完了規則G1を追加する。
+`--require-complete` 指定時は、同じ走査の中で完了対象に完了規則G1を追加する。
 
 - C1: 必須ファイル（complete相当で完了検査の対象でない履歴だけdesign.mdの欠落を許す）
 - C2: requirements.mdのGitHub Issue URL
@@ -18,7 +18,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -58,6 +60,11 @@ RETROSPECTIVE_HEADING = "## 実装後の振り返り"
 REQUIRED_FILES = ("requirements.md", "design.md", "tasklist.md")
 LATEST_TARGET = "latest"
 ZERO_DATED_SKIP_MESSAGE = "完了検査をスキップしました（日付付きのステアリングが0件）"
+GIT_REPOSITORY_ENV = frozenset({
+    "GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE",
+    "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE",
+})
 
 
 class Violation(NamedTuple):
@@ -475,15 +482,89 @@ def resolve_completion_target(project_root: Path, value: str) -> Path | None:
     return resolved
 
 
-def lint(project_root: Path, completion_target: Path | None = None) -> list[Violation]:
+def _git(project_root: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
+    # フック等から継承したGit情報より、呼び出し側が指定したプロジェクトルートを優先する。
+    env = {key: value for key, value in os.environ.items() if key not in GIT_REPOSITORY_ENV}
+    return subprocess.run(
+        ("git", *args), cwd=project_root, env=env, capture_output=True, check=False
+    )
+
+
+def _git_output(project_root: Path, *args: str) -> bytes:
+    result = _git(project_root, *args)
+    if result.returncode != 0:
+        diagnostic = os.fsdecode(result.stderr).strip()
+        raise ValueError(f"git {' '.join(args)} の実行に失敗しました: {diagnostic}")
+    return result.stdout
+
+
+def _resolve_commit(project_root: Path, ref: str) -> str | None:
+    result = _git(
+        project_root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}"
+    )
+    return result.stdout.decode("ascii").strip() if result.returncode == 0 else None
+
+
+def _completion_baseline(project_root: Path, base: str | None) -> str | None:
+    if _git_output(project_root, "rev-parse", "--show-prefix").strip():
+        raise ValueError("差分を検査するときはGitリポジトリのルートを指定してください")
+
+    head = _resolve_commit(project_root, "HEAD")
+    refs = (base,) if base is not None else (
+        "refs/remotes/origin/HEAD", "refs/remotes/origin/main", "refs/heads/main"
+    )
+    for ref in refs:
+        commit = _resolve_commit(project_root, ref)
+        if commit is None:
+            continue
+        if head is None:
+            raise ValueError(f"base {ref} と比較するHEADがありません")
+        return _git_output(project_root, "merge-base", commit, head).decode("ascii").strip()
+
+    if base is not None:
+        raise ValueError(f"baseが見つかりません: {base}")
+    if _git_output(project_root, "rev-parse", "--is-shallow-repository").strip() == b"false":
+        if head is None or _git_output(project_root, "rev-list", "--count", head).strip() == b"1":
+            return None
+    raise ValueError("既定のbaseが見つかりません。PRのbaseを --base で指定してください")
+
+
+def changed_completion_targets(project_root: Path, base: str | None) -> set[Path]:
+    baseline = _completion_baseline(project_root, base)
+    paths = _git_output(
+        project_root, "ls-files", "-z", "--others", "--exclude-standard", "--", ".steering/"
+    )
+    if baseline is None:
+        paths += _git_output(project_root, "ls-files", "-z", "--cached", "--", ".steering/")
+    else:
+        paths += _git_output(
+            project_root, "diff", "--name-only", "--no-renames", "-z", baseline, "--", ".steering/"
+        )
+
+    targets: set[Path] = set()
+    for raw_path in paths.split(b"\0"):
+        parts = Path(os.fsdecode(raw_path)).parts
+        if len(parts) >= 3 and STEERING_DIR_PATTERN.match(parts[1]):
+            directory = project_root / parts[0] / parts[1]
+            if directory.is_dir():
+                targets.add(directory)
+    return targets
+
+
+def lint(
+    project_root: Path,
+    completion_target: Path | None = None,
+    *,
+    changed_targets: set[Path] | None = None,
+) -> list[Violation]:
     """通常規則を単一走査し、対象だけにG1を追加する。"""
     violations: list[Violation] = []
-    normalized_target = completion_target.resolve() if completion_target is not None else None
+    targets = {p.resolve() for p in (changed_targets or set())}
+    if completion_target is not None:
+        targets.add(completion_target.resolve())
     for steering_dir in iter_steering_dirs(project_root):
         context = load_tasklist_context(steering_dir)
-        is_target = (
-            normalized_target is not None and steering_dir.resolve() == normalized_target
-        )
+        is_target = steering_dir.resolve() in targets
         violations.extend(
             check_required_files(steering_dir, context, completion_target=is_target)
         )
@@ -506,22 +587,34 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="STEERING",
         help="最新または指定したステアリングを完了対象にする",
     )
+    parser.add_argument(
+        "--include-changed", action="store_true", help="PR差分のステアリングも完了対象にする"
+    )
+    parser.add_argument("--base", help="PRのbase参照（--include-changed 用）")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.include_changed and args.require_complete is None:
+        parser.error("--include-changed には --require-complete が必要です")
+    if args.base is not None and not args.include_changed:
+        parser.error("--base には --include-changed が必要です")
     project_root = args.project_root.resolve()
     completion_target: Path | None = None
+    changed_targets: set[Path] | None = None
     if args.require_complete is not None:
         try:
             completion_target = resolve_completion_target(project_root, args.require_complete)
-        except ValueError as exc:
+            if args.include_changed:
+                changed_targets = changed_completion_targets(project_root, args.base)
+        except (OSError, ValueError) as exc:
             print(f"steering lint: {exc}", file=sys.stderr)
             return 2
         if completion_target is None:
             print(f"steering lint: {ZERO_DATED_SKIP_MESSAGE}")
-    violations = lint(project_root, completion_target)
+    violations = lint(project_root, completion_target, changed_targets=changed_targets)
     if not violations:
         return 0
     print(f"steering lint: {len(violations)}件の違反があります")
