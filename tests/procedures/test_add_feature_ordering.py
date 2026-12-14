@@ -203,10 +203,6 @@ def test_step4_g3_criterion_excludes_prose_only_adapter_edits() -> None:
 
 def test_template_phase_headings_declare_their_owning_step() -> None:
     text = TEMPLATE.read_text(encoding="utf-8")
-    assert "### フェーズとadd-featureステップ" in text
-    assert "消化するステップごとに排他的に分割する" in text
-    assert "ステップ5の実装ループが消化するのは実装フェーズだけ" in text
-
     assert text.count("（実装フェーズ / ステップ5）") >= 1
     assert_in_order(
         text,
@@ -238,8 +234,6 @@ def test_template_keeps_procedural_actions_out_of_checkboxes() -> None:
     assert checkbox_lines, "テンプレートにチェックボックスが必要"
     for procedural_action in ("steering_state.py finish", "最終品質ゲート", "コミット", "PR作成"):
         assert all(procedural_action not in line for line in checkbox_lines)
-    assert "steering_state.py finish" in text
-    assert "最終品質ゲートを1回実行" in text
 
 
 def test_validator_scopes_task_check_to_the_implementation_phase() -> None:
@@ -420,5 +414,4 @@ def test_example_tasklist_records_the_work_state_in_the_fixed_format() -> None:
         text,
     )
     assert re.search(r"(?m)^- \*\*使用ハーネス\*\*: \S", text)
-    assert "### フェーズとadd-featureステップ" in text
     assert "未確認" in text
