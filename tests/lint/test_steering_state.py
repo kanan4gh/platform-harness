@@ -441,3 +441,75 @@ def test_cli_finish_without_steering_transitions_same_day_active(tmp_path: Path)
     assert result.returncode == 0, result.stderr
     assert state_mod.parse_task_state(active.read_text(encoding="utf-8")).value == "complete"
     assert done.read_text(encoding="utf-8") == original_done
+
+
+# --- テンプレートの形(説明の節を外した新しい形と、説明の節を持つ旧い形) ---
+
+TEMPLATE_PATH = Path(__file__).parents[2] / "docs" / "procedures" / "templates" / "tasklist.md"
+# 説明をsteering手順へ移す前のテンプレートが持っていた節。過去のステアリングはこの形のまま残る
+LEGACY_GUIDANCE = """## タスク管理の原則
+
+- `active`: 作業系列が継続中。未完了を許容する
+- 最終品質ゲート、コミット、G3受け入れ記録、push、PRはチェックボックスにしない
+
+### フェーズとadd-featureステップ
+
+| フェーズ | 消化するステップ |
+|---|---|
+| 実装フェーズ（フェーズ1〜N） | ステップ5 |
+
+---
+
+"""
+
+
+def filled_template(*, legacy: bool) -> str:
+    """本物のテンプレートのプレースホルダーを記入値に置き換える。"""
+    text = TEMPLATE_PATH.read_text(encoding="utf-8")
+    text = text.replace("{YYYY-MM-DDTHH:MM:SS+TZ}", TIMESTAMP)
+    text = re.sub(r"\{[^{}\n]+\}", "記入済み", text)
+    if legacy:
+        first_phase = text.index("## フェーズ1:")
+        text = text[:first_phase] + LEGACY_GUIDANCE + text[first_phase:]
+    return text
+
+
+def history_body(text: str) -> str:
+    match = re.search(r"(?ms)^## 作業履歴\n(.*?)(?=^## )", text)
+    assert match is not None
+    return match.group(1)
+
+
+@pytest.mark.parametrize("legacy", [False, True], ids=["template", "legacy-guidance"])
+def test_template_shapes_pass_transitions_and_lint(tmp_path: Path, legacy: bool) -> None:
+    lint_mod = sys.modules["steering_lint"]
+    steering = tmp_path / ".steering" / "20260728-template"
+    steering.mkdir(parents=True)
+    (steering / "requirements.md").write_text(
+        "# 要求内容\n\n- **関連Issue**: https://github.com/example/repo/issues/1\n",
+        encoding="utf-8",
+    )
+    (steering / "design.md").write_text("# 設計書\n", encoding="utf-8")
+    target = steering / "tasklist.md"
+
+    text = filled_template(legacy=legacy)
+    target.write_text(text, encoding="utf-8")
+    assert lint_mod.lint(tmp_path) == []
+
+    paused = pause(text)
+    # 中断記録は作業履歴の中に入り、後ろの節(旧い形の説明の節・`---`)に紛れない
+    assert "### 中断記録:" in history_body(paused)
+    assert "---" not in history_body(paused)
+    target.write_text(paused, encoding="utf-8")
+    assert lint_mod.lint(tmp_path) == []
+
+    resumed = state_mod.resume_text(
+        paused, harness="Codex", resume_at="フェーズ1", reason="再開", timestamp=TIMESTAMP
+    )
+    assert "### 再開記録:" in history_body(resumed)
+    finished = state_mod.finish_text(
+        resumed.replace("- [ ]", "- [x]"), harness="Codex", timestamp=TIMESTAMP
+    )
+    assert state_mod.parse_task_state(finished).value == "complete"
+    target.write_text(finished, encoding="utf-8")
+    assert lint_mod.lint(tmp_path, completion_target=steering) == []
