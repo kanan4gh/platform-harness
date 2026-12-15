@@ -35,7 +35,7 @@
 | 対象 | 外すと落ちる検査、または外さない理由 |
 |---|---|
 | `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの。`scripts/`と`tests/`には有料自動化lintの対象も含まれる |
-| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書と`docs/procedures/derived-project-rollout.md`からの参照を除く）。方針を変えたいときは、正典へ提案する |
+| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書からの参照を除く）。方針を変えたいときは、正典へ提案する |
 | `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/hooks/`の収集などが落ちる |
 | `README.md` | 中身は書き換えてよい。外すと有料自動化lintが落ちる |
 | `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。`tests/automation/test_workflow_structure.py`が落ちる |
