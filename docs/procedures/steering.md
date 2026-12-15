@@ -50,7 +50,7 @@ tasklistの先頭に固定形式で記録する。
   - add-featureでは、差分にない場合も完了対象に含めるため、現在のステアリング名を必ず明示する
 - GitHub Actionsは利用権限と予算がある場合だけ手動実行する任意補助経路とする
 
-Stopフックによる応答終了ブロックは使用しない。Claude Codeの編集リマインド等、tasklist更新を促す非強制フックは併用してよい。
+Stopフックによる応答終了ブロックは使用しない。アダプタが提供する、tasklist更新を促す非強制の通知は併用してよい。
 
 ## ルールA: タスクが大きすぎる場合
 
@@ -102,7 +102,7 @@ Stopフックによる応答終了ブロックは使用しない。Claude Code�
 
 ### 「最新のステアリング」の選択
 
-`--steering`を省略したときの対象(`steering_state.py`・完了検査・最終ゲート)と、Claude Codeの編集リマインドが見る対象は、同じ規則で選ぶ。規則の正は`scripts/steering_lint.py`の`select_latest_steering`である。
+`--steering`を省略したときの対象(`steering_state.py`・完了検査・最終ゲート)は、`scripts/steering_lint.py`の`select_latest_steering`で選ぶ。アダプタが通知対象として最新のステアリングを選ぶときも同じ規則に従う。
 
 1. 日付接頭辞を持つディレクトリだけを対象にし、`example/`等を含めない
 2. tasklistで`active`または`paused`と宣言されたものがあれば、その中で名前が最大のものを選ぶ

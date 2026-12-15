@@ -58,15 +58,16 @@ def test_step4_judges_whether_g3_acceptance_is_required() -> None:
         plan = step_section(path, "4")
         assert "G3受け入れの要否判定" in plan
         assert "requirements.md" in plan
-        assert (
-            "実施はステップ8-Bで行う" in plan
-            or "判定結果を `requirements.md` に記録する" in plan
-        )
         # 判定はステアリング作成前に置き、tasklistのフェーズ分割規約も指示する
         assert "消化するステップごとに排他的に分割する" in plan
 
         approval = step_section(path, "4.5")
         assert "G3受け入れの要否判定" in approval
+
+    assert "実施はステップ8-Bで行う" in step_section(NEUTRAL, "4")
+    assert "docs/procedures/add-feature.md#ステップ4-計画フェーズ" in step_section(
+        CLAUDE_ADAPTER, "4"
+    )
 
 
 def test_step5_loop_consumes_the_implementation_phase_only() -> None:
@@ -195,10 +196,9 @@ def test_step8b_retry_reruns_the_verification_stages() -> None:
 
 def test_step4_g3_criterion_excludes_prose_only_adapter_edits() -> None:
     """要否基準は「アダプタ構成・権限・フックの変更」であり、本文の書き換えは含まない。"""
-    for path in workflow_files():
-        plan = step_section(path, "4")
-        assert "ハーネスのアダプタ構成・権限・フックを変更したか" in plan
-        assert "手順記述だけを書き換えた変更" in plan
+    plan = step_section(NEUTRAL, "4")
+    assert "ハーネスのアダプタ構成・権限・フックを変更したか" in plan
+    assert "手順記述だけを書き換えた変更" in plan
 
 
 def test_template_phase_headings_declare_their_owning_step() -> None:
@@ -343,17 +343,15 @@ def test_commit_unit_and_timing_match_between_procedure_and_adapter() -> None:
 
 def test_g3_criterion_enumerates_included_and_excluded_settings() -> None:
     """「ハーネス設定ファイル」の範囲を、含める / 含めないで具体化する。"""
-    for path in workflow_files():
-        plan = step_section(path, "4")
-        assert "G3が観察する対象" in plan
-        # 含める: 権限・フックの設定と、settings側のMCPサーバーの有効化・許可
-        assert ".claude/settings.json" in plan
-        assert "MCPサーバーの有効化・許可" in plan
-        # 含めない: 品質ゲートが検証する開発ツール設定、MCPサーバー定義、サンプル
-        assert "pyproject.toml" in plan
-        assert "`.mcp.json`" in plan
-        assert ".mcp.json.example" in plan
     neutral_plan = step_section(NEUTRAL, "4")
+    assert "G3が観察する対象" in neutral_plan
+    # 含める: ハーネス設定側での有効化・許可
+    assert "MCPサーバーの有効化・許可" in neutral_plan
+    # 含めない: 開発ツール設定、MCPサーバー定義、サンプル
+    assert "pyproject.toml" in neutral_plan
+    assert "`.mcp.json`" in neutral_plan
+    assert ".mcp.json.example" in neutral_plan
+    assert ".claude/settings.json" in step_section(CLAUDE_ADAPTER, "4")
     assert "同じ基準" not in neutral_plan
     rollout = (ROOT / "docs" / "procedures" / "derived-project-rollout.md").read_text(
         encoding="utf-8"

@@ -105,6 +105,7 @@
 | 旧版の`AGENTS.md`で派生が書き足した、上の2行にない内容（エージェント向けの約束等。混在ゾーンだった版で書き足したもの） | Merge manually。エージェント向けの約束は`docs/development-guidelines.md`へ、プロダクトの情報は永続的ドキュメントへ移してから、正典の版で置き換える |
 | 旧版の`docs/harness-guide.md`の「前提条件」「含まれるツール」の表に派生が足したプロダクトの道具の行 | Merge manually。`docs/architecture.md`へ移してから、正典の版で置き換える |
 | `docs/derived-deviations.md` | 派生にない初回だけAdd、以後はPreserve（Replaceしない） |
+| `.python-version` | 統合後の `pyproject.toml` の `requires-python` とプロダクトの実行要件に合う、派生の既存の版指定を保つ。派生に指定がなく、配布の指定が両方の要件に合う場合は Add。配布の指定が合わない場合や既存の指定が競合する場合は、統合後の範囲とプロダクトの実行要件の両方を満たす版指定を選び、同期の計画または競合裁定に記録する |
 | `uv.lock` | `pyproject.toml`を統合した後、`uv lock`で作り直す |
 
 ### 書式
