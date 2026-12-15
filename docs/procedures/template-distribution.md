@@ -64,10 +64,14 @@ python3 "${PUBLISHER_CHECKOUT}/scripts/build_template_distribution.py" \
 2. file setがmanifestの`include_paths`とmetadata 1ファイルだけであり、`forbidden_paths`と`forbidden_prefixes`が0件である。
 3. `.steering/`には`example/`の3ファイルだけがあり、日付付きsteeringと蒸留履歴がない。
 4. 同じ入力から別の空directoryへ再生成し、path、内容、実行bitが一致する。生成物のうち実行bit（mode 100755）のファイルの件数を記録し、0件ならそう書く（0件の間は、実行bitの照合に照らす対象がない）。初回公開の項目4と継続更新の項目5の実行bitの照合は、GitHub上のtreeでも同じ件数になることを確かめる。
-5. 使い捨ての検証コピーをGit repositoryとして初期化し、完了済みfixture steeringを追加して`uv run python3 scripts/local_quality_gate.py --steering <fixture名>`を成功させる。
+5. 使い捨ての検証コピーでローカル品質ゲートを実行する。
+   - `cp -Rp "${DISTRIBUTION_OUTPUT}" "${PUBLISH_ROOT}/distribution-check"`で、まだ存在しない別ディレクトリへ生成物をコピーする。以降は検証コピーのルートで実行する。
+   - `git init -b main`で初期化し、初回コミット前の状態で検証する。比較基準は[steering手順の「規律の担保」](steering.md#規律の担保)を参照する。
+   - `.steering/example/`の3ファイルを`.steering/<fixture名>/`へコピーする。fixture名は`YYYYMMDD-distribution-check`のような日付付きの名前にする。コピー先の記入例を検証内容に合わせ、tasklistの未完了項目と振り返りを埋める。
+   - `python3 scripts/steering_state.py --steering <fixture名> finish --harness <使用ハーネス>`で完了させ、`uv run python3 scripts/local_quality_gate.py --steering <fixture名>`が成功することを確かめる。
 6. 同じ検証コピーへ新しい日付付きsteeringを追加し、通常の`git add -A`でindexへ入ることを確認する。
 
-検証用fixtureは配布物へ戻さず、検証コピーごと破棄する。生成物そのものへ手修正を加えない。
+検証用fixtureは配布物へ戻さず、検証コピーごと破棄する。生成物そのものへ手修正を加えない。ローカル検証では生成物のディレクトリを作業場所にせず、項目5・6の操作は使い捨ての検証コピーで行う。
 
 ## 初回公開
 
