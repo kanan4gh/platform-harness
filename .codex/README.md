@@ -25,12 +25,32 @@
 
 `.codex/`配下のエージェント定義は、Codex CLIでプロジェクトをtrustした場合にロードされます。Stopフックと`.codex/hooks.json`は配布しないため、フック固有のtrust承認はありません。初回trustと実機受け入れは`docs/procedures/harness-acceptance.md`に従い、対話型セッションで行います。
 
-## 推奨設定
+## サンドボックスと承認
 
-`~/.codex/config.toml`は、Claude Code側と同じ「読み取り・検証=自動 / 書き込み・外部操作=都度確認」の境界を推奨します。
+対話型の Codex CLI では、ワークスペース内に書き込みを許し、追加の権限は要求時に確認する設定を推奨します。次の操作では、計画提示前の作業ツリー作成も含め、サンドボックス外実行の承認を求められることがあります。add-feature の計画そのものの承認方法は [Codex の add-feature スキル](../.agents/skills/add-feature/SKILL.md) のステップ4.5に従います。 [OpenAI の承認とセキュリティ](https://learn.chatgpt.com/docs/agent-approvals-security)
 
-- 承認ポリシーは「失敗時・要求時に確認」相当を既定とし、確認なしとサンドボックス無効の組み合わせは避ける
-- add-featureを使う場合も、ステップ4.5の計画承認は必ず経る
+| 操作 | 承認が必要になる理由 |
+|---|---|
+| `git worktree add`、`git add`、`git commit` | `.git` は書き込み可能なルート内でも保護されます。worktree の Git 管理ファイルの参照先も保護対象です。 |
+| `.agents/`、`.codex/` のアダプタ編集 | 書き込み可能なルート直下にあるこれらのディレクトリは保護対象です。 |
+| `git push`、`gh pr create` | GitHub への通信が必要です。サンドボックス内でネットワークが使えない場合は承認を求めます。 |
+| `uv sync`、`uv run` | uv のキャッシュが書き込み可能な範囲の外にある場合や、依存の取得に制限されたネットワークが必要な場合があります。 |
+
+WP-P7 の試行では、`uv run` で「今後も許可」を選んだ後も、引数の異なる検証コマンドで承認が求められました。保存された許可が新しいコマンドにも適用されるかは、規則に記録した引数列の先頭部分で決まります。WP-P7 で保存された規則と個々の再承認の原因は未確認です。 [OpenAI のコマンド規則](https://learn.chatgpt.com/docs/agent-configuration/rules)
+
+### uv キャッシュへの書き込み
+
+利用者がローカル CLI の `workspace-write` 設定を管理できる場合、`uv cache dir` でキャッシュ先を確認し、必要に応じてそのディレクトリの絶対パスだけを `~/.codex/config.toml` の追加書き込み先に指定できます。キャッシュへの書き込みが原因の承認を減らすための設定例です。既存の `writable_roots` 配列があればその配列にパスを追加します。権限プロファイル（`default_permissions`）を使う構成にはこの例を併用しません。 [OpenAI の設定リファレンス](https://learn.chatgpt.com/docs/config-file/config-reference)・[uv のキャッシュディレクトリ](https://docs.astral.sh/uv/concepts/cache/#cache-directory)
+
+```toml
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+writable_roots = ["/absolute/path/to/uv-cache"]
+```
+
+設定キーはローカルの Codex CLI 0.177.4 の版に対応する公開スキーマで確認しました。実際の承認回数は uv のキャッシュの状態、ネットワーク制限、組織ポリシーによって変わります。この設定例による削減回数は今回の試行では計測していません。 [Codex CLI 0.177.4 の設定スキーマ](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core/config.schema.json)
 
 ## steering状態と検証
 
@@ -50,7 +70,6 @@ CodexはStopフックを使いません。未完了の`active`作業があって
 |---|---|---|
 | Stopフック | なし | なし |
 | 編集中のtasklistリマインド | PostToolUseで非強制通知 | なし。tasklistを自律的に即時更新 |
-| 承認UI | 構造化UI | テキストまたはCodexの計画UI |
 | サブエージェント | `.claude/agents/*.md` | `.codex/agents/*.toml` |
 
 状態遷移・通常lint・完了lintはハーネス中立スクリプトを共有するため、上記のUI差が成果物の意味を変えることはありません。
