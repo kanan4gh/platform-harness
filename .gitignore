@@ -5,15 +5,6 @@ __pycache__/
 dist/
 .pytest_cache/
 .pyright/
-.claude/settings.local.json
-
-# フックの揮発状態(セッションローカル)
-.claude/hooks/state/
-
-# 入れ子の作業ツリー(EnterWorktree が作るリポジトリ内checkout)
-# 無視しないと、.gitignore を尊重するツール(ruff等)が作業ツリー内の
-# checkout全体を走査し、無関係な作業ツリーの状態でゲート結果が変わる
-.claude/worktrees/
 
 # playwright MCP のスクリーンショット等(既定で作業ツリーの .playwright-mcp/ に出力される)
 .playwright-mcp/

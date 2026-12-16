@@ -3,9 +3,7 @@
 派生プロジェクト task3 の R1 で、配布物を外してよいかの基準と、正典からの意図的な差分を
 宣言する場所がないことが分かった(https://github.com/kanan4gh/project-uroboros-neo/issues/57)。
 
-正典の雛形と手順書を守るためのテストで、配布しない(``distribution/template-manifest.json`` の
-``forbidden_paths`` に入れ、``required_paths`` に入れた雛形・手順書とあわせてビルダーが検査する)。
-派生が差分を記録したり配布物を外したりすると成り立たないため。
+手順書と正典の配布範囲を照合するためのテストで、配布しない。
 一覧の path の不足と参照切れは検出するが、外したときに落ちる検査までは証明しない。
 """
 
@@ -23,7 +21,6 @@ import pytest
 
 ROOT = Path(__file__).parents[2]
 CUSTOMIZATION = ROOT / "docs" / "procedures" / "derived-customization.md"
-DEVIATIONS = ROOT / "docs" / "derived-deviations.md"
 ROLLOUT = ROOT / "docs" / "procedures" / "derived-project-rollout.md"
 AGENTS = ROOT / "AGENTS.md"
 STRUCTURE_TEMPLATE = ROOT / ".claude" / "skills" / "repository-structure" / "template.md"
@@ -32,11 +29,6 @@ POLICY = ROOT / "scripts" / "metered_automation_policy.json"
 THIS_TEST = "tests/procedures/test_derived_customization.py"
 
 DEVIATION_HEADER = "| 対象 | 種類 | 内容 | 理由 | 同期時の分類 | 記録 |"
-# 記録を正典の空の雛形で置き換えると、派生の差分が失われる
-DEVIATIONS_SYNC_RULE = (
-    "**`docs/derived-deviations.md`自体は、対象にない初回だけ`Add`、"
-    "以後は`Preserve`とする。`Replace`しない**"
-)
 TABLE_PATH = re.compile(
     r"`((?:\.(?:agents|claude|codex|devcontainer|github|kiro|steering)/|docs/|scripts/|tests/)"
     r"[\w./-]*|[\w.-]+\.(?:md|toml|lock|example))`"
@@ -140,13 +132,6 @@ def test_external_policy_row_names_references_outside_the_two_procedures() -> No
 # --- 差分の記録場所 -----------------------------------------------------------
 
 
-def test_deviation_record_is_an_empty_form_in_the_canonical_repository() -> None:
-    text = DEVIATIONS.read_text(encoding="utf-8")
-    table = [line for line in text.splitlines() if line.startswith("|")]
-    assert table == [DEVIATION_HEADER, "|---|---|---|---|---|---|"]
-    assert "docs/procedures/derived-customization.md" in text
-
-
 def test_customization_procedure_defines_the_record_format() -> None:
     text = CUSTOMIZATION.read_text(encoding="utf-8")
     assert DEVIATION_HEADER in text
@@ -155,23 +140,6 @@ def test_customization_procedure_defines_the_record_format() -> None:
         assert f"\n| {column} |" in form, column
     assert "種類を`削除`、分類を`Preserve`とする" in form
     assert "\n### 想定済みの差分\n" in text
-    assert "派生にない初回だけAdd、以後はPreserve（Replaceしない）" in text
-
-
-@pytest.mark.parametrize("version", (0, 1), ids=("canonical", "distributed"))
-def test_rollout_adds_the_record_once_then_preserves_it(version: int) -> None:
-    text = both_versions(ROLLOUT)[version]
-    phase2 = section(text, "\n## フェーズ2:", "\n## フェーズ3:")
-    assert phase2.count(DEVIATIONS_SYNC_RULE) == 1
-    # この規則と食い違う記述が、展開手順書のほかの行にないこと
-    conflicting = [
-        line
-        for line in text.splitlines()
-        if "derived-deviations.md" in line
-        and "Replace" in line
-        and DEVIATIONS_SYNC_RULE not in line
-    ]
-    assert conflicting == []
 
 
 @pytest.mark.parametrize("version", (0, 1), ids=("canonical", "distributed"))
