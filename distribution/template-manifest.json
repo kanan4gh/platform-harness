@@ -7,6 +7,7 @@
     ".agents/skills/review-docs/SKILL.md",
     ".agents/skills/setup-project/SKILL.md",
     ".agents/skills/steering/SKILL.md",
+    ".claude/.gitignore",
     ".claude/README.md",
     ".claude/agents/doc-reviewer.md",
     ".claude/agents/implementation-validator.md",
@@ -61,7 +62,6 @@
     "CLAUDE.md",
     "README.md",
     "docs/architecture.md",
-    "docs/derived-deviations.md",
     "docs/development-guidelines.md",
     "docs/external-automation-policy.md",
     "docs/functional-design.md",
@@ -107,8 +107,10 @@
   ],
   "required_paths": [
     ".agents/skills/add-feature/SKILL.md",
+    ".claude/.gitignore",
     ".claude/settings.json",
     ".codex/README.md",
+    ".gitignore",
     ".kiro/README.md",
     ".python-version",
     ".steering/example/design.md",
@@ -117,7 +119,6 @@
     "AGENTS.md",
     "CLAUDE.md",
     "README.md",
-    "docs/derived-deviations.md",
     "docs/procedures/add-feature.md",
     "docs/procedures/derived-customization.md",
     "docs/procedures/steering.md",
@@ -131,6 +132,7 @@
   "forbidden_paths": [
     ".platform-harness-canonical",
     "distribution/template-manifest.json",
+    "docs/derived-deviations.md",
     "docs/derived-projects.md",
     "docs/procedures/template-distribution.md",
     "scripts/build_template_distribution.py",
@@ -241,11 +243,8 @@
       "paths": [
         ".devcontainer/devcontainer.json",
         ".devcontainer/postCreate.sh",
-        ".gitignore",
         ".mcp.json.example",
         ".python-version",
-        "README.md",
-        "docs/derived-deviations.md",
         "pyproject.toml",
         "uv.lock"
       ],
@@ -253,6 +252,8 @@
     },
     "project": {
       "paths": [
+        ".gitignore",
+        "README.md",
         "docs/architecture.md",
         "docs/development-guidelines.md",
         "docs/functional-design.md",

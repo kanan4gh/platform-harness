@@ -69,11 +69,13 @@ def record_deviations(root: Path, *rows: str) -> None:
     )
 
 
+@pytest.mark.parametrize("has_deviations_file", (False, True))
 def test_identical_harness_zone_passes(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], has_deviations_file: bool
 ) -> None:
     root = derived_project(tmp_path)
-    record_deviations(root)
+    if has_deviations_file:
+        record_deviations(root)
 
     assert lint.run(root) == 0
     assert "v9.9.9" in capsys.readouterr().out

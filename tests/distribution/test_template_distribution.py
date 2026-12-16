@@ -592,6 +592,44 @@ def test_real_manifest_zones_cover_include_paths() -> None:
     assert set(manifest.path_zones) == set(manifest.include_paths)
     assert set(manifest.path_zones.values()) == set(builder.ZONE_NAMES)
 
+    assert manifest.path_zones[".gitignore"] == "project"
+    assert manifest.path_zones["README.md"] == "project"
+    assert manifest.path_zones[".claude/.gitignore"] == "harness"
+    assert "docs/derived-deviations.md" not in manifest.path_zones
+
+
+def test_starter_ignore_rules_are_owned_by_their_directory(tmp_path: Path) -> None:
+    git(tmp_path, "init")
+    for relative in (".gitignore", ".claude/.gitignore"):
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes((ROOT / relative).read_bytes())
+
+    expected_sources = {
+        ".claude/settings.local.json": ".claude/.gitignore",
+        ".claude/hooks/state/session.json": ".claude/.gitignore",
+        ".claude/worktrees/demo/AGENTS.md": ".claude/.gitignore",
+        ".playwright-mcp/page.png": ".gitignore",
+        "src/app/__pycache__/app.cpython-312.pyc": ".gitignore",
+    }
+    args = ("-c", "core.excludesFile=/dev/null", "check-ignore", "--no-index")
+    for path, source in expected_sources.items():
+        git(tmp_path, *args, "-q", "--", path)
+        assert git(tmp_path, *args, "-v", "--", path).partition(":")[0] == source
+
+    for path in (
+        ".claude/examples/settings.local.json",
+        ".claude/examples/hooks/state/session.json",
+        ".claude/examples/worktrees/demo/AGENTS.md",
+        "src/.claude/settings.local.json",
+    ):
+        result = subprocess.run(
+            ("git", "-C", str(tmp_path), *args, "-q", "--", path),
+            check=False,
+            capture_output=True,
+        )
+        assert result.returncode == 1, (path, result.stderr)
+
 
 def test_build_rejects_symlink_included_by_manifest(tmp_path: Path) -> None:
     source, _source_commit = source_repository(tmp_path)

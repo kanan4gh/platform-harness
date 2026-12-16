@@ -15,9 +15,15 @@ ROOT = Path(__file__).parents[2]
 IGNORED_PATHS = (
     ".playwright-mcp/",
     ".playwright-mcp/page-2026-01-01T00-00-00-000Z.png",
+    ".claude/settings.local.json",
+    ".claude/hooks/state/session.json",
+    ".claude/worktrees/fixture/AGENTS.md",
+    "src/example/__pycache__/app.cpython-312.pyc",
 )
 # 過剰無視の検出用
 TRACKED_PATHS = (
+    ".claude/.gitignore",
+    ".claude/settings.json",
     ".claude/hooks/remind_tasklist_update.py",
     ".mcp.json.example",
 )
@@ -38,7 +44,7 @@ def is_ignored(relative_path: str) -> bool:
     return result.returncode == 0
 
 
-def test_playwright_mcp_output_is_ignored() -> None:
+def test_generated_files_are_ignored() -> None:
     for path in IGNORED_PATHS:
         assert is_ignored(path), f"{path} が無視対象になっていない"
 
