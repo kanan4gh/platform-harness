@@ -128,11 +128,14 @@ def test_step7_consumes_the_retrospective_and_docs_phase() -> None:
 
 def test_step7_reviews_docs_it_updates_without_returning_to_step6() -> None:
     """ステップ7で更新したdocsは段3・段4を通っていないため、このステップ内でレビューする。"""
-    for path in workflow_files():
-        step7 = step_section(path, "7")
-        assert "ステップ6の段3・段4のレビューを受けていない" in step7
-        assert "review-docs" in step7 or "doc-reviewer" in step7
-        assert "循環" in step7
+    procedure = step_section(NEUTRAL, "7")
+    assert "ステップ6の段3・段4のレビューを受けていない" in procedure
+    assert "review-docs" in procedure
+    assert "循環" in procedure
+
+    adapter = step_section(CLAUDE_ADAPTER, "7")
+    assert "docs/procedures/add-feature.md#ステップ7-振り返りとドキュメント更新" in adapter
+    assert "doc-reviewer" in adapter
 
 
 def test_step8_keeps_the_default_flow_and_branches_only_for_g3() -> None:
