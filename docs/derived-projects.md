@@ -2,8 +2,6 @@
 
 platform-harnessのリリース済み正典を展開する候補を、ローカルディレクトリではなくGitHub remote単位で管理する。候補登録は自動展開を意味しない。実展開はユーザーが1件を指定したときだけ、対象リポジトリの独立Issue・steering・feature branch・PRとして開始する。
 
-- **台帳確認日**: 2026-07-15
-- **確認時のplatform-harness release**: `v1.2.0`
 - **展開手順**: `docs/procedures/derived-project-rollout.md`
 
 ## 管理規則
