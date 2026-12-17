@@ -72,7 +72,7 @@ Stopフックによる応答終了ブロックは使用しない。アダプタ�
 2. `.steering/[YYYYMMDD]-[task-name]/`を作成する
 3. 関連する永続ドキュメントと既存パターンを読む
 4. `requirements.md / design.md / tasklist.md`をテンプレート(`docs/procedures/templates/`)から作る
-5. requirementsへIssue URL、G3の要否、対象(PRDのIDと版)、範囲の差分、確認方法を、下の「requirements.md の書き方」に従って記録する。designはテンプレートの注記に従って決定事項だけを書き(決定がなければ「決定事項なし」)、実装の順序はtasklistだけに書く
+5. requirementsへIssue URL、G3の要否、対象(PRDのIDと版)、範囲の差分、確認方法を、下の「requirements.md の書き方」に従って記録する。designは下の「design.md の書き方」に従って書く
 6. tasklistの状態を`active`として、タイムゾーン付き日時と使用ハーネスを記録する(使用ハーネスの記録はtasklistの作業状態と作業履歴が正であり、requirementsには書かない)
 7. tasklistを、下の「tasklist.md の書き方」に従ってフェーズへ分ける
 
@@ -84,11 +84,16 @@ Stopフックによる応答終了ブロックは使用しない。アダプタ�
 - **概要**: 今回の作業を1〜2文で書く
 - **G3受け入れの要否判定**: 判定の基準はadd-feature手順ステップ4の2にある。「不要」なら`不要: 理由`の1行で書く。「要」なら、変えた設定と理由を書く
 - **背景**: なぜ今この作業をするかを書く。永続文書にあるプロダクトの背景は書き写さない
-- **対象**: 要求の出どころ(`docs/product-requirements.md` @ SHA / この作業で更新 / Issue・依頼書)と、対象のID(例: `F1`(全体)、`F2-AC1`、`NFR-2`。PRDのIDがない場合は「なし」)を書く
+- **対象**: 要求の出どころ(複数可。例: `docs/product-requirements.md` @ SHA、`docs/product-requirements.md` をこの作業で更新、Issue・依頼書)と、対象のID(例: `F1`(全体)、`F2-AC1`、`NFR-2`。参照する ID がなければ「なし」)を書く
   - **PRDの参照の固定**: SHAは、計画の時点でPRDを最後に変えたコミット(`git log -1 --format=%h -- docs/product-requirements.md`)を書く。後でPRDが変わっても、`git show {SHA}:docs/product-requirements.md`で当時の条文を読める。この作業でPRDを変える場合は「この作業で更新」と書く(マージ後のPRDが正)。IDの形と安定性の規則の正はprd-writingスキルの「PRD の ID」にある
-  - **PRDのIDがない場合**(ハーネス自身の作業で要求の出どころがIssue・依頼書のとき、またはIDのない旧形式のPRDのとき): 条件は、このステアリングの中だけのキー`S-AC1`、`S-AC2`…で「範囲の差分」の「今回だけの条件」に書き、確認方法の表のキーに使う。`S-AC`はPRDのIDではなく、PRDへ移すときはPRDの規則で新しいIDを付ける。この場合に限り、条件の文をステアリングに書く(書き写す元がないため)。旧形式のPRDの条件は1文に要約し、PRDの節名を添える
+  - **PRD の ID を参照しない条件**: Issue・依頼書だけを出どころとする条件や、旧形式の PRD の条件に使う。旧形式の PRD に今回条件を追加する場合は、add-feature 手順ステップ4の扱いに従う。ID を参照しない条件は、このステアリングの中だけのキー`S-AC1`、`S-AC2`…で「範囲の差分」の「今回だけの条件」に書き、確認方法の表のキーに使う。`S-AC`はPRDのIDではなく、PRDへ移すときはPRDの規則で新しいIDを付ける。この場合に限り、条件の文をステアリングに書く(書き写す元がないため)。旧形式のPRDの条件は1文に要約し、PRDの節名を添える
 - **範囲の差分**: 追加(PRDにない今回だけの範囲)、除外(対象のIDのうち今回やらない部分)、今回だけの条件(PRDのIDがない条件だけ`- **S-AC1**: 条件`の形)を書く。該当がなければ「なし」と書く
 - **確認方法**: キー(対象のIDまたは`S-AC`)ごとに確認方法を決め、表に書く。条文は書き写さず、確かめること(テスト名・観察の手順・レビューで見る点)を書く。区分と使える条件の正はadd-feature手順ステップ4の「受け入れ条件の確認方法」にある。「人の確認」の条件は承認後の実行を止めず、PR本文の「人の確認が必要な項目」でマージ前に人が確認する
+
+### design.md の書き方
+
+- **決定事項**: 今回選んだ案・理由・却下案と、更新が要る永続文書を書く。決定がなければ、この節は「決定事項なし」とする。永続文書の構成は参照し、実装の順序は tasklist.md のフェーズで表す
+- **新しい依存・実装上の注意**: 追加する依存があれば名前・版・理由を書き、実装上の注意は今回固有の事項を書く
 
 ### tasklist.md の書き方
 
@@ -143,20 +148,20 @@ python3 scripts/steering_state.py pause \
 ### 再開: `paused → active`
 
 ```bash
-python3 scripts/steering_state.py resume \
+python3 scripts/steering_state.py --steering 20261218-task-name resume \
   --harness Codex \
   --resume-at "再開するタスク" \
   --reason "ユーザーの再開依頼"
 ```
 
-中断記録を読み、記録された再開位置からモード2を続ける(再開したハーネスは`--harness`で作業状態と作業履歴に残る)。最終品質ゲート失敗後に`complete`から修正を再開する場合も同じ`resume`操作を使い、理由を記録する。このときは`--steering [日付付き名]`を必ず明示する(未完了のステアリングがないため、省略時の選択規則では対象を特定できない)。
+中断記録を読み、記録された再開位置からモード2を続ける(再開したハーネスは`--harness`で作業状態と作業履歴に残る)。最終品質ゲート失敗後に`complete`から修正を再開する場合も同じ`resume`操作を使い、理由を記録する。このときは例のように、サブコマンドより前に`--steering [日付付き名]`を必ず明示する(省略時は「最新のステアリング」の選択規則に従うため、修正対象と一致するとは限らない)。
 
 ### 完了: `active → complete`
 
 実装・4段検証・振り返りとドキュメント更新の全チェックボックスが完了した後に実行する。サブコマンド名は`finish`、遷移先の状態値は`complete`である。
 
 ```bash
-python3 scripts/steering_state.py finish --harness Codex
+python3 scripts/steering_state.py --steering 20261218-task-name finish --harness Codex
 ```
 
 未完了、振り返り欠落、プレースホルダー残存があれば遷移は失敗し、tasklistを変更しない。最終品質ゲート、コミット、G3受け入れ記録、push、PRは循環を避けるためtasklistのチェックボックスにせず、add-feature手順が実行管理する。
