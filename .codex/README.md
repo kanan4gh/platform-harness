@@ -36,9 +36,15 @@
 | `git push`、`gh pr create` | GitHub への通信が必要です。サンドボックス内でネットワークが使えない場合は承認を求めます。 |
 | `uv sync`、`uv run` | uv のキャッシュが書き込み可能な範囲の外にある場合や、依存の取得に制限されたネットワークが必要な場合があります。 |
 
-WP-P7 の試行では、`uv run` で「今後も許可」を選んだ後も、引数の異なる検証コマンドで承認が求められました。保存された許可が新しいコマンドにも適用されるかは、規則に記録した引数列の先頭部分で決まります。WP-P7 で保存された規則と個々の再承認の原因は未確認です。 [OpenAI のコマンド規則](https://learn.chatgpt.com/docs/agent-configuration/rules)
+サンドボックス外のコマンドに保存した許可は、規則に記録された引数列の先頭部分に一致する場合に適用されます。`uv run` に続く引数が異なると、別の承認が必要になることがあります。PR 前は下の環境変数を付けた単一の品質ゲートを使います。環境の準備などでサンドボックス外の実行が必要になり、保存済みの許可が適用されない場合は、その操作に必要な承認を求めます。 [OpenAI のコマンド規則](https://learn.chatgpt.com/docs/agent-configuration/rules)
 
 ### uv キャッシュへの書き込み
+
+対象の作業ツリーで、現在の依存関係に合わせて `uv sync` が済んでいれば、品質ゲートを作業ツリーのルートで次のように実行できます。`UV_CACHE_DIR` を Git が除外する `.venv/` の下に置き、`UV_NO_SYNC=1` で同期済みの仮想環境を使います。環境変数はゲートから起動される `uv run` にも引き継がれます。依存関係やロックファイルを変更したら、先に仮想環境を同期し直します。例の `<ステアリング名>` は、今回の作業のステアリングディレクトリ名へ置き換えます。 [uv の環境変数](https://docs.astral.sh/uv/reference/environment/#uv_no_sync)
+
+```bash
+UV_CACHE_DIR=.venv/uv-cache UV_NO_SYNC=1 uv run python3 scripts/local_quality_gate.py --steering <ステアリング名>
+```
 
 利用者がローカル CLI の `workspace-write` 設定を管理できる場合、`uv cache dir` でキャッシュ先を確認し、必要に応じてそのディレクトリの絶対パスだけを `~/.codex/config.toml` の追加書き込み先に指定できます。キャッシュへの書き込みが原因の承認を減らすための設定例です。既存の `writable_roots` 配列があればその配列にパスを追加します。権限プロファイル（`default_permissions`）を使う構成にはこの例を併用しません。 [OpenAI の設定リファレンス](https://learn.chatgpt.com/docs/config-file/config-reference)・[uv のキャッシュディレクトリ](https://docs.astral.sh/uv/concepts/cache/#cache-directory)
 
@@ -60,7 +66,6 @@ CodexはStopフックを使いません。未完了の`active`作業があって
 - 再開: `python3 scripts/steering_state.py resume ...`
 - 完了: `python3 scripts/steering_state.py finish --harness Codex`
 - 通常診断: `python3 scripts/steering_lint.py`
-- PR前: `uv run python3 scripts/local_quality_gate.py`
 
 ローカル品質ゲートは`steering_lint.py --require-complete`を1回起動し、全履歴の通常規則と対象ステアリングの完了規則を同じ走査で評価します。
 

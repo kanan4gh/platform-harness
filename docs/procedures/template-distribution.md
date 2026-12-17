@@ -135,13 +135,15 @@ commit本文または公開記録へsource commit OIDも記録する。
 
 初回・更新・ロールバックごとに、`kanan4gh/platform-harness`のsource releaseごとのIssue（題名は`Template distribution record: vX.Y.Z`。`vX.Y.Z`はsource releaseのtag。題名で検索して引く）へ次を残す。ロールバックは、戻した配布物のsource releaseのIssueへ残す。
 
+派生の同期には、この記録の `template commit / PR` にある配布先の公開コミットを使う。配布 PR で公開した場合は、検証済み配布コミットと tree が一致することを確かめたマージコミットを採用する。初回の直接公開など公開コミットが1つの場合は、その SHA を使う。両方を記録する場合は役割を明記する。tree が一致しない場合は、公開記録に同期用の公開コミットが未確定であることを記し、差異を解消して公開内容を再検証する。一致を確認できるまで同期に使う SHA は確定しない。
+
 ```markdown
 ## Template distribution record
 - operation: initial / update / rollback
 - source release / commit: vX.Y.Z / SHA
 - publisher revision: SHA
 - generated metadata: [内容または配布commitへのリンク]
-- template commit / PR: SHA / URL
+- template commit / PR: 公開コミット SHA（配布 PR の場合はマージコミット SHA）、配布コミット SHA（別にある場合） / URL
 - deterministic comparison: pass / fail
 - executable files: N件
 - forbidden paths: 0件
