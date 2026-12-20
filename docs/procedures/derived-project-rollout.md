@@ -96,7 +96,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
    - 前回の同期元が既知で配布物を確認できない場合は、今回の配布物にあるpathの違いをフェーズ3の「Direct sync」に従って調べる。
    - `.python-version` の追加・変更がある場合や、統合で Python の互換範囲・実行要件が変わる場合は、[派生での統合の規則](derived-customization.md#想定済みの差分)に従って扱いを計画する。
    - 削除・改名・配布から外れたpathを派生が変えていないかは、フェーズ3の「取り込みの前後の確認」の事前の確認で調べる。手で同期する経路では、この調査の中で行う（copierの経路で行う時期は同じ節に従う）。
-6. bootstrap executorとauthority handoff時点を計画へ明記する。
+6. bootstrap executor、authority handoff時点、G3の要否と対象ハーネス（実施を見送るものがあれば`harness-acceptance.md`の「実施の見送り」に従う）を計画へ明記する。
 7. G1で人が計画を承認した後、実装を開始する。
 
 ## フェーズ2: 同期manifestとG2競合裁定
@@ -285,7 +285,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 1. 対象固有の既存テスト、lint、型検査を実行する。
 2. 導入したsteering lint、有料自動化lint、アダプタ構造テスト、ハーネスゾーンの同一性の検査を実行する。
 3. docs変更を独立した文脈でレビューし、実装とsteeringの準拠を検証する。
-4. アダプタ・権限・hooks・ハーネス設定(MCPサーバーの有効化・許可を含む)の変更についてG3要否と対象ハーネスを確定する。要否は`add-feature.md`ステップ4の基準(判定の軸と、含める / 含めない設定の範囲)で判定する。G3要の場合は人がIDEまたは対話型CLI受け入れを行うが、実施自体はフェーズ5で状態を`complete`へ遷移し候補ゲートと候補コミットを終えた後に行う。
+4. アダプタ・権限・hooks・ハーネス設定(MCPサーバーの有効化・許可を含む)の変更について、G3要否と対象ハーネスがG1で承認された計画と合うことを変更の実物で確かめる。要否は`add-feature.md`ステップ4の基準(判定の軸と、含める / 含めない設定の範囲)で判定する。G3要の場合は人がIDEまたは対話型CLI受け入れを行うが、実施自体はフェーズ5で状態を`complete`へ遷移し候補ゲートと候補コミットを終えた後に行う。
 5. GitHub Actions自動runと有料LLM headless mode起動が0件であることを記録する。
 
 1つのハーネスが受け入れ不能でも、別ハーネスの合格で代替しない。能力差、代替した決定論的ゲート、未確認理由を記録する。
@@ -293,7 +293,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 ## フェーズ5: PR、G4マージ、台帳更新
 
 1. `docs/derived-deviations.md`へG2の裁定を反映したことを確認する。tasklistへ同期元、manifest、bootstrap executor、authority handoff、検証を記録し、全チェック完了後に状態を`complete`へ遷移する。
-2. 対象に合わせた`local_quality_gate.py`を単一入口とし、G3不要なら`add-feature.md`ステップ8-A、G3要ならステップ8-Bに従う。後者は候補ゲート → 候補コミット → G3 → `acceptance-record.md`へ記録 → 最終ゲート → 記録コミット → PRの順で行う。状態遷移・ゲート・記録をtasklistのチェックボックスにしない。
+2. 対象に合わせた`local_quality_gate.py`を単一入口とし、`add-feature.md`ステップ8の分岐に従って8-Aまたは8-Bを行う。8-Bは候補ゲート → 候補コミット → G3 → `acceptance-record.md`へ記録 → 最終ゲート → 記録コミット → PRの順で行う。状態遷移・ゲート・記録をtasklistのチェックボックスにしない。
 3. G4で人がPRをマージする。フックの登録や実装が変わる同期では、通常 checkout の更新後も、そこで継続中のセッションで更新前のフックのエラーが出ることがある。同期の記録を保存してから通常 checkout を更新し、そこで動いているエージェントのセッションを終了して開き直す。
 4. 必要な対象プロジェクトreleaseを作成する。
 5. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。
@@ -308,7 +308,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 - bootstrap executor: ...
 - authority handoff: commit SHA / 新しい実行ハーネス
 - ローカル品質ゲート: [日時、結果]
-- 対話型受け入れ: [ハーネス、結果。不要なら理由]
+- 対話型受け入れ: [ハーネス、結果。不要なら理由。見送ったものは「未実施」]
 - GitHub Actions自動run: 0件
 - 有料LLM headless mode: 0件
 - PR / release: URL

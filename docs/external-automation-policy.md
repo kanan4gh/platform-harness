@@ -12,7 +12,7 @@
 uv run python3 scripts/local_quality_gate.py
 ```
 
-pytest、ruff、basedpyright、steering lint、metered automation lintを固定順で実行する。ネットワーク、GitHub API、LLM CLIは呼び出さない。PR前に実行日時と結果を記録する。
+`AGENTS.md`の「ハーネスの必須コマンド」にあるテスト・lint・型検査を固定順で実行する。ネットワーク、GitHub API、LLM CLIは呼び出さない。PR前に実行日時と結果を記録する。
 
 ### 対話型実機受け入れ（変更種別に応じて必須）
 
