@@ -145,6 +145,9 @@ def test_repository_policy_scans_active_surfaces_but_not_nested_worktrees() -> N
     targets = {path.relative_to(root) for path in lint.iter_target_files(root, policy)}
 
     assert Path(".claude/commands/add-feature.md") in targets
+    codex_skills = {path.relative_to(root) for path in root.glob(".agents/skills/*/SKILL.md")}
+    assert codex_skills
+    assert codex_skills <= targets
     assert not [path for path in targets if path.parts[:2] == (".claude", "worktrees")]
 
 

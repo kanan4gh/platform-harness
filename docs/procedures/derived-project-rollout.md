@@ -294,7 +294,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 
 1. `docs/derived-deviations.md`へG2の裁定を反映したことを確認する。tasklistへ同期元、manifest、bootstrap executor、authority handoff、検証を記録し、全チェック完了後に状態を`complete`へ遷移する。
 2. 対象に合わせた`local_quality_gate.py`を単一入口とし、G3不要なら`add-feature.md`ステップ8-A、G3要ならステップ8-Bに従う。後者は候補ゲート → 候補コミット → G3 → `acceptance-record.md`へ記録 → 最終ゲート → 記録コミット → PRの順で行う。状態遷移・ゲート・記録をtasklistのチェックボックスにしない。
-3. G4で人がPRをマージする。
+3. G4で人がPRをマージする。フックの登録や実装が変わる同期では、通常 checkout の更新後も、そこで継続中のセッションで更新前のフックのエラーが出ることがある。同期の記録を保存してから通常 checkout を更新し、そこで動いているエージェントのセッションを終了して開き直す。
 4. 必要な対象プロジェクトreleaseを作成する。
 5. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。
 
