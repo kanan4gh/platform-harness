@@ -10,7 +10,7 @@ SDDプロセスの正典は AGENTS.md にある(下記でインポート)。本�
 
 ## 承認確認
 
-AGENTS.md の承認フロー(ドキュメント作成時)は **AskUserQuestionツール**(選択肢: 承認して次へ/修正を指示する/スキップ)で実施する。AskUserQuestionが使えない場合は、AGENTS.md 正文のテキスト方式で明確に伝えて待機する。計画承認(add-featureワークフローの承認ゲート)はプランモード(ExitPlanMode)を優先し、フォールバックはAskUserQuestion(定義は `.claude/commands/add-feature.md`)。
+AGENTS.md の承認フロー(永続ドキュメント作成時)は **AskUserQuestionツール**(選択肢: 承認して次へ/修正を指示する/スキップ)で実施する。AskUserQuestionが使えない場合は、AGENTS.md 正文のテキスト方式で明確に伝えて待機する。計画承認(add-featureワークフローの承認ゲート)はプランモード(ExitPlanMode)を優先し、フォールバックはAskUserQuestion(定義は `.claude/commands/add-feature.md`)。
 
 ## steering / distill の呼び出し
 

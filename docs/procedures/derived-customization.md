@@ -26,7 +26,7 @@
 
 ## 修正箇所の一覧
 
-「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した。2つの `.gitignore` の行は v1.13.0 の配布物で再実測した）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。2026-12-11に、配布しなくなった文書の検査を一覧から外した。
+「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した。2つの `.gitignore` の行は v1.13.0 の配布物で再実測した。`.agents/` を外した結果は 2026-12-20 に確かめた）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。2026-12-11に、配布しなくなった文書の検査を一覧から外した。
 
 ハーネスゾーンのファイルを外す・変えると、[差分の記録](#差分の記録)に載せるまで、ハーネスゾーンの同一性の検査（下の「ハーネスゾーンの同一性の検査」）が落ちる。ハーネスゾーン全体に適用するため、一覧の「落ちる検査」には書かない。
 
@@ -50,7 +50,7 @@
 | `.devcontainer/` | 残す | なし | `docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
 | `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
 | `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラー。状態の扱いは`docs/external-automation-policy.md`） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
-| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`）、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`・`.agents`）、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `docs/harness-guide.md` | 残す | 有料自動化lint | `README.md` |
 | `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |

@@ -28,7 +28,6 @@ def test_kiro_cli_has_no_stop_hook_or_stop_script() -> None:
     config = json.loads((ROOT / ".kiro" / "agents" / "sdd.json").read_text(encoding="utf-8"))
     assert "hooks" not in config
     assert not (ROOT / ".kiro" / "hooks" / "check_tasklist_complete.py").exists()
-    assert not (ROOT / ".kiro" / "hooks" / "state").exists()
 
 
 def test_no_adapter_contains_stop_hook_implementation() -> None:

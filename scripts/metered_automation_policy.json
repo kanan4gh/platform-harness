@@ -23,6 +23,7 @@
     "README.md",
     ".claude",
     ".codex",
+    ".agents",
     ".kiro",
     ".github",
     "scripts",
