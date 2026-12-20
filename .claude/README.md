@@ -80,65 +80,13 @@
 
 ## コマンド（commands/）
 
-スラッシュコマンドは `claude` セッション内で `/コマンド名` として呼び出します。
+Claude Code の対話セッションで呼び出します。
 
-### `/setup-project`
-
-**用途**: プロジェクト開始時に `docs/` 以下の6つの永続ドキュメントを対話的に作成する。
-
-**実行タイミング**: このテンプレートから新しいリポジトリを作成した直後。
-
-**動作フロー**（手順の正は `docs/procedures/setup-project.md`）:
-1. 最新のmainから `feature/setup-project` ブランチを作成（Issue・ステアリングは作らない。AGENTS.mdの規約の例外）
-2. `docs/ideas/` 内のファイルを読み込み、インプットとして利用。なければ対話で要求を聞き取る（プロジェクトの目的を含む）
-3. `prd-writing` スキルで `docs/product-requirements.md` を作成し、**AskUserQuestionで承認確認**（承認/修正の選択式。PRDはスキップ不可）
-4. 以降、`functional-design` → `architecture-design` → `repository-structure` → `development-guidelines` → `glossary-creation` の順に作成し、各ドキュメントごとにAskUserQuestionで承認確認（承認して次へ/修正を指示する/スキップ）。承認された文書ごとにコミットする
-5. 承認済みドキュメントの誤りに気づいたら、編集する前に承認を求め、独立のコミットで訂正する
-6. ローカル品質ゲートを実行し、ユーザーに確認してからpush・PR作成
-
-**カスタマイズ方法**: `commands/setup-project.md` の「ステップ」を編集することで、作成するドキュメントの順序・内容を変更できます。
-
----
-
-### `/add-feature <機能名>`
-
-**用途**: 新機能を完全自動で実装する（ステアリングファイル作成 → 実装ループ → 検証 → 振り返り）。
-
-**実行例**:
-```
-/add-feature ユーザー認証
-```
-
-**動作フロー**:
-1. worktree+フィーチャーブランチを作成し作業を隔離（mainを汚さない機構的担保）
-2. `.steering/YYYYMMDD-機能名/` ディレクトリを作成
-3. ビルトイン `Explore` エージェントで既存パターンを調査
-4. ビルトイン `Plan` エージェントの実装計画を下敷きに、`steering` スキル（計画モード）でステアリングファイル3点を生成
-5. **計画をプランモードで提示し、ユーザー承認を得る**（このワークフロー唯一の承認ゲート）
-6. 承認後、`tasklist.md` の**実装フェーズ**が完了するまで実装ループを自動実行（後続フェーズの先取りは禁止）
-7. 4段検証を実行し、4段検証フェーズを消化（段1: pytest/ruff/basedpyright → 段2: 変更種別に応じた実挙動確認 → 段3: `/code-review` → 段4: `implementation-validator`＋手順書ステップ4の対象文書（スキルを含む）を変更した場合は `doc-reviewer` を並列起動。`doc-reviewer` は確認方法を「文書レビュー」とした受け入れ条件の合否も判定する）
-8. `steering` スキル（振り返りモード）で振り返りとdocs更新を完了し、全チェックを`[x]`にして`steering_state.py finish`を実行
-9. 最終品質ゲートを1回実行→コミット→push→PR作成→worktree後片付け（マージはユーザー判断）。ハーネスのアダプタ構成・権限・フックを変更した場合はステップ8-BのG3実機受け入れを挟む
-
-**重要な設計思想**: **「計画は承認必須・実装は自動」**。承認ゲートは計画提示の1箇所だけです。`tasklist.md`のフェーズとステップの対応は [add-feature 手順のステップ4の5](../docs/procedures/add-feature.md#steering-phases)を参照してください。
-
-**カスタマイズ方法**: ステップ6・段1の `uv run pytest` 等はハーネスの必須コマンドで、プロダクトの技術スタックにかかわらず残します。プロダクト固有の検査は `docs/development-guidelines.md` のプロダクトの確認コマンドに書けば、段1で実行されます（`docs/procedures/add-feature.md` の「プロダクトの道具の導入」）。
-
----
-
-### `/review-docs <ドキュメントパス>`
-
-**用途**: 特定のドキュメントの品質を詳細レビューする。
-
-**実行例**:
-```
-/review-docs docs/product-requirements.md
-```
-
-**動作フロー**:
-1. `doc-reviewer` エージェントを起動
-2. 完全性・明確性・一貫性・実装可能性・測定可能性の5観点で評価
-3. スコアと改善提案をレポートとして出力
+| 呼び出し | 用途 | 共通手順 | Claude Code の割り当て |
+|---|---|---|---|
+| `/setup-project` | 初回セットアップで永続ドキュメントを作成 | [setup-project 手順](../docs/procedures/setup-project.md) | [setup-project.md](commands/setup-project.md) |
+| `/add-feature ユーザー認証` | 計画の承認を経て機能を追加 | [add-feature 手順](../docs/procedures/add-feature.md) | [add-feature.md](commands/add-feature.md) |
+| `/review-docs docs/product-requirements.md` | ドキュメントを詳細レビュー | [review-docs 手順](../docs/procedures/review-docs.md) | [review-docs.md](commands/review-docs.md) |
 
 ---
 
@@ -235,7 +183,7 @@
 
 ### テストコマンドを変更する（他スタックへの複製時）
 
-`commands/add-feature.md` の段1にある `uv run pytest` / `uv run ruff check` / `uv run basedpyright` は、ハーネス自身（`scripts/`・`tests/`・フック）を検証するハーネスの必須コマンドです。プロダクトが Python 以外でも削除しません。
+[add-feature 手順の段1](../docs/procedures/add-feature.md#段1-静的検証)にある `uv run pytest` / `uv run ruff check` / `uv run basedpyright` は、ハーネス自身（`scripts/`・`tests/`・フック）を検証するハーネスの必須コマンドです。プロダクトが Python 以外でも削除しません。
 
 プロダクトの検査（例: Node.js なら `npm test`、`npm run lint`）は、段1を編集するのではなく、`docs/development-guidelines.md` のプロダクトの確認コマンドに書きます。段1はそれも実行します。プロダクトの道具の設定の対象ファイルは、`docs/procedures/add-feature.md` の「プロダクトの道具の導入」にあります。
 
