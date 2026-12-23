@@ -249,3 +249,271 @@ def test_run_gate_checks_untracked_fixture_in_initial_distribution_repository(
 def test_main_rejects_too_many_arguments(capsys: pytest.CaptureFixture[str]) -> None:
     assert gate.main(["one", "two"]) == 2
     assert "usage:" in capsys.readouterr().err
+
+
+def git(root: Path, *args: str) -> str:
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_OPTIONAL_LOCKS="0")
+    return subprocess.run(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+         "-c", "commit.gpgsign=false", "-c", f"core.hooksPath={os.devnull}", *args],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        check=True,
+        text=True,
+    ).stdout.strip()
+
+
+@pytest.fixture
+def git_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setattr(gate.shutil, "which", lambda _name: "/usr/bin/uv")
+    root = tmp_path / "repo"
+    root.mkdir()
+    project_root(root)
+    git(root, "init", "-b", "main")
+    return root
+
+
+def passed(argv: tuple[str, ...], **_kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.CompletedProcess(argv, 0)
+
+
+def commit_all(root: Path) -> str:
+    git(root, "add", "-A")
+    git(root, "commit", "-m", "fixture")
+    return git(root, "rev-parse", "HEAD^{tree}")
+
+
+def logged_tree(output: str, prefix: str = "checked worktree tree") -> str:
+    label = f"local quality gate: {prefix}: "
+    return next(line.removeprefix(label) for line in output.splitlines() if line.startswith(label))
+
+
+def test_worktree_tree_matches_commit_without_touching_repository(
+    git_project: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = git_project
+    (root / ".gitignore").write_text("*.ignored\n")
+    tracked = root / "tracked.ignored"
+    tracked.write_text("forced")
+    git(root, "add", "-f", tracked.name)
+    unstaged = root / "edited-again"
+    deleted = root / "deleted"
+    staged = root / "staged"
+    for path in (unstaged, deleted, staged):
+        path.write_text("initial")
+    commit_all(root)
+
+    unstaged.write_text("staged snapshot")
+    staged.write_text("staged only")
+    git(root, "add", unstaged.name, staged.name)
+    unstaged.write_text("working copy wins")
+    deleted.unlink()
+    tracked.write_text("modified forced file")
+    (root / "untracked").write_text("new")
+    index = Path(git(root, "rev-parse", "--path-format=absolute", "--git-path", "index"))
+    before_index = index.read_bytes()
+    before_status = git(root, "status", "--porcelain", "-uall")
+    before_objects = git(root, "count-objects", "-v")
+    before_refs = git(root, "show-ref", "--head")
+    before_contents = {p: p.read_bytes() for p in (unstaged, staged, tracked, root / "untracked")}
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    monkeypatch.setattr(gate.tempfile, "gettempdir", lambda: str(scratch))
+
+    assert gate.run_gate(root, runner=passed) == 0
+    first = logged_tree(capsys.readouterr().out)
+    (root / "untracked.ignored").write_text("ignored contents")
+    assert gate.run_gate(root, runner=passed) == 0
+    output = capsys.readouterr().out
+    assert logged_tree(output) == logged_tree(output, "starting worktree tree") == first
+    assert output.splitlines()[-1].endswith(first)
+    assert f"HEAD commit: {git(root, 'rev-parse', 'HEAD')}" in output
+    assert index.read_bytes() == before_index
+    assert git(root, "status", "--porcelain", "-uall") == before_status
+    assert git(root, "count-objects", "-v") == before_objects
+    assert git(root, "show-ref", "--head") == before_refs
+    assert {p: p.read_bytes() for p in before_contents} == before_contents
+    assert not deleted.exists()
+    assert not list(scratch.iterdir())
+    assert commit_all(root) == first
+
+
+def test_worktree_tree_before_first_commit(
+    git_project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert not (git_project / ".git" / "index").exists()
+    assert gate.run_gate(git_project, runner=passed) == 0
+    output = capsys.readouterr().out
+    assert "HEAD commit: none (before first commit)" in output
+    assert not (git_project / ".git" / "index").exists()
+    assert logged_tree(output) == commit_all(git_project)
+
+
+def test_worktree_tree_in_linked_worktree(
+    git_project: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commit_all(git_project)
+    worktree = tmp_path / "linked worktree"
+    git(git_project, "worktree", "add", "-b", "linked", str(worktree))
+    (worktree / "staged").touch()
+    git(worktree, "add", "staged")
+    (worktree / "untracked").touch()
+    assert (worktree / ".git").is_file()
+    assert gate.run_gate(worktree, runner=passed) == 0
+    assert logged_tree(capsys.readouterr().out) == commit_all(worktree)
+
+
+def test_worktree_tree_does_not_freshen_split_index(
+    git_project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = git_project
+    commit_all(root)
+    git(root, "config", "core.splitIndex", "true")
+    git(root, "update-index", "--split-index")
+    shared_indexes = list((root / ".git").glob("sharedindex.*"))
+    assert shared_indexes
+    for path in shared_indexes:
+        os.utime(path, (1_700_000_000, 1_700_000_000))
+    before = {path: path.stat().st_mtime_ns for path in shared_indexes}
+    (root / "working").touch()
+    assert gate.run_gate(root, runner=passed) == 0
+    assert {p: p.stat().st_mtime_ns for p in (root / ".git").glob("sharedindex.*")} == before
+    assert logged_tree(capsys.readouterr().out) == commit_all(root)
+
+
+def test_worktree_tree_ignores_other_repository_environment(
+    git_project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = git_project
+    commit_all(root)
+    other = tmp_path / "other"
+    other.mkdir()
+    git(other, "init", "-b", "other")
+    (other / "other").write_text("other")
+    commit_all(other)
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))
+    monkeypatch.setenv("GIT_COMMON_DIR", str(other / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(other))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(other / ".git" / "index"))
+    monkeypatch.setenv("GIT_OBJECT_DIRECTORY", str(other / ".git" / "objects"))
+    trace = root / "trace"
+    monkeypatch.setenv("GIT_TRACE", str(trace))
+    monkeypatch.setenv("GIT_TRACE2_EVENT", str(trace))
+    (root / "working").touch()
+    assert gate.run_gate(root, runner=passed) == 0
+    assert not trace.exists()
+    output = capsys.readouterr().out
+    assert f"HEAD commit: {git(root, 'rev-parse', 'HEAD')}" in output
+    assert logged_tree(output) == commit_all(root)
+
+
+@pytest.mark.parametrize("exit_code", [0, 7])
+def test_worktree_tree_unavailable_outside_git(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str], exit_code: int,
+) -> None:
+    root = project_root(tmp_path)
+    monkeypatch.setattr(gate.shutil, "which", lambda _name: "/usr/bin/uv")
+
+    def runner(argv: tuple[str, ...], **_kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(argv, exit_code)
+
+    assert gate.run_gate(root, runner=runner) == exit_code
+    output = capsys.readouterr()
+    assert logged_tree(output.out, "starting worktree tree").startswith("unavailable")
+    if exit_code == 0:
+        assert logged_tree(output.out).startswith("unavailable")
+        assert "[6/6] harness checksum lint: passed" in output.out
+    else:
+        assert "pytest failed (exit 7)" in output.err
+        assert "checked worktree tree" not in output.out
+
+
+def test_worktree_tree_unavailable_without_git(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = project_root(tmp_path)
+    monkeypatch.setattr(gate.shutil, "which", lambda _name: "/usr/bin/uv")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert gate.run_gate(root, runner=passed) == 0
+    assert "unavailable" in logged_tree(capsys.readouterr().out)
+
+
+def test_worktree_tree_unavailable_without_temporary_storage(
+    git_project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(gate.tempfile, "gettempdir", lambda: str(git_project.parent / "missing"))
+    assert gate.run_gate(git_project, runner=passed) == 0
+    assert "unavailable" in logged_tree(capsys.readouterr().out)
+    assert not (git_project.parent / "missing").exists()
+
+
+def test_worktree_tree_reports_both_values_when_checks_change_files(
+    git_project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commit_all(git_project)
+    before = git(git_project, "rev-parse", "HEAD^{tree}")
+    changed = git_project / "generated"
+
+    def runner(argv: tuple[str, ...], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        if argv == gate.COMMANDS[-1].argv:
+            changed.touch()
+        return passed(argv, **kwargs)
+
+    assert gate.run_gate(git_project, runner=runner) == 0
+    output = capsys.readouterr().out
+    after = commit_all(git_project)
+    assert before != after
+    assert f"worktree tree changed during checks (start: {before}; end: {after})" in output
+
+
+def test_worktree_tree_does_not_run_external_filter_and_cleans_up(
+    git_project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = git_project
+    commit_all(root)
+    git(root, "config", "filter.fixture.clean", "touch marker && cat")
+    (root / ".gitattributes").write_text("*.filtered filter=fixture\n")
+    (root / "file.filtered").write_text("contents")
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    monkeypatch.setattr(gate.tempfile, "gettempdir", lambda: str(scratch))
+
+    assert gate.run_gate(root, runner=passed) == 0
+    assert "external Git clean/process filter configured: 'fixture'" in capsys.readouterr().out
+    assert not (root / "marker").exists()
+    assert not list(scratch.iterdir())
+
+
+def test_worktree_tree_does_not_run_post_index_change_hook(
+    git_project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = git_project
+    commit_all(root)
+    hooks = root / ".git" / "hooks"
+    hook = hooks / "post-index-change"
+    hook.write_text("#!/bin/sh\ntouch hook-ran\n")
+    hook.chmod(0o755)
+    (root / "changed").touch()
+
+    assert gate.run_gate(root, runner=passed) == 0
+    assert not (root / "hook-ran").exists()
+    assert logged_tree(capsys.readouterr().out) == commit_all(root)
+
+
+def test_worktree_tree_reports_unresolvable_head(
+    git_project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    reference = git_project / ".git" / "refs" / "heads" / "main"
+    reference.write_text("a" * 40 + "\n")
+    assert gate.run_gate(git_project, runner=passed) == 0
+    output = capsys.readouterr().out
+    assert "HEAD commit: unavailable" in output
+    assert "before first commit" not in output

@@ -87,7 +87,7 @@ feat(task): 重要度を表示する
 Refs #123
 ```
 
-Issue の完了と一緒に扱う作業は [add-feature の「ステップ8-A」](../../../../docs/procedures/add-feature.md#ステップ8-a-実施するg3がない場合既定) に従います。PR には関連 Issue と検証の証跡を残します。記録欄は [PR テンプレート](../../../../.github/pull_request_template.md) を参照します。
+Issue の完了と一緒に扱う作業は [add-feature の「ステップ8」](../../../../docs/procedures/add-feature.md#ステップ8-最終品質ゲートとpr作成後片付け) に従います。PR には関連 Issue と検証の証跡を残します。記録欄は [PR テンプレート](../../../../.github/pull_request_template.md) を参照します。
 
 ### プルリクエストのテンプレート
 

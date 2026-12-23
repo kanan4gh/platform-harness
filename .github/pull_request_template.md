@@ -12,6 +12,7 @@
 - 実行コマンド: `uv run python3 scripts/local_quality_gate.py`
 - 実行日時:
 - 結果:
+- 検査した tree:
 
 ## 対話型実機受け入れ
 
