@@ -128,8 +128,8 @@ def test_step7_reviews_docs_it_updates_without_returning_to_step6() -> None:
 def test_step8_keeps_the_default_flow_and_branches_only_for_g3() -> None:
     step8 = step_section(NEUTRAL, "8")
     assert "ステップ4のG3受け入れ要否判定に従って分岐する" in step8
-    assert "### ステップ8-A: G3不要の場合(既定)" in step8
-    assert "### ステップ8-B: G3受け入れが必要な場合" in step8
+    assert "### ステップ8-A: 実施するG3がない場合(既定)" in step8
+    assert "### ステップ8-B: 実施するG3がある場合" in step8
     assert "--steering" in step8
     assert "現在のステアリング名" in step8
     assert "分岐内だけで行う" in step8

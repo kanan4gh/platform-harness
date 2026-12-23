@@ -44,11 +44,6 @@ function countOpenTasks(tasks: readonly Task[]): number {
 計算、表示形式、外部への書き込みなど、変更理由の異なる責務を分けます。引数が多くなるときは、呼び出し側で項目名を示せるオプション型を検討します。
 
 ```typescript
-interface CreateTaskOptions {
-  title: string;
-  dueDate?: Date;
-}
-
 interface TaskListOptions {
   status?: TaskStatus;
   limit?: number;
