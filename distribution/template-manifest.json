@@ -136,6 +136,8 @@
     "docs/derived-projects.md",
     "docs/procedures/template-distribution.md",
     "scripts/build_template_distribution.py",
+    "scripts/sync_derived_project.py",
+    "tests/distribution/test_sync_derived_project.py",
     "tests/distribution/test_template_distribution.py",
     "tests/procedures/test_derived_customization.py",
     "tests/procedures/test_derived_project_rollout.py",
@@ -183,11 +185,6 @@
       "kind": "replace_exact_once",
       "old": "本書の正典は [platform-harness](https://github.com/kanan4gh/platform-harness) で開発・リリースし、生成済み配布物だけを [platform-harness-template](https://github.com/kanan4gh/platform-harness-template) へ公開します。正典の構想・履歴・派生台帳は配布物へ含めません。\n\nSDDプロセスの正典はハーネス中立の `AGENTS.md` にあり、各AIコーディングエージェント(ハーネス)固有の運用差分はアダプタが定義します(換装の構想と経緯は `docs/ideas/harness-swap.md` を参照)。\n",
       "new": "この配布物は [platform-harness-template](https://github.com/kanan4gh/platform-harness-template) から提供され、正典と変更受付は [platform-harness](https://github.com/kanan4gh/platform-harness) で管理します。\n\nSDDプロセスの正典はハーネス中立の `AGENTS.md` にあり、各AIコーディングエージェント(ハーネス)固有の運用差分はアダプタが定義します。正典の構想と履歴はplatform-harness側で管理します。\n"
-    },
-    {
-      "path": "docs/procedures/derived-project-rollout.md",
-      "kind": "truncate_at_marker",
-      "marker": "\n## Outfit-studioパイロット\n"
     },
     {
       "path": "docs/procedures/derived-project-rollout.md",

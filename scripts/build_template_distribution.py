@@ -226,9 +226,18 @@ def _load_zones(
 def load_manifest(path: Path) -> Manifest:
     """Read and validate the distribution manifest."""
     try:
-        parsed: object = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        content = path.read_bytes()
+    except OSError as exc:
         raise DistributionError(f"could not read manifest {path}: {exc}") from exc
+    return parse_manifest(content, label=str(path))
+
+
+def parse_manifest(content: bytes, *, label: str) -> Manifest:
+    """Validate a manifest read from a file or a pinned Git object."""
+    try:
+        parsed: object = json.loads(content.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise DistributionError(f"could not read manifest {label}: {exc}") from exc
     data = _require_object(parsed, label="manifest")
     expected_keys = {
         "schema_version",

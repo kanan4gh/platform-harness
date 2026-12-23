@@ -42,18 +42,6 @@ def catalog_rows() -> list[dict[str, str]]:
     ]
 
 
-def outfit_manifest() -> dict[str, str]:
-    section = procedure_text().split("### 初期manifest", maxsplit=1)[1].split(
-        "### 移行順序", maxsplit=1
-    )[0]
-    lines = [line for line in section.splitlines() if line.startswith("|")]
-    return {
-        cells[0]: cells[1]
-        for line in lines[2:]
-        if len(cells := [cell.strip() for cell in line.strip("|").split("|")]) == 2
-    }
-
-
 def test_catalog_uses_remote_as_unique_key_and_defines_classifications() -> None:
     text = catalog_text()
     assert "一意キーは`OWNER/REPOSITORY`形式のGitHub remote" in text
@@ -180,10 +168,7 @@ def test_procedure_requires_local_and_interactive_validation_without_paid_automa
     assert "人がIDEまたは対話型CLI受け入れ" in text
     assert "GitHub Actions自動runと有料LLM headless mode起動が0件" in text
     assert "従量課金型headless mode" in text
-    assert "`.kiro/hooks/state/`" not in outfit_manifest()["Add from canonical"]
-
-
-def test_platform_issue_does_not_modify_derived_project() -> None:
-    text = procedure_text()
-    assert "outfit-studio本体を変更しない" in text
-    assert "実展開はoutfit-studio側の独立Issue" in text
+    exclude = next(line for line in text.splitlines() if line.startswith("| Exclude "))
+    assert "実行時の状態" in exclude
+    assert "`.kiro/hooks/state/`" in text
+    assert "`.claude/hooks/state/`" in text
