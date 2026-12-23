@@ -26,7 +26,6 @@ AGENTS = ROOT / "AGENTS.md"
 STRUCTURE_TEMPLATE = ROOT / ".claude" / "skills" / "repository-structure" / "template.md"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
 POLICY = ROOT / "scripts" / "metered_automation_policy.json"
-THIS_TEST = "tests/procedures/test_derived_customization.py"
 
 DEVIATION_HEADER = "| 対象 | 種類 | 内容 | 理由 | 同期時の分類 | 記録 |"
 TABLE_PATH = re.compile(
@@ -150,7 +149,7 @@ def test_rollout_uses_the_record_from_planning_to_pr(version: int) -> None:
     phase5 = section(text, "\n## フェーズ5:", "\n## Stop条件")
     assert "`docs/derived-deviations.md`" in phase1
     assert "**同期元release版**の`docs/procedures/derived-customization.md`" in phase1
-    assert "外したpathを同じ行で例外にし、同期で復活させない" in phase2
+    assert "例外の子パスを明記し、外したパスを復活させない" in phase2
     assert "`docs/derived-deviations.md`へG2の裁定を反映した" in phase5
 
 
@@ -162,14 +161,15 @@ def test_rollout_separates_derived_changes_from_upstream_updates(version: int) -
     phase2 = section(text, "\n## フェーズ2:", "\n## フェーズ3:")
     # 前回の同期元がないと、正典側の更新を派生の意図的な差分と取り違える
     assert "- 前回の同期元: platform-harness" in phase0
-    assert "**前回の同期元と対象の差分**: 派生側の変更" in phase1
-    assert "**前回の同期元と今回の同期元の差分**: 正典側の更新" in phase1
+    assert "前回配布物からの派生側の変更" in phase1
+    assert "新旧配布物を比べた正典側の更新" in phase1
     # 派生が足した path まで G2 に回さない
-    assert "（`src/`、`tests/app/`等）は`Preserve`とする" in phase2
-    assert "`docs/derived-deviations.md`の行を優先する" in phase2
-    # 正典専用のこのテストは、記録を書いた派生で落ちる
-    assert f"`{THIS_TEST}`等）は、派生へ取り込まず`Exclude`とする" in phase2
-    assert "**正典で改名されたpath**" in phase2
+    assert "`src/` や `tests/app/` などは Preserve" in phase2
+    assert "差分記録の判断を" in phase2
+    assert "より優先する" in phase2
+    assert "正典専用ファイル" in phase2
+    phase3 = section(text, "\n## フェーズ3:", "\n## フェーズ4:")
+    assert "改名の旧パス" in phase3
 
 
 # --- ワークフローの改名 -------------------------------------------------------

@@ -10,6 +10,8 @@
 - `.platform-harness-source.json`を配布commitへ含め、source tag/commitとpublisher revisionを追跡できるようにする。
 - `platform-harness-template`の内容は生成物だけで構成し、同repository上で直接ファイルを設計・修正しない。修正は正典へ戻し、新しいreleaseから再生成する。
 
+正典のリリース前、または同期 CLI（`scripts/sync_derived_project.py`）、読取先（`scripts/build_template_distribution.py`・`scripts/harness_checksum_lint.py`）、`distribution/template-manifest.json`、同期テスト自体を変更したときに限り、正典のルートで `uv run pytest distribution/tests/test_sync_derived_project.py` を実行する。
+
 ## 実行禁止境界
 
 **この手順または配布生成機構を正典化するPRがマージされる前に、`platform-harness-template`の作成、初回push、repository settings変更を実行してはならない。** 正典化PRのレビュー中は、ローカルの一時directoryで生成・検証するところまでを許可する。
