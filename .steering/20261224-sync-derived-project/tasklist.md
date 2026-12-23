@@ -3,12 +3,16 @@
 ## 作業状態
 
 - **状態**: complete
-- **状態更新日時**: 2026-12-24T05:25:16+09:00
+- **状態更新日時**: 2026-12-24T05:46:01+09:00
 - **使用ハーネス**: Codex
 
 ## 作業履歴
 
-_記録なし_
+### 再開記録: 2026-12-24T05:40:33+09:00
+
+- **使用ハーネス**: Codex
+- **再開位置**: 同期テストの時間計測と再構成
+- **再開理由**: PR #125 のマージ前にテスト時間のみを短縮するユーザー依頼
 
 ## フェーズ1: 同期と展開手順（実装フェーズ / ステップ5）
 
@@ -16,10 +20,12 @@ _記録なし_
 - [x] `scripts/build_template_distribution.py` と `scripts/harness_checksum_lint.py` の読取処理を共用可能にし、既存の呼出しと検査結果を保つ。
 - [x] `scripts/sync_derived_project.py` に配布物・派生の照合、分類（プロジェクトゾーン保持通知を含む）、読込3ファイルの版の照合、計画、Markdown、裁定の下書き・確定、隔離作業場所での単独実行を前提にした再検証とロールバック付き適用を実装する。
 - [x] `distribution/template-manifest.json` へ正典専用 CLI・テストの除外を追加し、旧パイロット節の切り詰め変換を外す。必要な直接参照を更新する。
-- [x] `tests/distribution/test_sync_derived_project.py` を追加し、`tests/distribution/test_template_distribution.py` と `tests/procedures/test_derived_project_rollout.py`・`tests/procedures/test_derived_customization.py` の直接関連するテストを更新する。
+- [x] `distribution/tests/test_sync_derived_project.py` を追加し、`tests/distribution/test_template_distribution.py` と `tests/procedures/test_derived_project_rollout.py`・`tests/procedures/test_derived_customization.py` の直接関連するテストを更新する。
 
 
 展開手順の文言を検査していた `test_derived_customization.py` も直接関連するため更新した。
+
+- [x] PR #125 の追加対応として、同期テストを通常の pytest の収集範囲外に移し、個別実行の契機を正典専用手順とテストに記録した。
 
 ## フェーズ2: 4段検証（ステップ6）
 
@@ -33,10 +39,14 @@ _記録なし_
 
   - 配布版に戻す際の個別記録、全ゾーンの記録と配置、Python 版とロックの連動、裁定入力と手動経路の参照を修正。スペックと S-AC9 の再レビューは合格。
 
+- [x] 追加対応の個別実行・通常収集の検証と、テスト配置・正典専用の実行条件の独立レビューを完了した。
+
 ## フェーズ3: 振り返りとドキュメント更新（ステップ7）
 
 - [x] 展開手順に必要な変更を反映済み。PRD などの永続ドキュメントと README に追加反映する事項はない。
 - [x] 計画と実績の差分、見つけた範囲外の不備、学び、検証結果とリリース判断を振り返りに記録した。
+
+- [x] 追加対応の測定結果と検証を振り返りに追記した。
 
 ---
 
@@ -79,3 +89,9 @@ _記録なし_
 ### リリース判断
 
 正典に新しい同期 CLI を導入できるまとまり。リリース種別を決める場合は機能追加に当たる。今回の作業は PR 作成まで。
+
+### PR #125 の追加対応
+
+- 変更前の再計測で pytest 全体184.22秒、同期テストの表示対象時間の合計147.58秒。代表1件は Git を83回起動していた。
+- 同期テストの本体と53件の場面を維持したまま、`distribution/tests/` に移した。通常収集は712件、同期テストは0件。移動先を明示して全53件が成功（157.81秒）。
+- 実行条件は正典専用の配布手順とテスト冒頭に記載した。配布除外の完全パスを更新し、通常ゲートやツールの動作は変更しなかった。コード配置・文書の独立レビューで指摘なし。

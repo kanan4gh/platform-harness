@@ -132,12 +132,12 @@
   "forbidden_paths": [
     ".platform-harness-canonical",
     "distribution/template-manifest.json",
+    "distribution/tests/test_sync_derived_project.py",
     "docs/derived-deviations.md",
     "docs/derived-projects.md",
     "docs/procedures/template-distribution.md",
     "scripts/build_template_distribution.py",
     "scripts/sync_derived_project.py",
-    "tests/distribution/test_sync_derived_project.py",
     "tests/distribution/test_template_distribution.py",
     "tests/procedures/test_derived_customization.py",
     "tests/procedures/test_derived_project_rollout.py",

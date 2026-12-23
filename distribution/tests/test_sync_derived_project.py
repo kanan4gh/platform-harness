@@ -1,4 +1,10 @@
-"""Exercise the synchronization contract entirely with local Git fixtures."""
+"""Exercise the synchronization contract with local Git fixtures.
+
+Run only before a canonical release or when this test, distribution/template-manifest.json,
+scripts/sync_derived_project.py, scripts/build_template_distribution.py, or
+scripts/harness_checksum_lint.py changes. Run from the canonical repository root:
+uv run pytest distribution/tests/test_sync_derived_project.py
+"""
 
 from __future__ import annotations
 
