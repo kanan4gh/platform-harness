@@ -34,6 +34,8 @@ def test_real_manifest_is_exact_and_keeps_only_example_steering() -> None:
     assert "docs/derived-projects.md" in manifest.forbidden_paths
     assert "distribution/template-manifest.json" in manifest.forbidden_paths
     assert "docs/procedures/template-distribution.md" in manifest.forbidden_paths
+    assert "docs/procedures/harness-acceptance.md" in manifest.forbidden_paths
+    assert "docs/procedures/templates/harness-acceptance-record.md" in manifest.forbidden_paths
     assert "scripts/build_template_distribution.py" in manifest.forbidden_paths
     assert "scripts/tests/test_template_distribution.py" in manifest.forbidden_paths
     assert "tests/distribution/test_template_manifest.py" in manifest.forbidden_paths
@@ -79,6 +81,19 @@ def test_real_manifest_removes_references_to_canonical_only_documents() -> None:
         assert "`docs/ideas/harness-swap.md`" not in output
         assert "`docs/derived-projects.md`" not in output
         assert "`docs/procedures/template-distribution.md`" not in output
+
+
+def test_distributed_files_point_to_the_acceptance_only_as_canonical() -> None:
+    """配布しない G3 の手順書を、派生に「読め」と指示する文が残らないようにする。"""
+    manifest = builder.load_manifest(MANIFEST)
+    lines = [
+        (path, line)
+        for path in manifest.include_paths
+        for line in (ROOT / path).read_text(encoding="utf-8").splitlines()
+        if "harness-acceptance" in line
+    ]
+    assert lines
+    assert [item for item in lines if "正典(platform-harness)でだけ当たる" not in item[1]] == []
 
 
 def test_real_manifest_zones_cover_include_paths() -> None:

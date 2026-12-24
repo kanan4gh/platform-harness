@@ -14,9 +14,9 @@ uv run python3 scripts/local_quality_gate.py
 
 `AGENTS.md`の「ハーネスの必須コマンド」にあるテスト・lint・型検査を固定順で実行する。ネットワーク、GitHub API、LLM CLIは呼び出さない。PR前に実行日時と結果を記録する。
 
-### 対話型実機受け入れ（変更種別に応じて必須）
+### 対話型の実機確認（変更種別に応じて必須）
 
-LLMの判断やハーネスUIを確認する場合は`docs/procedures/harness-acceptance.md`に従い、利用を許可されたIDEまたは対話型CLIで行う。自動化できる構造、形式、状態遷移・lint判定、Stop不在契約はpytestへ寄せる。
+LLMの判断やハーネスUIは、利用を許可されたIDEまたは対話型CLIで確認する。ハーネスの設定を変えたときに見ることは、add-feature手順ステップ4の「人の確認」に従う。自動化できる構造、形式、状態遷移・lint判定、Stop不在契約はpytestへ寄せる。
 
 ### GitHub Actions（任意）
 

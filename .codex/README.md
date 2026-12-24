@@ -23,7 +23,7 @@
 
 ## trust要件
 
-`.codex/`配下のエージェント定義は、Codex CLIでプロジェクトをtrustした場合にロードされます。Stopフックと`.codex/hooks.json`は配布しないため、フック固有のtrust承認はありません。初回trustと実機受け入れは`docs/procedures/harness-acceptance.md`に従い、対話型セッションで行います。
+`.codex/`配下のエージェント定義は、Codex CLIでプロジェクトをtrustした場合にロードされます。Stopフックと`.codex/hooks.json`は配布しないため、フック固有のtrust承認はありません。初回trustは対話型セッションで行います。
 
 ## サンドボックスと承認
 

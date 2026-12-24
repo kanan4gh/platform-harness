@@ -33,7 +33,7 @@ def test_acceptance_observes_real_approval_boundaries_and_leaves_no_trust() -> N
     order = [headings.index(h) for h in ("権限モードの中立化", "Claude Code", "判定", "後片付け")]
     assert order == sorted(order)
     assert "権限モードが既定" in section(text, "実施条件", "権限モードの中立化")
-    neutralization = section(text, "権限モードの中立化", "add-feature ステップ8-Bとの接続")
+    neutralization = section(text, "権限モードの中立化", "add-feature ステップ8との接続")
     for harness, setting in (
         ("Claude Code", "`--permission-mode manual`"),
         ("Codex", "`trust_level`"),
@@ -43,3 +43,15 @@ def test_acceptance_observes_real_approval_boundaries_and_leaves_no_trust() -> N
     assert "`--sandbox read-only`" in neutralization
     assert re.search(r"未中立.*合格.*しない", neutralization)
     assert re.search(r"(?m)^\d+\. .*信頼.*削除", section(text, "後片付け", "誤起動時"))
+
+
+def test_setting_changes_require_a_person_to_see_the_approval_prompt() -> None:
+    """派生の設定変更は、開き直した既定の権限モードで、止まることまで人が見る。"""
+    text = (PROCEDURE.parent / "add-feature.md").read_text(encoding="utf-8")
+    start = text.index("- **ハーネスの設定を変える機能**")
+    rule = text[start : text.index("- **文書レビュー**", start)]
+    assert "必ず「人の確認」とする" in rule
+    assert re.search(r"セッションを開き直し、承認を省かない既定の権限モードで", rule)
+    assert re.search(r"許していない操作で承認の画面が出る", rule)
+    adapter = (ROOT / ".claude" / "commands" / "add-feature.md").read_text(encoding="utf-8")
+    assert re.search(r"人の確認は `claude --permission-mode manual` で開き直", adapter)

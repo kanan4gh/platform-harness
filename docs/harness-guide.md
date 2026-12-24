@@ -32,7 +32,7 @@ PR前の必須入口は次です。
 uv run python3 scripts/local_quality_gate.py
 ```
 
-GitHub Actionsは`workflow_dispatch`だけの任意ミラーで、PRやpushでは自動起動しません。LLMのUI・権限・応答終了非ブロックは`docs/procedures/harness-acceptance.md`に従い、対話型IDE / CLIで確認します。標準受け入れに従量課金型headless modeを使いません。
+GitHub Actionsは`workflow_dispatch`だけの任意ミラーで、PRやpushでは自動起動しません。ハーネスの権限やフックなどの設定を変えたときは、add-feature手順ステップ4の「人の確認」に従い、対話型IDE / CLIで確認します。従量課金型headless modeを使いません。
 
 ## 前提条件
 

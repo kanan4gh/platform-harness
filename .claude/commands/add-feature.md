@@ -15,7 +15,7 @@ description: 新機能を既存パターンに従って実装する。計画は�
 
 - ステップ3は `Agent` でビルトインの `Explore`（`model: sonnet`）を起動する。検索幅 medium で依頼し、共通手順が定める結論と参照パスを受け取る。使えなければ `Grep` で直接調査する。
 - ステップ4は `Agent` でビルトインの `Plan` を起動し、Explore の結論と共通手順ステップ4の計画の指示を渡す。使えなければ直接立案する。Plan の出力を使い `Skill('steering')` のモード1でステアリングを作る。
-- G3 の判定で照合する箇所は `.claude/{skills,agents,commands}/` の定義メタデータ、`.claude/settings.json` の権限・フック登録・MCP 有効化と `mcp__` ツール許可、`.claude/hooks/` の実装。
+- 「ハーネスの設定を変える機能」に当たるかは、`.claude/settings.json` の権限・フック登録・MCP 有効化と `mcp__` ツール許可、`.claude/hooks/` の実装、`.claude/{skills,agents,commands}/` の frontmatter の権限・フック・MCP の指定（`allowed-tools`、`tools`、`permissionMode` 等）で照合する。人の確認は `claude --permission-mode manual` で開き直す。
 
 ## ステップ4.5: 計画の承認
 
@@ -45,5 +45,5 @@ description: 新機能を既存パターンに従って実装する。計画は�
 
 ## ステップ8: 最終品質ゲートとPR
 
-- ゲートと Git の操作は `Bash` を使い、外部書き込みはツールの権限確認に従う。G3 は [Claude Code の対話型受け入れ手順](../../docs/procedures/harness-acceptance.md#claude-code) を使う。
+- ゲートと Git の操作は `Bash` を使い、外部書き込みはツールの権限確認に従う。
 - `EnterWorktree` で入った worktree は、共通手順で元の場所へ戻る箇所で `ExitWorktree` の `action: "keep"` を使う。`remove` はブランチも消す。手動作成時またはツールを使えない場合は作業場所だけを元に戻す。
