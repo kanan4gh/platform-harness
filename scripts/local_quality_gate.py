@@ -132,7 +132,8 @@ def _copy_index(
     temporary: Path,
 ) -> None:
     try:
-        shutil.copyfile(index, env["GIT_INDEX_FILE"])
+        # Git compares the index mtime with file mtimes to find same-size edits.
+        shutil.copy2(index, env["GIT_INDEX_FILE"])
     except FileNotFoundError:
         if index.exists():
             raise
