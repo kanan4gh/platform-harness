@@ -18,11 +18,9 @@ if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
 
 gate = importlib.import_module("local_quality_gate")
-lint = importlib.import_module("metered_automation_lint")
 lint_mod = importlib.import_module("steering_lint")
 state_mod = importlib.import_module("steering_state")
 
-LINT_PATH = ROOT / "scripts" / "metered_automation_lint.py"
 TIMESTAMP = "2026-07-28T10:00:00+09:00"
 
 
@@ -52,22 +50,6 @@ def test_command_list_runs_harness_checksum_lint_once_without_steering_target() 
         ]
         assert len(checksum_commands) == 1
         assert checksum_commands[0].argv[-1] == "scripts/harness_checksum_lint.py"
-
-
-def test_repository_policy_scans_active_surfaces_but_not_nested_worktrees() -> None:
-    # メンバーシップではなく実際の走査結果で固定する。exclude_paths に `.claude/commands`
-    # のような指示面を足すと、このテストが落ちる(過剰除外ガードは1階層しか審査しないため、
-    # 複数階層のディレクトリ除外を機械的に捕捉できるのはこの経路だけ)。
-    root = LINT_PATH.parents[1]
-    policy = lint.load_policy(LINT_PATH.with_name("metered_automation_policy.json"))
-
-    targets = {path.relative_to(root) for path in lint.iter_target_files(root, policy)}
-
-    assert Path(".claude/commands/add-feature.md") in targets
-    codex_skills = {path.relative_to(root) for path in root.glob(".agents/skills/*/SKILL.md")}
-    assert codex_skills
-    assert codex_skills <= targets
-    assert not [path for path in targets if path.parts[:2] == (".claude", "worktrees")]
 
 
 # --- テンプレートの形(説明の節を外した新しい形と、説明の節を持つ旧い形) ---

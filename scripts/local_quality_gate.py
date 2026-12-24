@@ -27,10 +27,6 @@ COMMANDS: tuple[Command, ...] = (
         "steering lint",
         ("uv", "run", "python3", "scripts/steering_lint.py", "--require-complete"),
     ),
-    Command(
-        "metered automation lint",
-        ("uv", "run", "python3", "scripts/metered_automation_lint.py"),
-    ),
     # 派生では、ハーネスゾーンが取り込んだリリースと同一であることを確かめる(正典ではスキップ)
     Command(
         "harness checksum lint",

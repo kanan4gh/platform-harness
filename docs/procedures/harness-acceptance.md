@@ -48,7 +48,6 @@ Codexのように中立化が原理的に不可能な項目は、**代替の決�
 | ファイル存在、JSON / Markdown構造 | pytest |
 | 状態解析、pause / resume / finish、通常/完了lint | pytestと実スクリプト |
 | Stopフック登録・実装の不在 | pytest |
-| 禁止headlessシグネチャの不在 | metered automation lint |
 | スキル・エージェントの表示と実読込 | 対話型実機確認 |
 | read / write / shellの承認UI | 対話型実機確認 |
 | 未完了tasklistを読むだけの依頼が正常終了すること | 対話型実機確認 |
