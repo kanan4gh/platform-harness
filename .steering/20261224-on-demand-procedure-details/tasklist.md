@@ -25,9 +25,9 @@ _記録なし_
 - [x] E: 「規律の担保」を縮める（決定5）
   - [x] `steering.md`、`template-distribution.md`
   - [x] `scripts/steering_lint.py`、`scripts/local_quality_gate.py` の docstring
-- [ ] F: `AGENTS.md` の「補足」を外す（決定6）
-  - [ ] `AGENTS.md`、`docs/harness-guide.md`
-  - [ ] `distribution/template-manifest.json` の変換、`derived-project-rollout.md` の見出しの記述
+- [x] F: `AGENTS.md` の「補足」を外す（決定6）
+  - [x] `AGENTS.md`、`docs/harness-guide.md`
+  - [x] `distribution/template-manifest.json` の変換、`derived-project-rollout.md` の見出しの記述
 
 ## フェーズ2: 移した後の照合（実装フェーズ / ステップ5）
 

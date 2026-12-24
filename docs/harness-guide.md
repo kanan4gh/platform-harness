@@ -96,6 +96,8 @@ uv・ruff・basedpyright はハーネスの道具で、プロダクトの技術�
 
 ## 開発者（ハーネスエンジニア）向け
 
+正典の `AGENTS.md` を変えたら、先頭の `UPDATED` の日付と理由を更新します。各プロジェクトへは `docs/procedures/derived-project-rollout.md` の同期で届けます。
+
 各環境のカスタマイズは`.claude/README.md`、`.codex/README.md`、`.kiro/README.md`を参照してください。
 
 コマンド・エージェント・スキルの動作説明と、テストコマンドの変更方法やパーミッション設定のカスタマイズ方法を記載しています。

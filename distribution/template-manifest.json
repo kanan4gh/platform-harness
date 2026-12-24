@@ -154,12 +154,6 @@
       "new": "ツール層の考え方は [platform-harnessのharness-engineering.md](https://github.com/kanan4gh/platform-harness/blob/main/docs/ideas/harness-engineering.md) のツール層セクションを参照。"
     },
     {
-      "path": "AGENTS.md",
-      "kind": "replace_exact_once",
-      "old": "(換装の構想と経緯は `docs/ideas/harness-swap.md` を参照)",
-      "new": "(換装の構想と経緯は [platform-harnessのharness-swap.md](https://github.com/kanan4gh/platform-harness/blob/main/docs/ideas/harness-swap.md) を参照)"
-    },
-    {
       "path": "CLAUDE.md",
       "kind": "replace_exact_once",
       "old": "(換装の構想と経緯は `docs/ideas/harness-swap.md` を参照)",
