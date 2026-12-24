@@ -44,13 +44,14 @@ _記録なし_
 
 ## フェーズ5: 4段検証（ステップ6）
 
-- [ ] 段1: 静的検証
-  - [ ] `uv run pytest`、`uv run ruff check .`、`uv run basedpyright`、3つの lint
-  - [ ] `uv run pytest scripts/tests`、`uv run pytest distribution/tests`（後者は1回だけ）
-- [ ] 段2: 実挙動検証
-  - [ ] 規則を崩した確認（S-AC2）と、参照の検索（S-AC1）、設定の差分（S-AC3）
-  - [ ] 配布物のコピーでの確認（S-AC4）と、対象を1つずつ外した実測（S-AC12）
-  - [ ] 使い捨ての派生への同期（S-AC5）と、文字数・件数・時間の計測（S-AC9）
+- [x] 段1: 静的検証
+  - [x] `uv run pytest`、`uv run ruff check .`、`uv run basedpyright`、3つの lint
+  - [x] `uv run pytest scripts/tests`、`uv run pytest distribution/tests`（後者は1回だけ）
+- [x] 段2: 実挙動検証
+  - [x] 規則を崩した確認（S-AC2）と、参照の検索（S-AC1）、設定の差分（S-AC3）
+  - [x] 配布物のコピーでの確認（S-AC4）と、対象を1つずつ外した実測（S-AC12）
+  - [x] 使い捨ての派生への同期（S-AC5）と、文字数・件数・時間の計測（S-AC9）
+  - 未確認: なし。`/hooks` の表示と、編集時にフックのエラーが出ないことは、G3 で人が確認する
 - [ ] 段3: コードレビューと指摘対応
 - [ ] 段4: スペック準拠検証・文書レビューと指摘対応
 
