@@ -21,7 +21,7 @@ _記録なし_
 - [x] B: `docs/procedures/product-tooling.md` を作る（決定2）
   - [x] `add-feature.md` の案内とステップ4の1、`distribution/template-manifest.json`
   - [x] `.claude/README.md`、`derived-customization.md` の参照先
-- [ ] D: 契約テストの基準を縮める（決定4）
+- [x] D: 契約テストの基準を縮める（決定4）
 - [ ] E: 「規律の担保」を縮める（決定5）
   - [ ] `steering.md`、`template-distribution.md`
   - [ ] `scripts/steering_lint.py`、`scripts/local_quality_gate.py` の docstring
