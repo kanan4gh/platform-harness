@@ -86,14 +86,8 @@
     "scripts/local_quality_gate.py",
     "scripts/steering_lint.py",
     "scripts/steering_state.py",
-    "scripts/tests/README.md",
-    "scripts/tests/test_harness_checksum_lint.py",
-    "scripts/tests/test_local_quality_gate.py",
-    "scripts/tests/test_steering_lint.py",
-    "scripts/tests/test_steering_state.py",
     "tests/adapters/test_stop_hook_absence.py",
     "tests/automation/test_workflow_structure.py",
-    "tests/lint/test_tool_contracts.py",
     "tests/lint/test_tool_output_ignored.py",
     "tests/lint/test_type_check_scope.py",
     "tests/lint/test_worktree_scan_exclusion.py",
@@ -137,6 +131,7 @@
     "scripts/sync_derived_project.py",
     "scripts/tests/test_template_distribution.py",
     "tests/distribution/test_template_manifest.py",
+    "tests/lint/test_tool_contracts.py",
     "tests/procedures/test_approval_gates.py",
     "tests/procedures/test_derived_customization.py",
     "tests/procedures/test_tech_stack_neutrality.py"
@@ -144,7 +139,8 @@
   "forbidden_prefixes": [
     ".steering/20",
     ".steering/distill-",
-    "docs/ideas/"
+    "docs/ideas/",
+    "scripts/tests/"
   ],
   "transformations": [
     {
@@ -152,6 +148,12 @@
       "kind": "replace_exact_once",
       "old": "ツール層の考え方は `docs/ideas/harness-engineering.md` のツール層セクションを参照。",
       "new": "ツール層の考え方は [platform-harnessのharness-engineering.md](https://github.com/kanan4gh/platform-harness/blob/main/docs/ideas/harness-engineering.md) のツール層セクションを参照。"
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "replace_exact_once",
+      "old": "道具(`scripts/`)の単体テストは、上の `uv run pytest` に含まれない。道具を変えたときなどに動かす。条件とコマンドは `scripts/tests/README.md` にある。\n\n",
+      "new": ""
     },
     {
       "path": "CLAUDE.md",

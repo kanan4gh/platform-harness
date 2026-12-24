@@ -10,7 +10,7 @@
 - `.platform-harness-source.json`を配布commitへ含め、source tag/commitとpublisher revisionを追跡できるようにする。
 - `platform-harness-template`の内容は生成物だけで構成し、同repository上で直接ファイルを設計・修正しない。修正は正典へ戻し、新しいreleaseから再生成する。
 
-道具と同期のテストは、毎回のローカル品質ゲートに含まれない。正典のリリース前などに、`scripts/tests/README.md` の条件に従って動かす。
+道具と同期のテストは、毎回のローカル品質ゲートにも配布物にも含まれない。リリース前などに、正典で`scripts/tests/README.md`の条件に従って動かす。
 
 ## 実行禁止境界
 
@@ -71,7 +71,6 @@ python3 "${PUBLISHER_CHECKOUT}/scripts/build_template_distribution.py" \
    - `git init -b main`で初期化し、初回コミット前の状態で検証する。比較基準は`scripts/steering_lint.py`の`changed_completion_targets`の説明にある。
    - `.steering/example/`の3ファイルを`.steering/<fixture名>/`へコピーする。fixture名は`YYYYMMDD-distribution-check`のような日付付きの名前にする。コピー先の記入例を検証内容に合わせ、tasklistの未完了項目と振り返りを埋める。
    - `python3 scripts/steering_state.py --steering <fixture名> finish --harness <使用ハーネス>`で完了させ、`uv run python3 scripts/local_quality_gate.py --steering <fixture名>`が成功することを確かめる。
-   - 道具の単体テストはゲートに含まれないため、`uv run pytest scripts/tests` も成功することを確かめる。
 6. 同じ検証コピーへ新しい日付付きsteeringを追加し、通常の`git add -A`でindexへ入ることを確認する。
 
 検証用fixtureは配布物へ戻さず、検証コピーごと破棄する。生成物そのものへ手修正を加えない。ローカル検証では生成物のディレクトリを作業場所にせず、項目5・6の操作は使い捨ての検証コピーで行う。
