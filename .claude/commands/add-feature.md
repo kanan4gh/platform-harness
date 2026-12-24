@@ -15,7 +15,7 @@ description: 新機能を既存パターンに従って実装する。計画は�
 
 - ステップ3は `Agent` でビルトインの `Explore`（`model: sonnet`）を起動する。検索幅 medium で依頼し、共通手順が定める結論と参照パスを受け取る。使えなければ `Grep` で直接調査する。
 - ステップ4は `Agent` でビルトインの `Plan` を起動し、Explore の結論と共通手順ステップ4の計画の指示を渡す。使えなければ直接立案する。Plan の出力を使い `Skill('steering')` のモード1でステアリングを作る。
-- 「ハーネスの設定を変える機能」に当たるかは、`.claude/settings.json` の権限・フック登録・MCP 有効化と `mcp__` ツール許可、`.claude/hooks/` の実装、`.claude/{skills,agents,commands}/` の `allowed-tools`・`tools` で照合する。人の確認は `claude --permission-mode manual` で開き直す。
+- 「ハーネスの設定を変える機能」に当たるかは、`.claude/settings.json` の権限・フック登録・MCP 有効化と `mcp__` ツール許可、`.claude/hooks/` の実装、`.claude/{skills,agents,commands}/` の frontmatter の権限・フック・MCP の指定（`allowed-tools`、`tools`、`permissionMode` 等）で照合する。人の確認は `claude --permission-mode manual` で開き直す。
 
 ## ステップ4.5: 計画の承認
 

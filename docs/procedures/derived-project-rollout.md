@@ -275,7 +275,7 @@ G3の手順書と記録のひな形は同期 CLI が消す。変えていた場�
 - bootstrap executor: ...
 - authority handoff: commit SHA / 新しい実行ハーネス
 - ローカル品質ゲート: [日時、結果]
-- 設定の人の確認: [ハーネス、見た設定、権限モード、結果。対象がなければ「配布物と同一」]
+- 設定の人の確認: [ハーネス、見た設定、権限モード、結果。対象がなければ「対象なし」]
 - GitHub Actions自動run: 0件
 - 有料LLM headless mode: 0件
 - PR / release: URL
