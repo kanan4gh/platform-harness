@@ -179,6 +179,10 @@ def _check_external_filters(root: Path, env: dict[str, str]) -> None:
 
 
 def _worktree_tree(root: Path, env: dict[str, str]) -> str:
+    """Return the tree SHA that `git add -A` would record, or the reason it is unavailable.
+
+    The value only identifies the checked content. It does not affect the gate result.
+    """
     try:
         paths = _git(
             root, env, "rev-parse", "--path-format=absolute", "--show-toplevel",

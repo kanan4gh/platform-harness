@@ -22,9 +22,9 @@ _記録なし_
   - [x] `add-feature.md` の案内とステップ4の1、`distribution/template-manifest.json`
   - [x] `.claude/README.md`、`derived-customization.md` の参照先
 - [x] D: 契約テストの基準を縮める（決定4）
-- [ ] E: 「規律の担保」を縮める（決定5）
-  - [ ] `steering.md`、`template-distribution.md`
-  - [ ] `scripts/steering_lint.py`、`scripts/local_quality_gate.py` の docstring
+- [x] E: 「規律の担保」を縮める（決定5）
+  - [x] `steering.md`、`template-distribution.md`
+  - [x] `scripts/steering_lint.py`、`scripts/local_quality_gate.py` の docstring
 - [ ] F: `AGENTS.md` の「補足」を外す（決定6）
   - [ ] `AGENTS.md`、`docs/harness-guide.md`
   - [ ] `distribution/template-manifest.json` の変換、`derived-project-rollout.md` の見出しの記述

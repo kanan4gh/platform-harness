@@ -68,7 +68,7 @@ python3 "${PUBLISHER_CHECKOUT}/scripts/build_template_distribution.py" \
 4. 同じ入力から別の空directoryへ再生成し、path、内容、実行bitが一致する。生成物のうち実行bit（mode 100755）のファイルの件数を記録し、0件ならそう書く（0件の間は、実行bitの照合に照らす対象がない）。初回公開の項目4と継続更新の項目5の実行bitの照合は、GitHub上のtreeでも同じ件数になることを確かめる。
 5. 使い捨ての検証コピーでローカル品質ゲートを実行する。
    - `cp -Rp "${DISTRIBUTION_OUTPUT}" "${PUBLISH_ROOT}/distribution-check"`で、まだ存在しない別ディレクトリへ生成物をコピーする。以降は検証コピーのルートで実行する。
-   - `git init -b main`で初期化し、初回コミット前の状態で検証する。比較基準は[steering手順の「規律の担保」](steering.md#規律の担保)を参照する。
+   - `git init -b main`で初期化し、初回コミット前の状態で検証する。比較基準は`scripts/steering_lint.py`の`changed_completion_targets`の説明にある。
    - `.steering/example/`の3ファイルを`.steering/<fixture名>/`へコピーする。fixture名は`YYYYMMDD-distribution-check`のような日付付きの名前にする。コピー先の記入例を検証内容に合わせ、tasklistの未完了項目と振り返りを埋める。
    - `python3 scripts/steering_state.py --steering <fixture名> finish --harness <使用ハーネス>`で完了させ、`uv run python3 scripts/local_quality_gate.py --steering <fixture名>`が成功することを確かめる。
    - 道具の単体テストはゲートに含まれないため、`uv run pytest scripts/tests` も成功することを確かめる。
