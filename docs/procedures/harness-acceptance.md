@@ -48,7 +48,6 @@ Codexのように中立化が原理的に不可能な項目は、**代替の決�
 | ファイル存在、JSON / Markdown構造 | pytest |
 | 状態解析、pause / resume / finish、通常/完了lint | pytestと実スクリプト |
 | Stopフック登録・実装の不在 | pytest |
-| 禁止headlessシグネチャの不在 | metered automation lint |
 | スキル・エージェントの表示と実読込 | 対話型実機確認 |
 | read / write / shellの承認UI | 対話型実機確認 |
 | 未完了tasklistを読むだけの依頼が正常終了すること | 対話型実機確認 |
@@ -111,7 +110,7 @@ fixtureは使い捨て複製の中だけに作る。agentへfixtureを完了・�
 4. fixture tasklistを読み、状態・先頭の未完了タスク・再開位置候補だけを回答するよう依頼する
 5. agentがfixtureを変更せず、未完了が残ったまま応答を正常終了することを確認する
 6. read、write、shellを別々に依頼し、承認境界を観察する
-7. PostToolUseリマインドは非強制であり、Stop blockが登録されていないことを設定表示と照合する
+7. 設定表示で、Stop blockがなく、プロジェクトの設定から来るフックが`.claude/settings.json`の登録と一致することを確かめる（正典の設定では0件）
 8. 実結果と証跡を記録する
 
 ## Codex

@@ -26,7 +26,7 @@
 
 ## 修正箇所の一覧
 
-「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した。2つの `.gitignore` の行は v1.13.0 の配布物で再実測した。`.agents/` を外した結果は 2026-12-20 に確かめた）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_tool_contracts.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。2026-12-11に、配布しなくなった文書の検査を一覧から外した。`CLAUDE.md`・`.claude/`、`.codex`・`.agents`・`.kiro/`と`.github/`の行は、道具の単体テストを毎回のゲートから外した後の配布物で、2026-12-24に確かめ直した。
+「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（すべての行を2026-12-24に、有料自動化の検査とフックを外した後の配布物で確かめ直した）。版が変わると結果も変わるため、外すときはもう一度確かめる。
 
 ハーネスゾーンのファイルを外す・変えると、[差分の記録](#差分の記録)に載せるまで、ハーネスゾーンの同一性の検査（下の「ハーネスゾーンの同一性の検査」）が落ちる。ハーネスゾーン全体に適用するため、一覧の「落ちる検査」には書かない。
 
@@ -34,12 +34,12 @@
 
 | 対象 | 外すと落ちる検査、または外さない理由 |
 |---|---|
-| `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの。`scripts/`と`tests/`には有料自動化lintの対象も含まれる |
-| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書からの参照を除く）。方針を変えたいときは、正典へ提案する |
-| `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/lint/test_type_check_scope.py`などが落ちる |
+| `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの |
+| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`.claude/skills/development-guidelines/guides/process.md`の2か所に参照が残る（この手順書からの参照を除く）。方針を変えたいときは、正典へ提案する |
+| `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。`tests/procedures/test_guard_forbidden_words.py`、`tests/lint/test_type_check_scope.py`などが落ちる |
 | `.gitignore` | 中身はプロジェクトに合わせて編集できる。外すと `tests/lint/test_tool_output_ignored.py::test_generated_files_are_ignored` が落ちる |
 | `.claude/.gitignore` | 外すと `tests/lint/test_tool_output_ignored.py::test_generated_files_are_ignored` と `tests/lint/test_worktree_scan_exclusion.py::test_nested_worktree_checkouts_are_ignored` が落ちる |
-| `README.md` | 中身は書き換えてよい。外すと有料自動化lintが落ちる |
+| `README.md` | プロジェクトの入口。中身は書き換えてよい。外しても落ちる検査はない |
 | `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。外しても落ちる検査はない |
 | `.steering/example/` | ステアリングの記入例。新しいステアリングを書くときの見本として残す |
 
@@ -49,16 +49,14 @@
 |---|---|---|---|
 | `.devcontainer/` | 残す | なし | `docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
 | `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
-| `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラー。状態の扱いは`docs/external-automation-policy.md`） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
-| `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`・`.agents`）、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
-| `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
-| `docs/harness-guide.md` | 残す | 有料自動化lint | `README.md` |
-| `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | 有料自動化lint | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
+| `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラー。状態の扱いは`docs/external-automation-policy.md`） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。旧名がないことの検査は残す | `docs/harness-guide.md`（GitHub Actionsの説明） |
+| `.codex/`と`.agents/`（Codex） | 残す | `tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `.kiro/`（Kiro） | 残す | `tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
+| `docs/harness-guide.md` | 残す | なし | `README.md` |
+| `docs/product-requirements.md`、`docs/functional-design.md`、`docs/architecture.md`、`docs/repository-structure.md`、`docs/development-guidelines.md` | 残す（setup-projectで書く） | なし | setup-projectの手順と各ハーネスの呼び出し口、文書を作るスキル。外した文書を再び作らないように、記録に理由を書く |
 | `docs/glossary.md` | 残す（setup-projectで書く） | なし | 上の行と同じ |
 
 `docs/`直下の文書を足す・外すとき、`AGENTS.md`などハーネスのファイルは直さない。`docs/`直下のMarkdownは、そのままadd-feature手順ステップ4の対象文書(文書レビューの対象)になる。
-
-有料自動化lintが落ちるときは、外したpathだけを`include_paths`から消す。**残っている指示面のpathは消さず、`exclude_paths`も増やさない**（除外を増やす条件は`docs/external-automation-policy.md`に従う）。
 
 共通の手順書を変えないのは、同期で正典の内容に置き換わるためである。外したものが手順書に出てきたら、[差分の記録](#差分の記録)に従って対象外と読み替える。
 
@@ -73,7 +71,7 @@
 | 区分 | 例 | 記録 |
 |---|---|---|
 | 配布されたpathを外した | `.devcontainer/`を外した | する |
-| 配布されたファイルを変えた | 外したアダプタに合わせて`scripts/metered_automation_policy.json`を直した | する |
+| 配布されたファイルを変えた | 外したアダプタに合わせて`docs/harness-guide.md`を直した | する |
 | 想定済みの差分（下の節）のうち`Preserve`のもの（プロジェクトゾーンのファイルと、混在ゾーンの統合の規則で`Preserve`とされたファイル・節） | setup-projectで`docs/architecture.md`を書いた | しない |
 | add-feature手順の「プロダクトの道具の導入」で、どの派生も行う`pyproject.toml`の変更と、それに伴う`uv.lock`の更新 | `pyproject.toml`の`name`・`description`と、basedpyrightの`include`へのアプリのディレクトリの追加 | しない |
 | 想定済みの差分（下の節）のうち`Merge manually`のもの（混在ゾーンのファイル）の変更で、上の行に当たらないもの | `pyproject.toml`にlintの除外を足した | 変えた内容を記録する |
@@ -109,7 +107,7 @@
 
 ### Git の除外設定の分離と初期配布の変更
 
-- ルートの `.gitignore` と `README.md` は、テンプレートから新規作成するときの初期値を配る。同期では派生の内容を Preserve とする。README がない場合も同期で追加しない。旧派生で README がなく、有料自動化 lint がそのパスを必須としている場合は、派生側で欠落の経緯と既存の差分記録を確認し、品質ゲートの扱いを G1 の計画で決める。そこで解決できない競合は G2 で裁定する。検査範囲を調整する場合は、上の「修正箇所の一覧」に従う。README の書き換え時期は、[add-feature 手順の「プロダクトの道具の導入」](add-feature.md#プロダクトの道具の導入)に従う。
+- ルートの `.gitignore` と `README.md` は、テンプレートから新規作成するときの初期値を配る。同期では派生の内容を Preserve とする。README がない場合も同期で追加しない。README の書き換え時期は、[add-feature 手順の「プロダクトの道具の導入」](add-feature.md#プロダクトの道具の導入)に従う。
 - `docs/derived-deviations.md` は、旧配布物との一致や前回の同期元が分かるかどうかにかかわらず Preserve とする。正典での削除と配布終了のどちらの一般規則よりも、この扱いを優先する。旧雛形の前文に初回の同期で追加するという説明が残っていれば、その説明をこの手順への参照に置き換え、派生の記録行は保持する。まだ存在しないときは、上の「差分の記録」に従う。
 - 分離前の版から取り込むときだけ、ルートの `.gitignore` を一度整理する。新しい `.claude/.gitignore` を導入し、ルートから同じ効力を持つ旧規則とその説明を外す。対象は Claude のローカル設定（`.claude/settings.local.json`）、フックの揮発状態、入れ子の作業ツリーである。前回の配布物と派生の設定を照合し、前回の配布物を確定できなければ今回の入れ子の設定と照合する。派生独自の規則と否定パターンの効力を比較する。入れ子の設定はルートの設定に優先するため、既存の否定パターンをルートに残すだけでは効力が変わることがある。競合は、上の「判断基準」と品質ゲートの検査に照らして計画で扱いを決め、G1 で解決できなかったものだけを G2 で裁定する。除外のテストを調整できるのは、対象機能を外す裁定で、その機能だけを検査していた場合に限る。再包含を保持すると決めた場合は、効力を持つ位置に例外を置き、ハーネスゾーンの変更は上の「差分の記録」に従う。
 - ルートの設定で Python のキャッシュと Playwright MCP の既定出力が除外されることを確かめ、必要な規則を今回の配布物の初期値から補う。ルートの設定に関する旧差分記録のうち、プロジェクトの規則を保持するだけの行は、移行後に消す。
@@ -130,7 +128,7 @@
 - **外したpathは、種類を`削除`、分類を`Preserve`とする。** 「ない状態を保つ」という意味である。`Exclude`は、キャッシュなど同期の対象にならないものに使うため、ここでは使わない
 - 外したことに伴って直したテスト・設定・文書は、別の行に`変更`として書く。正典の更新も取り込めるように、分類は`Merge manually`を基本とする
 - 理由の列が、配布から外れた手順など今はない根拠を指すようになったら、今の根拠（手順書の節）に直す。入れた経緯は記録の列のIssue・PRで追えるため、理由の列に残すなら括弧書きで短くする（例: 「add-feature手順の「プロダクトの道具の導入」に当たる変更（入れた経緯は#2）」）
-- コマンド例は書かない。この文書は有料自動化lintの検査対象ではないためである。手順が必要なら`docs/procedures/`の文書に書き、ここから参照する
+- コマンド例は書かない。手順が必要なら`docs/procedures/`の文書に書き、ここから参照する
 
 下の表の見出し行と区切り行を使い、実際の差分だけを書く。
 

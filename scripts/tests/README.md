@@ -4,7 +4,7 @@
 
 | 動かすとき | コマンド |
 |---|---|
-| 道具（`scripts/`、`.claude/hooks/`、`scripts/metered_automation_policy.json`、`distribution/template-manifest.json`）か、このディレクトリのテストを変えた | `uv run pytest scripts/tests` |
+| 道具（`scripts/`、`distribution/template-manifest.json`）か、このディレクトリのテストを変えた | `uv run pytest scripts/tests` |
 | `pyproject.toml` の pytest の設定を変えた | `uv run pytest scripts/tests` |
 | 派生で、正典の新しい版を同期した、または Python の版を変えた | `uv run pytest scripts/tests` |
 | 正典だけ: 同期の道具（`scripts/sync_derived_project.py`）、それが読む `scripts/build_template_distribution.py`・`scripts/harness_checksum_lint.py`・`distribution/template-manifest.json`、または同期のテストを変えた | 上に加えて `uv run pytest distribution/tests`（数分かかる） |

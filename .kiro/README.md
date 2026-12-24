@@ -92,7 +92,6 @@ Kiro IDE / CLIともStopフックを使いません。未完了の`active`作業
 
 ## 既知の差分
 
-- Claude CodeのPostToolUse tasklistリマインド相当はありません。tasklist.mdを完了直後に更新してください
 - Kiro本体のインストールとアカウント認証はテンプレートの配布対象外です
 - setup-project用の6つの詳細ガイドは、中立配置へ移すまで暫定的に`.claude/skills/`を参照します
 

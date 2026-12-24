@@ -17,7 +17,6 @@ CUSTOMIZATION = ROOT / "docs" / "procedures" / "derived-customization.md"
 ROLLOUT = ROOT / "docs" / "procedures" / "derived-project-rollout.md"
 AGENTS = ROOT / "AGENTS.md"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
-POLICY = ROOT / "scripts" / "metered_automation_policy.json"
 
 TABLE_PATH = re.compile(
     r"`((?:\.(?:agents|claude|codex|devcontainer|github|kiro|steering)/|docs/|scripts/|tests/)"
@@ -47,18 +46,6 @@ def include_paths() -> list[str]:
 def removal_tables() -> str:
     text = CUSTOMIZATION.read_text(encoding="utf-8")
     return section(text, "\n## 修正箇所の一覧\n", "\n## 差分の記録\n")
-
-
-def test_every_metered_lint_path_is_covered_by_the_removal_tables() -> None:
-    # policy の include_paths は、外すと lint が異常終了する。一覧から漏れると気づけない
-    paths = json.loads(POLICY.read_text(encoding="utf-8"))["include_paths"]
-    listed = {path.rstrip("/") for path in TABLE_PATH.findall(removal_tables())}
-    missing = [
-        path
-        for path in paths
-        if path not in listed and not any(item.startswith(f"{path}/") for item in listed)
-    ]
-    assert missing == []
 
 
 def test_paths_in_the_removal_tables_exist() -> None:

@@ -73,7 +73,7 @@ steering 手順の実体は `docs/procedures/steering.md`(テンプレートは 
 
 #### 品質ゲートと実機受け入れ
 
-- **必須の正**: `uv run python3 scripts/local_quality_gate.py`で、テスト・lint・型検査・steering規律・外部有料自動化の再混入と、派生ではハーネスのファイルが取り込んだリリースと同一であること(`docs/procedures/derived-customization.md` の「ハーネスゾーンの同一性の検査」)をローカル検証する(外部自動化の方針と検査範囲の正は `docs/external-automation-policy.md`)
+- **必須の正**: `uv run python3 scripts/local_quality_gate.py`で、テスト・lint・型検査・steering規律と、派生ではハーネスのファイルが取り込んだリリースと同一であること(`docs/procedures/derived-customization.md` の「ハーネスゾーンの同一性の検査」)をローカル検証する(外部自動化の方針の正は `docs/external-automation-policy.md`)
 - **作業状態**: tasklist.mdの`active / paused / complete`をsteering手順で遷移する。通常の応答終了は状態変更ではなく、意図的な中断だけを`paused`と中断記録で表す
 - **通常/完了lint**: 作業中は通常lintが正当な未完了を許容し、PR前のローカル品質ゲートは明示対象だけ`complete`を要求する
 - **GitHub Actions**: 自動起動しない任意の手動ミラーであり、成功をPR完了の必須証拠にしない
@@ -178,7 +178,7 @@ SDDプロセスの各手順(steering / distill / add-feature / review-docs / val
 
 ## ハーネスの道具（固定）
 
-ハーネス自身(`scripts/`・`tests/`・各アダプタのフック)を動かす道具である。プロダクトの技術スタックにかかわらず残し、書き換えない。プロダクトが Python 以外でも、`pyproject.toml` の dev 依存・`uv.lock`・`scripts/` を削除しない。
+ハーネス自身(`scripts/`・`tests/`)を動かす道具である。プロダクトの技術スタックにかかわらず残し、書き換えない。プロダクトが Python 以外でも、`pyproject.toml` の dev 依存・`uv.lock`・`scripts/` を削除しない。
 
 - Python 3.12
 - パッケージマネージャー: uv
@@ -195,18 +195,17 @@ uv run pytest        # テスト実行
 uv run ruff check .  # リント
 uv run basedpyright  # 型チェック
 python3 scripts/steering_lint.py  # ステアリング規律lint
-python3 scripts/metered_automation_lint.py  # 外部有料自動化lint
 python3 scripts/harness_checksum_lint.py  # ハーネスのファイルの同一性(派生。正典ではスキップ)
 uv run python3 scripts/local_quality_gate.py  # 必須の単一ローカル品質ゲート
 ```
 
-道具(`scripts/`・`.claude/hooks/` 等)の単体テストは、上の `uv run pytest` に含まれない。道具を変えたときなどに動かす。条件とコマンドは `scripts/tests/README.md` にある。
+道具(`scripts/`)の単体テストは、上の `uv run pytest` に含まれない。道具を変えたときなどに動かす。条件とコマンドは `scripts/tests/README.md` にある。
 
 ## アプリのテストの置き場
 
 `tests/` 直下の `adapters/`・`automation/`・`lint/`・`procedures/` は、ハーネスのテストが使う。同期で正典の内容に置き換わるため、アプリのテストを混ぜない。
 
-**Python のアプリのテストは `tests/app/` に置く。** 種類で分けるときは、その下に作る(例: `tests/app/unit/`、`tests/app/integration/`)。品質ゲートの pytest・ruff・basedpyright と、外部有料自動化 lint の対象になる。
+**Python のアプリのテストは `tests/app/` に置く。** 種類で分けるときは、その下に作る(例: `tests/app/unit/`、`tests/app/integration/`)。品質ゲートの pytest・ruff・basedpyright の対象になる。
 
 - **`conftest.py` は `tests/app/` 以下に置く**。`tests/` 直下に置くと、fixture や hook がハーネスのテストにも効く
 - **`tests/app/` 以下に `__init__.py` を置かない**。置くと、テストが `app` パッケージとして import され、プロダクトの `app` パッケージと衝突することがある
@@ -248,7 +247,7 @@ AGENTS.mdはSDDプロセスの正典であり、汎用層と「ハーネスの�
 - **併用規約**:
   - 使用ハーネスは tasklist.md の作業状態に記録する。作業の途中でハーネスを切り替えるときは、`pause` と `resume` を経て作業履歴に残す(蒸留時にハーネス差を分析するため)
   - 成果物(`.steering/` のステアリングファイル(3ファイル)・tasklist更新形式)は手順書とテンプレートが固定しており、どのハーネスでも同一ステアリングを継続できる
-  - 編集中のtasklistリマインドはClaude Codeのみ。他ハーネスではリアルタイム更新を自律的に徹底する。中断・再開・完了は全ハーネスで同じ状態遷移スクリプトを使い、ローカル品質ゲートを共通の最終ゲートとする
+  - tasklistの更新を促す機構はない。どのハーネスでもリアルタイム更新を自律的に徹底する。中断・再開・完了は全ハーネスで同じ状態遷移スクリプトを使い、ローカル品質ゲートを共通の最終ゲートとする
 
 ### 本書を更新したとき（スペック駆動開発の原則を改善した等）
 

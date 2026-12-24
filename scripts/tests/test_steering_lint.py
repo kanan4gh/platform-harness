@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import os
 import subprocess
@@ -920,3 +921,19 @@ def test_cli_latest_completion_check_catches_same_day_active(tmp_path: Path) -> 
     result = run_cli(tmp_path, "--require-complete")
     assert result.returncode == 1
     assert "[G1] .steering/20261206-task-mvp/" in result.stdout
+
+
+def has_future_annotations(tree: ast.Module) -> bool:
+    return any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "__future__"
+        and any(alias.name == "annotations" for alias in node.names)
+        for node in tree.body
+    )
+
+
+def test_steering_lint_is_loadable_on_python39() -> None:
+    # 手順書が python3 で直接動かすため、Python 3.9で解析できなければならない。
+    # feature_version は注釈の `X | None` を検出しないため、future import も要求する
+    tree = ast.parse(LINT_PATH.read_text(encoding="utf-8"), feature_version=(3, 9))
+    assert has_future_annotations(tree)

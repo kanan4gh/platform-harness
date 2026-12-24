@@ -425,7 +425,7 @@ def test_worktree_tree_unavailable_outside_git(
     assert logged_tree(output.out, "starting worktree tree").startswith("unavailable")
     if exit_code == 0:
         assert logged_tree(output.out).startswith("unavailable")
-        assert "[6/6] harness checksum lint: passed" in output.out
+        assert "[5/5] harness checksum lint: passed" in output.out
     else:
         assert "pytest failed (exit 7)" in output.err
         assert "checked worktree tree" not in output.out
