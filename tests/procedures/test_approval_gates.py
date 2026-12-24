@@ -62,7 +62,6 @@ G3_ORDER = ("候補ゲート", "候補コミット", "G3実施", "結果記録",
     ("path", "heading", "names"),
     [
         (ADD_FEATURE, "### ステップ8-A", ("最終ゲート",)),
-        (ADD_FEATURE, "### ステップ8-B", G3_ORDER),
         (ACCEPTANCE, "## add-feature ステップ8-Bとの接続", G3_ORDER),
     ],
 )
