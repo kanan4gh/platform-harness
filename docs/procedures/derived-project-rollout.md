@@ -9,7 +9,7 @@
 - 対象リポジトリ内に独立Issue・steering・feature branchを作り、実行・承認・履歴を対象remoteへ閉じ込める。
 - dirtyな既存checkoutを清掃・stash・上書きして移行を始めない。最新baseからclean worktreeまたはclean cloneを用意する。
 - プロダクトの情報と技術スタック（永続的ドキュメント）、ハーネス固有差分を正典コピーで暗黙に上書きしない。platform-harnessのdevcontainer（中立な既定）を使う場合も派生固有の設定を統合する。
-- 展開や実機受け入れで、GitHub Actions の自動runと従量課金型headless modeを使わない。同期 CLI はローカルの配布物を比較する。
+- 展開や人の確認で、GitHub Actions の自動runと従量課金型headless modeを使わない。同期 CLI はローカルの配布物を比較する。
 
 ## 実行主体と権限
 
@@ -40,10 +40,11 @@
 | G0 対象選択・阻害要因裁定 | 対象remoteを指定し、競合PR等をマージ・破棄・新移行へ引継ぎのいずれにするか裁定 | 候補・状態・競合範囲・再preflight結果 |
 | G1 計画承認 | 対象側requirements / design / tasklistを承認 | 差分調査、manifest、検証計画、bootstrap executor |
 | G2 競合裁定 | 既存固有設定を保持・置換・統合のどれにするか | ファイル単位の比較と選択肢 |
-| G3 対話型受入 | Claude / Codex / KiroのUI・権限・終了非ブロック・状態/lint経路を人が操作 | 無課金の実機手順と記録テンプレート |
-| G4 マージ | PRをレビューしてマージ | ローカル品質ゲート、差分、受入証跡 |
+| G4 マージ | PRをレビューしてマージ | ローカル品質ゲート、差分、人の確認が必要な項目 |
 
 G2はG1で裁定できなかった実競合がある場合だけ停止する。競合がなければ、G1で承認されたtasklist完了まで自動継続する。
+
+G3 は正典の対話型受け入れの名前であり、派生の同期では行わないため欠番とする。
 
 ## フェーズ0: G0対象選択とpreflight
 
@@ -65,7 +66,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 ### Preflight記録
 
-同期用の`requirements.md`を作るときに、「G3受け入れの要否判定」の後へ次の「展開preflight」節を足して記録する。
+同期用の`requirements.md`を作るときに、「概要」の後へ次の「展開preflight」節を足して記録する。
 
 ```markdown
 ## 展開preflight
@@ -87,7 +88,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 
 1. 対象側で同期 Issue と `feature/sync-platform-harness-vX-Y-Z` を作り、clean な作業場所で requirements / design / tasklist を作る。
 2. 対象側の `docs/derived-deviations.md` と**同期元release版**の`docs/procedures/derived-customization.md`の「想定済みの差分」を読む。記録がなければ台帳の `Local caution`、展開完了記録、配布物との差分から候補を集める。
-3. フェーズ3の経路に従って、前回配布物からの派生側の変更と、新旧配布物を比べた正典側の更新を調べる。フェーズ2の同期manifest、版ごとの移行、bootstrap executor、authority handoff、G3 の要否・対象（見送りは `harness-acceptance.md` に従う）を計画に記録する。
+3. フェーズ3の経路に従って、前回配布物からの派生側の変更と、新旧配布物を比べた正典側の更新を調べる。フェーズ2の同期manifest、版ごとの移行、bootstrap executor、authority handoff、設定の人の確認の対象（フェーズ4の4）を計画に記録する。
 4. G1 で人が計画を承認した後、取り込みに進む。
 
 ## フェーズ2: 同期manifestとG2競合裁定
@@ -225,6 +226,10 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 - `.claude/settings.json`を変えていた場合: 統合版を選ぶ。派生の権限の設定とほかのフックは残し、`remind_tasklist_update.py`の登録だけを外す。登録が残ると、編集のたびにエラーになる。
 - `scripts/local_quality_gate.py`を変えていた場合: 統合版を選び、有料自動化の項目を外す。残すと、消えた検査を呼んでゲートが落ちる。
 
+### G3の配布終了への移行
+
+G3の手順書と記録のひな形は同期 CLI が消す。変えていた場合は配布版（削除）を選び、`docs/derived-deviations.md`の行を消す。派生の文書が「G3」「ステップ8-A」「ステップ8-B」を指していれば、「人の確認」かステップ8へ直す。
+
 ### Migrate then sync
 
 `AGENTS.md`を持たない旧世代（旧`CLAUDE.md`を正典とする等）の移行である。`AGENTS.md`を持つ派生の版ごとの移行は、上の小節に従う。
@@ -237,7 +242,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 6. 新しい正典とアダプタをレビューしてauthority handoffを記録する。
 7. handoff後は対象の新`AGENTS.md`とアダプタで残りのtasklistを実行する。
 
-## フェーズ4: 検証とG3対話型受け入れ
+## フェーズ4: 検証
 
 1. 対象固有の既存テスト、lint、型検査を実行する。
 2. 導入したsteering lint、アダプタ構造テスト、ハーネスゾーンの同一性の検査を実行する。毎回のゲートに含まれない道具の単体テストも、`scripts/tests/README.md`に従って動かす。
@@ -245,15 +250,15 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
    - 同一の確かめ方: `.platform-harness-source.json`が今回の配布物と`cmp`で一致することを先に確かめる。そのうえで、ハーネスゾーンは`harness_checksum_lint.py`の成功（記録で除外されたファイルを除く）、ほかのファイルは今回の配布物との`cmp`の一致とする
    - 対象にするもの: 手で直したファイル、裁定で残した・統合したファイル、派生が足したファイル。1つもなければ、段3は「対象なし」と記録する
    - 段4では、同期manifestと実際の変更（削除と実行権限の変更を含む）が一致することを、外したファイルも含めて確かめる
-4. アダプタ・権限・hooks・ハーネス設定(MCPサーバーの有効化・許可を含む)の変更について、G3要否と対象ハーネスがG1で承認された計画と合うことを変更の実物で確かめる。合わない場合は、`harness-acceptance.md`の「実施の見送り」の「承認の後」に従う。要否は`harness-acceptance.md`の「G3の要否の基準」で判定する。実施するG3がある場合は人がIDEまたは対話型CLI受け入れを行うが、実施自体はフェーズ5で状態を`complete`へ遷移し候補ゲートと候補コミットを終えた後に行う。
+4. 設定の人の確認の対象が、変更の実物と合うことを確かめる。3で配布物と同一だと確かめたものは、正典の受け入れで済んでいるため要らない。次のものは、add-feature手順の「ハーネスの設定を変える機能」に従ってPR本文に載せ、G4の前に人が見る。
+   - 統合した、または配布版の変更に対して派生の版を残した設定
+   - 同期元のリリースノートに「G3 未実施」とある、派生で使っているハーネスの設定（配布物と同一でも見る）
 5. GitHub Actions自動runと有料LLM headless mode起動が0件であることを記録する。
-
-1つのハーネスが受け入れ不能でも、別ハーネスの合格で代替しない。能力差、代替した決定論的ゲート、未確認理由を記録する。
 
 ## フェーズ5: PR、G4マージ、台帳更新
 
 1. `docs/derived-deviations.md`へG2の裁定を反映したことを確認する。tasklistへ同期元、manifest、bootstrap executor、authority handoff、検証を記録し、全チェック完了後に状態を`complete`へ遷移する。
-2. 対象に合わせた`local_quality_gate.py`を単一入口とし、`add-feature.md`ステップ8の分岐に従って8-Aまたは8-Bを行う。8-Bは候補ゲート → 候補コミット → G3 → `acceptance-record.md`へ記録 → 最終ゲート → 記録コミット → PRの順で行う。状態遷移・ゲート・記録をtasklistのチェックボックスにしない。
+2. 対象に合わせた`local_quality_gate.py`を単一入口とし、`add-feature.md`ステップ8を行う。状態遷移・ゲートをtasklistのチェックボックスにしない。
 3. G4で人がPRをマージする。フックの登録や実装が変わる同期では、通常 checkout の更新後も、そこで継続中のセッションで更新前のフックのエラーが出ることがある。同期の記録を保存してから通常 checkout を更新し、そこで動いているエージェントのセッションを終了して開き直す。
 4. 必要な対象プロジェクトreleaseを作成する。
 5. platform-harnessの`docs/derived-projects.md`を別の台帳更新PRで更新する。
@@ -270,7 +275,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 - bootstrap executor: ...
 - authority handoff: commit SHA / 新しい実行ハーネス
 - ローカル品質ゲート: [日時、結果]
-- 対話型受け入れ: [ハーネス、結果。不要なら理由。見送ったものは「未実施」]
+- 設定の人の確認: [ハーネス、見た設定、権限モード、結果。対象がなければ「配布物と同一」]
 - GitHub Actions自動run: 0件
 - 有料LLM headless mode: 0件
 - PR / release: URL

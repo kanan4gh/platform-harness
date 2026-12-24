@@ -55,14 +55,16 @@ def test_add_feature_waits_for_the_only_approval_gate() -> None:
     assert re.search(r"push[^。]*(行わない|しない)", section(ADD_FEATURE, "## ステップ5:"))
 
 
-G3_ORDER = ("候補ゲート", "候補コミット", "G3実施", "結果記録", "最終ゲート", "記録コミット")
+G3_ORDER = (
+    "候補ゲート", "候補コミット", "G3実施", "結果記録", "後片付け", "最終ゲート", "記録コミット"
+)
 
 
 @pytest.mark.parametrize(
     ("path", "heading", "names"),
     [
-        (ADD_FEATURE, "### ステップ8-A", ("最終ゲート",)),
-        (ACCEPTANCE, "## add-feature ステップ8-Bとの接続", G3_ORDER),
+        (ADD_FEATURE, "## ステップ8:", ("最終ゲート",)),
+        (ACCEPTANCE, "## add-feature ステップ8との接続", G3_ORDER),
     ],
 )
 def test_final_gate_precedes_push_and_pr(path: Path, heading: str, names: tuple[str, ...]) -> None:

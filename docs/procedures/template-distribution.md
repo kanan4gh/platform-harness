@@ -43,7 +43,7 @@ git -C "${PUBLISHER_CHECKOUT}" checkout --detach "refs/tags/${SOURCE_TAG}"
 
 1. 上で作成した`PUBLISHER_CHECKOUT`が新しいclean cloneで、originが`kanan4gh/platform-harness`であることを確認する。既存のdirty checkoutを清掃・stash・上書きして使わない。
 2. `git -C "${PUBLISHER_CHECKOUT}" rev-parse --verify "refs/tags/${SOURCE_TAG}^{commit}"`の完全なcommit OIDを記録する。
-3. `gh release view "${SOURCE_TAG}" --repo kanan4gh/platform-harness`でGitHub Releaseの存在を確認する。
+3. `gh release view "${SOURCE_TAG}" --repo kanan4gh/platform-harness`でGitHub Releaseの存在を確認する。リリースノートの「G3 未実施」が、[「実施の見送り」](harness-acceptance.md#実施の見送り)の決まりどおり書かれていることも、前の版のリリースノートと、この版に入った作業のrequirements.mdの「G3受け入れの要否判定」に照らして確かめる。
 4. publisher checkoutが記録したrelease tagのdetached HEADに固定され、`git -C "${PUBLISHER_CHECKOUT}" status --porcelain --untracked-files=all`が空であることを確認する。
 5. `gh api repos/kanan4gh/platform-harness-template`と`gh api repos/kanan4gh/platform-harness`で、対象repository・default branch・`is_template`の現在値を記録する。初回で新repositoryがまだ存在しない場合は404だけを想定内とする。
 
@@ -114,7 +114,7 @@ commit本文または公開記録へsource commit OIDも記録する。
 5. 同期後に生成物とのfile set、blob内容、実行bit、metadataの一致を再検証する。
 6. source tag/commitを本文へ記載したcommitを作り、feature branchをpushしてPRを作成する。commitには作業する人の普段のGitの名義を使い、「初回公開」の専用の名義は使わない。PR本文には生成コマンド、ローカル品質ゲート、決定性比較、禁止path 0件を記録する。
 7. 人がPRをレビュー・マージする。マージ後にdefault branchのmetadataとsource releaseの対応、`is_template=true`を再確認する。確認の後、公開記録を残す。
-8. 7の確認が済んだら、[add-feature 手順](add-feature.md)のステップ8-Aの5と同じく、人の承認を得てからリモートの配布ブランチを削除する。
+8. 7の確認が済んだら、[add-feature 手順](add-feature.md)のステップ8の5と同じく、人の承認を得てからリモートの配布ブランチを削除する。
 
 配布repository上の直接修正、未リリースmainからの生成、検査を省略した直接pushを行わない。
 

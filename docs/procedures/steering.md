@@ -43,7 +43,7 @@ tasklistの先頭に固定形式で記録する。
   - 指定した1件と、PR差分に含まれる日付付きステアリングが`complete`であることを要求する。add-featureでは、差分にない場合も対象に含めるため、現在のステアリング名を必ず明示する。省略時の対象は完了検査と同じである
   - PRのbaseが既定(`origin/HEAD`、`origin/main`、ローカルの`main`のうち、この順で最初に見つかるもの)と異なる場合と、既定のbaseが見つからないエラーが出た場合は、`--base [参照]`を指定する
   - ログ末尾の`checked worktree tree`は、ゲート後に内容を変えずにすべてコミットし、`git rev-parse 'HEAD^{tree}'`の出力と照合する。一致すれば、検査した内容とコミットの内容が同じである。一致しない場合や、取得不可・検査中の変更が表示された場合は、コミットの内容を検査した証拠にしない
-  - add-featureの候補ゲートと8-Aの最終ゲートが失敗したら、add-feature手順ステップ8-Aの手順2に従って戻る
+  - add-featureの最終ゲートが失敗したら、add-feature手順ステップ8の手順2に従って戻る
 - 通常検査・完了検査が失敗したら、表示された違反を直してもう一度実行する
 
 Stopフックによる応答終了ブロックは使用しない。アダプタが提供する、tasklist更新を促す非強制の通知は併用してよい。
@@ -68,7 +68,7 @@ Stopフックによる応答終了ブロックは使用しない。アダプタ�
 2. `.steering/[YYYYMMDD]-[task-name]/`を作成する
 3. 関連する永続ドキュメントと既存パターンを読む
 4. `requirements.md / design.md / tasklist.md`をテンプレート(`docs/procedures/templates/`)から作る
-5. requirementsへIssue URL、G3の要否、対象(PRDのIDと版)、範囲の差分、確認方法を、下の「requirements.md の書き方」に従って記録する。designは下の「design.md の書き方」に従って書く
+5. requirementsへIssue URL、対象(PRDのIDと版)、範囲の差分、確認方法を、下の「requirements.md の書き方」に従って記録する。designは下の「design.md の書き方」に従って書く
 6. tasklistの状態を`active`として、タイムゾーン付き日時と使用ハーネスを記録する(使用ハーネスの記録はtasklistの作業状態と作業履歴が正であり、requirementsには書かない)
 7. tasklistを、下の「tasklist.md の書き方」に従ってフェーズへ分ける
 
@@ -76,9 +76,8 @@ Stopフックによる応答終了ブロックは使用しない。アダプタ�
 
 テンプレート(`docs/procedures/templates/requirements.md`)は記入欄だけを持つ。書き方の規則はここに置く。
 
-- **差分形式で書く**: 永続文書(PRD・機能設計など)に書いてあることは書き写さず、IDと場所で参照する。書くのは、ステアリングに固有の情報(G3・確認方法)と、今回の範囲の差分だけである
+- **差分形式で書く**: 永続文書(PRD・機能設計など)に書いてあることは書き写さず、IDと場所で参照する。書くのは、ステアリングに固有の情報(確認方法)と、今回の範囲の差分だけである
 - **概要**: 今回の作業を1〜2文で書く
-- **G3受け入れの要否判定**: 判定はadd-feature手順ステップ4の2に従う(基準の正はharness-acceptance.mdの「G3の要否の基準」)。「不要」なら`不要: 理由`の1行で書く。「要」なら、変えた設定と理由を書く。実施を見送る場合も判定は「要」とし、この節にハーネスごとの見送りを [「実施の見送り」](harness-acceptance.md#実施の見送り) に従って記録する
 - **背景**: なぜ今この作業をするかを書く。永続文書にあるプロダクトの背景は書き写さない
 - **対象**: 要求の出どころ(複数可。例: `docs/product-requirements.md` @ SHA、`docs/product-requirements.md` をこの作業で更新、Issue・依頼書)と、対象のID(例: `F1`(全体)、`F2-AC1`、`NFR-2`。参照する ID がなければ「なし」)を書く
   - **PRDの参照の固定**: SHAは、計画の時点でPRDを最後に変えたコミット(`git log -1 --format=%h -- docs/product-requirements.md`)を書く。後でPRDが変わっても、`git show {SHA}:docs/product-requirements.md`で当時の条文を読める。この作業でPRDを変える場合は「この作業で更新」と書く(マージ後のPRDが正)。IDの形と安定性の規則の正はprd-writingスキルの「PRD の ID」にある
@@ -160,7 +159,7 @@ python3 scripts/steering_state.py --steering 20261218-task-name resume \
 python3 scripts/steering_state.py --steering 20261218-task-name finish --harness Codex
 ```
 
-未完了、振り返り欠落、プレースホルダー残存があれば遷移は失敗し、tasklistを変更しない。最終品質ゲート、コミット、G3受け入れ記録、push、PRは循環を避けるためtasklistのチェックボックスにせず、add-feature手順が実行管理する。
+未完了、振り返り欠落、プレースホルダー残存があれば遷移は失敗し、tasklistを変更しない。最終品質ゲート、コミット、push、PRは循環を避けるためtasklistのチェックボックスにせず、add-feature手順が実行管理する。
 
 ## モード3: 振り返り
 

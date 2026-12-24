@@ -48,7 +48,7 @@
 
 - Stopイベントへは登録しない。応答終了は状態変更や完了判定の契機ではない
 - 派生でフックを足すときは、スクリプト・テスト・`settings.json`の登録をそろえ、フックの不具合で作業を止めない(fail-open)ように書く。`python3`で直接起動するフックは、macOS標準のPython 3.9でも動くように書き、起動して確かめる(構文とimportのエラーはfail-openでは防げない)
-- 初回trust、承認UI、応答の終了非ブロック確認は`docs/procedures/harness-acceptance.md`に従う
+- 権限やフックを変えたら、add-feature 手順ステップ4の「ハーネスの設定を変える機能」に従って人が確かめる
 
 ### settings.local.json について
 

@@ -77,7 +77,7 @@ steering 手順の実体は `docs/procedures/steering.md`(テンプレートは 
 - **作業状態**: tasklist.mdの`active / paused / complete`をsteering手順で遷移する。通常の応答終了は状態変更ではなく、意図的な中断だけを`paused`と中断記録で表す
 - **通常/完了lint**: 作業中は通常lintが正当な未完了を許容し、PR前のローカル品質ゲートは明示対象だけ`complete`を要求する
 - **GitHub Actions**: 自動起動しない任意の手動ミラーであり、成功をPR完了の必須証拠にしない
-- **実機受け入れ**: `docs/procedures/harness-acceptance.md`に従い、利用許可済みのIDEまたは対話型CLIで行う。従量課金型LLM headless modeを標準受け入れに使わない
+- **実機での確認**: LLMの判断やハーネスの画面・権限の確認は、利用許可済みのIDEまたは対話型CLIで行う(いつ何を見るかはadd-feature手順の「人の確認」)。従量課金型LLM headless modeを使わない
 - Stopフックによる応答終了ブロックは使わない。各ハーネスの差にかかわらず、状態遷移スクリプトとローカル品質ゲートを決定論的な共通経路とする
 
 ## ディレクトリ構造
