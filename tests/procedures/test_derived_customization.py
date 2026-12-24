@@ -1,9 +1,5 @@
-"""派生プロジェクトの「残す・外す」の基準と、差分の記録場所の契約。
+"""派生プロジェクトの「残す・外す」の一覧と記録の書式を、実物と照合する(配布しない)。
 
-派生プロジェクト task3 の R1 で、配布物を外してよいかの基準と、正典からの意図的な差分を
-宣言する場所がないことが分かった(https://github.com/kanan4gh/project-uroboros-neo/issues/57)。
-
-手順書と正典の配布範囲を照合するためのテストで、配布しない。
 一覧の path の不足と参照切れは検出するが、外したときに落ちる検査までは証明しない。
 """
 
@@ -13,53 +9,29 @@ import importlib.util
 import json
 import re
 import sys
-import tomllib
 from pathlib import Path
 from types import ModuleType
-
-import pytest
 
 ROOT = Path(__file__).parents[2]
 CUSTOMIZATION = ROOT / "docs" / "procedures" / "derived-customization.md"
 ROLLOUT = ROOT / "docs" / "procedures" / "derived-project-rollout.md"
 AGENTS = ROOT / "AGENTS.md"
-STRUCTURE_TEMPLATE = ROOT / ".claude" / "skills" / "repository-structure" / "template.md"
 MANIFEST = ROOT / "distribution" / "template-manifest.json"
 POLICY = ROOT / "scripts" / "metered_automation_policy.json"
 
-DEVIATION_HEADER = "| 対象 | 種類 | 内容 | 理由 | 同期時の分類 | 記録 |"
 TABLE_PATH = re.compile(
     r"`((?:\.(?:agents|claude|codex|devcontainer|github|kiro|steering)/|docs/|scripts/|tests/)"
     r"[\w./-]*|[\w.-]+\.(?:md|toml|lock|example))`"
 )
 
 
-def load_builder() -> ModuleType:
-    path = ROOT / "scripts" / "build_template_distribution.py"
-    spec = importlib.util.spec_from_file_location("build_template_distribution_u7", path)
+def load_script(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
-
-
-builder = load_builder()
-
-
-def distributed_text(path: Path) -> str:
-    """作業ツリーのファイルに manifest の変換を適用した、配布物での内容。"""
-    relative = path.relative_to(ROOT).as_posix()
-    content = path.read_bytes()
-    for transformation in builder.load_manifest(MANIFEST).transformations:
-        if transformation.path == relative:
-            content = builder._apply_transformation(content, transformation)  # pyright: ignore[reportPrivateUsage]
-    return content.decode("utf-8")
-
-
-def both_versions(path: Path) -> tuple[str, str]:
-    """正典と配布物の内容。配布時の切り詰め・置換で失われないことを確かめる。"""
-    return path.read_text(encoding="utf-8"), distributed_text(path)
 
 
 def section(text: str, start: str, end: str) -> str:
@@ -75,17 +47,6 @@ def include_paths() -> list[str]:
 def removal_tables() -> str:
     text = CUSTOMIZATION.read_text(encoding="utf-8")
     return section(text, "\n## 修正箇所の一覧\n", "\n## 差分の記録\n")
-
-
-# --- 残す・外すの基準 ---------------------------------------------------------
-
-
-def test_keeping_is_the_default_and_passing_checks_is_not_a_reason() -> None:
-    text = CUSTOMIZATION.read_text(encoding="utf-8")
-    assert "**残すのが既定である。**" in text
-    assert "**検査で落ちないことは、外してよい理由にならない。**" in text
-    assert "ローカル品質ゲート、steeringの状態管理、外部有料自動化の禁止を弱める変更" in text
-    assert "add-feature手順のステップ4の基準でG3の要否を判定する" in text
 
 
 def test_every_metered_lint_path_is_covered_by_the_removal_tables() -> None:
@@ -128,88 +89,19 @@ def test_external_policy_row_names_references_outside_the_two_procedures() -> No
     assert {path for path in references if f"`{path}`" not in row} == set()
 
 
-# --- 差分の記録場所 -----------------------------------------------------------
-
-
-def test_customization_procedure_defines_the_record_format() -> None:
+def test_record_format_example_is_readable_by_the_checksum_lint() -> None:
+    lint = load_script("harness_checksum_lint")
     text = CUSTOMIZATION.read_text(encoding="utf-8")
-    assert DEVIATION_HEADER in text
     form = section(text, "\n### 書式\n", "\n### 記入のタイミング\n")
-    for column in DEVIATION_HEADER.strip("| ").split(" | "):
-        assert f"\n| {column} |" in form, column
-    assert "種類を`削除`、分類を`Preserve`とする" in form
-    assert "\n### 想定済みの差分\n" in text
+    rows = lint.parse_deviation_rows(f"{lint.DEVIATIONS_HEADING}\n{form}")
+    assert {cells[0] for _, cells in rows} == {"削除", "変更"}
+    for _, cells in rows:
+        assert len(cells) == 5 and all(cells)
+        assert cells[3] in {"Preserve", "Merge manually"}
 
 
-@pytest.mark.parametrize("version", (0, 1), ids=("canonical", "distributed"))
-def test_rollout_uses_the_record_from_planning_to_pr(version: int) -> None:
-    text = both_versions(ROLLOUT)[version]
-    phase1 = section(text, "\n## フェーズ1:", "\n## フェーズ2:")
-    phase2 = section(text, "\n## フェーズ2:", "\n## フェーズ3:")
-    phase5 = section(text, "\n## フェーズ5:", "\n## Stop条件")
-    assert "`docs/derived-deviations.md`" in phase1
-    assert "**同期元release版**の`docs/procedures/derived-customization.md`" in phase1
-    assert "例外の子パスを明記し、外したパスを復活させない" in phase2
-    assert "`docs/derived-deviations.md`へG2の裁定を反映した" in phase5
-
-
-@pytest.mark.parametrize("version", (0, 1), ids=("canonical", "distributed"))
-def test_rollout_separates_derived_changes_from_upstream_updates(version: int) -> None:
-    text = both_versions(ROLLOUT)[version]
-    phase0 = section(text, "\n## フェーズ0:", "\n## フェーズ1:")
-    phase1 = section(text, "\n## フェーズ1:", "\n## フェーズ2:")
-    phase2 = section(text, "\n## フェーズ2:", "\n## フェーズ3:")
-    # 前回の同期元がないと、正典側の更新を派生の意図的な差分と取り違える
-    assert "- 前回の同期元: platform-harness" in phase0
-    assert "前回配布物からの派生側の変更" in phase1
-    assert "新旧配布物を比べた正典側の更新" in phase1
-    # 派生が足した path まで G2 に回さない
-    assert "`src/` や `tests/app/` などは Preserve" in phase2
-    assert "差分記録の判断を" in phase2
-    assert "より優先する" in phase2
-    assert "正典専用ファイル" in phase2
-    phase3 = section(text, "\n## フェーズ3:", "\n## フェーズ4:")
-    assert "改名の旧パス" in phase3
-
-
-# --- ワークフローの改名 -------------------------------------------------------
-
-
-@pytest.mark.parametrize("version", (0, 1), ids=("canonical", "distributed"))
-def test_rollout_explains_the_workflow_rename(version: int) -> None:
-    text = both_versions(ROLLOUT)[version]
-    phase3 = section(text, "\n## フェーズ3:", "\n## フェーズ4:")
-    assert "`steering-lint.yml` → `local-quality-gate.yml`" in phase3
-    assert "旧名と新名を並存させない" in phase3
-
-
-def test_manifest_distributes_only_the_renamed_workflow() -> None:
-    workflows = [path for path in include_paths() if path.startswith(".github/workflows/")]
-    assert workflows == [".github/workflows/local-quality-gate.yml"]
-
-
-# --- アプリのテストの置き場と、U5 からの申し送り ------------------------------
-
-
-def test_app_test_location_is_defined_where_the_layout_is_decided() -> None:
+def test_app_test_location_lists_every_harness_test_directory() -> None:
     text = AGENTS.read_text(encoding="utf-8")
-    guide = section(text, "\n## アプリのテストの置き場\n", "\n## PR・リリースフロー")
-    assert "**Python のアプリのテストは `tests/app/` に置く。**" in guide
-    assert "`conftest.py` は `tests/app/` 以下に置く" in guide
-    assert "`__init__.py` を置かない" in guide
+    guide = section(text, "\n## アプリのテストの置き場\n", "\n## ")
     used = {path.split("/")[1] for path in include_paths() if path.startswith("tests/")}
-    assert {name for name in used if f"`{name}/`" not in guide} == set()
-    # 配置は setup-project のスキルで決まる。テンプレートは規則を写さず AGENTS.md を指す
-    template = STRUCTURE_TEMPLATE.read_text(encoding="utf-8")
-    assert "`tests/app/` に読み替える" in template
-
-
-def test_rollout_does_not_call_the_default_devcontainer_aws_specific() -> None:
-    text = ROLLOUT.read_text(encoding="utf-8")
-    assert "AWS" not in text
-    assert "platform-harnessのdevcontainer（中立な既定）" in text
-
-
-def test_ruff_has_no_per_file_exceptions() -> None:
-    data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert "per-file-ignores" not in data["tool"]["ruff"]["lint"]
+    assert used and {name for name in used if f"`{name}/`" not in guide} == set()

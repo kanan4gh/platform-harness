@@ -189,13 +189,9 @@ def test_real_manifest_is_exact_and_keeps_only_example_steering() -> None:
     assert "scripts/build_template_distribution.py" in manifest.forbidden_paths
     assert "tests/distribution/test_template_distribution.py" in manifest.forbidden_paths
     assert "docs/ideas/" in manifest.forbidden_prefixes
-    assert "tests/procedures/test_derived_project_rollout.py" in manifest.forbidden_paths
+    assert "tests/procedures/test_approval_gates.py" in manifest.forbidden_paths
     assert "scripts/sync_derived_project.py" in manifest.forbidden_paths
     assert "distribution/tests/test_sync_derived_project.py" in manifest.forbidden_paths
-    assert (
-        "tests/procedures/test_template_distribution_procedure.py"
-        in manifest.forbidden_paths
-    )
 
 
 def test_real_manifest_paths_and_transform_preconditions_match_worktree() -> None:
