@@ -27,17 +27,23 @@ _記録なし_
 
 - [x] 規則の対応表を分岐元の文と照らし、漏れを直す（S-AC2）
 - [x] 前後の文字数を数える（S-AC11）
+  - `docs/procedures/` の合計は 83,603 → 83,114（−489）。毎回読む量は Claude Code が 32,574 → 31,636、Codex が 32,989 → 31,908
 
 ## フェーズ3: 4段検証（ステップ6）
 
-- [ ] 段1: 静的検証
-  - [ ] `uv run pytest`、`uv run ruff check .`、`uv run basedpyright`
-  - [ ] `uv run pytest scripts/tests` と `uv run pytest distribution/tests`（S-AC7）
-- [ ] 段2: 実挙動検証
-  - [ ] リンクと節名の参照を、正典と配布物で調べる（S-AC4）
-  - [ ] 独立した文脈のエージェントに5問を聞く（S-AC5）
-  - [ ] 使い捨ての派生に同期 CLI で取り込む（S-AC6）
-  - [ ] 順序と決まりを崩すと検査が落ちることを見る（S-AC3・S-AC9・S-AC10）
+- [x] 段1: 静的検証
+  - [x] `uv run pytest`、`uv run ruff check .`、`uv run basedpyright`
+  - [x] `uv run pytest scripts/tests` と `uv run pytest distribution/tests`（S-AC7）
+    - 236件・177件・53件が成功。後の2つは分割して同時に動かした
+- [x] 段2: 実挙動検証
+  - [x] リンクと節名の参照を、正典と配布物で調べる（S-AC4）
+    - 新しく切れたものは、正典でも配布物でも0件
+  - [x] 独立した文脈のエージェントに5問を聞く（S-AC5）
+    - 全問正しい答えだった。記録は `/private/tmp/harness-reports/wp-q5/walkthrough.md`
+  - [x] 使い捨ての派生に同期 CLI で取り込む（S-AC6）
+    - 未変更の派生は裁定0。結果は配布物と一致し、ゲートは終了コード0
+  - [x] 順序と決まりを崩すと検査が落ちることを見る（S-AC3・S-AC9・S-AC10）
+    - 6通りに崩し、すべて検査が落ちた
 - [ ] 段3: コードレビューと指摘対応
 - [ ] 段4: スペック準拠検証と指摘対応
 
