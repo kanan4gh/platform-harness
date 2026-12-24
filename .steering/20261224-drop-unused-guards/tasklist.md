@@ -23,9 +23,9 @@ _記録なし_
 
 ## フェーズ2: B 重なり検査を捨てる（実装フェーズ / ステップ5）
 
-- [ ] `scripts/check_pr_file_overlap.py`、`scripts/tests/test_check_pr_file_overlap.py`、配布の一覧の2行を消す
-- [ ] `docs/procedures/distill.md` の7とレポート様式を縮め、移行の節の導入文に重なり検査を足す
-- [ ] B をローカルコミット（`Refs #93`）
+- [x] `scripts/check_pr_file_overlap.py`、`scripts/tests/test_check_pr_file_overlap.py`、配布の一覧の2行を消す
+- [x] `docs/procedures/distill.md` の7とレポート様式を縮め、移行の節の導入文に重なり検査を足す
+- [x] B をローカルコミット（`Refs #93`）
 
 ## フェーズ3: C 更新を促すフックを捨てる（実装フェーズ / ステップ5）
 
