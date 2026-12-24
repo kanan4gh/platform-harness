@@ -175,63 +175,6 @@ def file_snapshot(root: Path) -> dict[str, tuple[bytes, int]]:
     return snapshot
 
 
-def test_real_manifest_is_exact_and_keeps_only_example_steering() -> None:
-    manifest = builder.load_manifest(MANIFEST)
-    steering = [path for path in manifest.include_paths if path.startswith(".steering/")]
-    assert steering == [
-        ".steering/example/design.md",
-        ".steering/example/requirements.md",
-        ".steering/example/tasklist.md",
-    ]
-    assert "docs/derived-projects.md" in manifest.forbidden_paths
-    assert "distribution/template-manifest.json" in manifest.forbidden_paths
-    assert "docs/procedures/template-distribution.md" in manifest.forbidden_paths
-    assert "scripts/build_template_distribution.py" in manifest.forbidden_paths
-    assert "tests/distribution/test_template_distribution.py" in manifest.forbidden_paths
-    assert "docs/ideas/" in manifest.forbidden_prefixes
-    assert "tests/procedures/test_approval_gates.py" in manifest.forbidden_paths
-    assert "scripts/sync_derived_project.py" in manifest.forbidden_paths
-    assert "distribution/tests/test_sync_derived_project.py" in manifest.forbidden_paths
-
-
-def test_real_manifest_paths_and_transform_preconditions_match_worktree() -> None:
-    manifest = builder.load_manifest(MANIFEST)
-
-    for relative in manifest.include_paths:
-        assert (ROOT / relative).is_file(), relative
-    contents: dict[str, bytes] = {}
-    for transformation in manifest.transformations:
-        content = contents.get(
-            transformation.path, (ROOT / transformation.path).read_bytes()
-        )
-        contents[transformation.path] = builder._apply_transformation(
-            content, transformation
-        )
-
-
-def test_real_manifest_removes_references_to_canonical_only_documents() -> None:
-    manifest = builder.load_manifest(MANIFEST)
-    contents: dict[str, bytes] = {}
-    for transformation in manifest.transformations:
-        content = contents.get(
-            transformation.path, (ROOT / transformation.path).read_bytes()
-        )
-        contents[transformation.path] = builder._apply_transformation(
-            content, transformation
-        )
-
-    for path in (
-        "AGENTS.md",
-        "CLAUDE.md",
-        "docs/procedures/derived-project-rollout.md",
-    ):
-        output = contents[path].decode("utf-8")
-        assert "`docs/ideas/harness-engineering.md`" not in output
-        assert "`docs/ideas/harness-swap.md`" not in output
-        assert "`docs/derived-projects.md`" not in output
-        assert "`docs/procedures/template-distribution.md`" not in output
-
-
 def test_build_uses_tagged_blobs_applies_transforms_and_preserves_mode(
     tmp_path: Path,
 ) -> None:
@@ -582,51 +525,6 @@ def test_build_rejects_path_without_zone_and_writes_nothing(tmp_path: Path) -> N
 
     assert not output.exists()
     assert [path.name for path in tmp_path.iterdir() if "staging" in path.name] == []
-
-
-def test_real_manifest_zones_cover_include_paths() -> None:
-    manifest = builder.load_manifest(MANIFEST)
-
-    assert set(manifest.path_zones) == set(manifest.include_paths)
-    assert set(manifest.path_zones.values()) == set(builder.ZONE_NAMES)
-
-    assert manifest.path_zones[".gitignore"] == "project"
-    assert manifest.path_zones["README.md"] == "project"
-    assert manifest.path_zones[".claude/.gitignore"] == "harness"
-    assert "docs/derived-deviations.md" not in manifest.path_zones
-
-
-def test_starter_ignore_rules_are_owned_by_their_directory(tmp_path: Path) -> None:
-    git(tmp_path, "init")
-    for relative in (".gitignore", ".claude/.gitignore"):
-        destination = tmp_path / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes((ROOT / relative).read_bytes())
-
-    expected_sources = {
-        ".claude/settings.local.json": ".claude/.gitignore",
-        ".claude/hooks/state/session.json": ".claude/.gitignore",
-        ".claude/worktrees/demo/AGENTS.md": ".claude/.gitignore",
-        ".playwright-mcp/page.png": ".gitignore",
-        "src/app/__pycache__/app.cpython-312.pyc": ".gitignore",
-    }
-    args = ("-c", "core.excludesFile=/dev/null", "check-ignore", "--no-index")
-    for path, source in expected_sources.items():
-        git(tmp_path, *args, "-q", "--", path)
-        assert git(tmp_path, *args, "-v", "--", path).partition(":")[0] == source
-
-    for path in (
-        ".claude/examples/settings.local.json",
-        ".claude/examples/hooks/state/session.json",
-        ".claude/examples/worktrees/demo/AGENTS.md",
-        "src/.claude/settings.local.json",
-    ):
-        result = subprocess.run(
-            ("git", "-C", str(tmp_path), *args, "-q", "--", path),
-            check=False,
-            capture_output=True,
-        )
-        assert result.returncode == 1, (path, result.stderr)
 
 
 def test_build_rejects_symlink_included_by_manifest(tmp_path: Path) -> None:

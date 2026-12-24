@@ -43,7 +43,7 @@ workflowは配布互換性のため残す。ファイル上のトリガーは`wo
 - 除外しない場合、`include_paths`の`.claude`を再帰走査する過程で作業ツリー内の専用テスト・`.steering/`・`docs/ideas/`が拾われる。除外判定はリポジトリルート相対のため、入れ子のcheckout内には効かない
 - 作業ツリーはPR作成後に後片付けするが、作業中・並行作業中・後片付け前は正当に存在する。除外がないと、その間に親リポジトリでゲートを回すたびに誤検出で落ちる
 
-`.claude/`直下の現行指示面(command、skill、agent、hooks、settings)は引き続き走査対象である。除外は`.claude/worktrees/`配下に限定し、これを`tests/lint/test_metered_automation_lint.py`が実際の走査結果で固定する。
+`.claude/`直下の現行指示面(command、skill、agent、hooks、settings)は引き続き走査対象である。除外は`.claude/worktrees/`配下に限定し、これを`tests/lint/test_tool_contracts.py`が実際の走査結果で固定する。
 
 除外を追加する場合は、技術的理由と誤検出しないテストを同時に追加する。実行手順を隠す目的の除外は禁止する。
 

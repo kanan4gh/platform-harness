@@ -1,9 +1,7 @@
 """Exercise the synchronization contract with local Git fixtures.
 
-Run only before a canonical release or when this test, distribution/template-manifest.json,
-scripts/sync_derived_project.py, scripts/build_template_distribution.py, or
-scripts/harness_checksum_lint.py changes. Run from the canonical repository root:
-uv run pytest distribution/tests/test_sync_derived_project.py
+This suite is slow and is not part of the local quality gate.
+scripts/tests/README.md says when and how to run it.
 """
 
 from __future__ import annotations

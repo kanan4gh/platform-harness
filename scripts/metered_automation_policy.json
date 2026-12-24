@@ -43,7 +43,7 @@
     "docs/external-automation-policy.md",
     "scripts/metered_automation_policy.json",
     "scripts/metered_automation_lint.py",
-    "tests/lint/test_metered_automation_lint.py",
+    "scripts/tests/test_metered_automation_lint.py",
     ".git",
     ".venv",
     ".pytest_cache",

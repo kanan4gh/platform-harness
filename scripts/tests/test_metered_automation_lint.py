@@ -135,22 +135,6 @@ def test_scan_skips_nested_worktree_checkouts(tmp_path: Path) -> None:
     assert [violation.path for violation in violations] == [Path(".claude/commands/run.md")]
 
 
-def test_repository_policy_scans_active_surfaces_but_not_nested_worktrees() -> None:
-    # メンバーシップではなく実際の走査結果で固定する。exclude_paths に `.claude/commands`
-    # のような指示面を足すと、このテストが落ちる(過剰除外ガードは1階層しか審査しないため、
-    # 複数階層のディレクトリ除外を機械的に捕捉できるのはこの経路だけ)。
-    root = LINT_PATH.parents[1]
-    policy = lint.load_policy(LINT_PATH.with_name("metered_automation_policy.json"))
-
-    targets = {path.relative_to(root) for path in lint.iter_target_files(root, policy)}
-
-    assert Path(".claude/commands/add-feature.md") in targets
-    codex_skills = {path.relative_to(root) for path in root.glob(".agents/skills/*/SKILL.md")}
-    assert codex_skills
-    assert codex_skills <= targets
-    assert not [path for path in targets if path.parts[:2] == (".claude", "worktrees")]
-
-
 def test_load_policy_rejects_overly_broad_exclude(tmp_path: Path) -> None:
     path = write_policy(tmp_path, policy_data(exclude_paths=["docs"]))
     with pytest.raises(lint.PolicyError, match="overly broad"):

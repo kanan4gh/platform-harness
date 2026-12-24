@@ -101,23 +101,6 @@ def test_run_gate_returns_one_when_runner_raises(
     assert gate.run_gate(root, runner=runner) == 1
 
 
-def test_command_list_has_no_llm_github_or_network_commands() -> None:
-    forbidden = {"claude", "codex", "kiro", "gh", "curl", "wget"}
-    executables = {token for command in gate.COMMANDS for token in command.argv}
-    assert executables.isdisjoint(forbidden)
-    assert all("http://" not in token and "https://" not in token for token in executables)
-
-
-def test_command_list_runs_completion_steering_lint_once() -> None:
-    steering_commands = [
-        command
-        for command in gate.COMMANDS
-        if "scripts/steering_lint.py" in command.argv
-    ]
-    assert len(steering_commands) == 1
-    assert steering_commands[0].argv[-1] == "--require-complete"
-
-
 def test_commands_for_appends_explicit_completion_target_once() -> None:
     commands = gate.commands_for("20260728-explicit")
     steering_commands = [
@@ -137,17 +120,6 @@ def test_commands_for_passes_custom_base_to_steering_lint() -> None:
     steering_commands = [command for command in commands if command.name == "steering lint"]
     assert len(steering_commands) == 1
     assert steering_commands[0].argv[-1] == "--base=refs/heads/trunk"
-
-
-def test_command_list_runs_harness_checksum_lint_once_without_steering_target() -> None:
-    for commands in (gate.COMMANDS, gate.commands_for("20260728-explicit")):
-        checksum_commands = [
-            command
-            for command in commands
-            if "scripts/harness_checksum_lint.py" in command.argv
-        ]
-        assert len(checksum_commands) == 1
-        assert checksum_commands[0].argv[-1] == "scripts/harness_checksum_lint.py"
 
 
 REAL_STEERING_LINT = SCRIPT_PATH.parent / "steering_lint.py"

@@ -200,9 +200,11 @@ python3 scripts/harness_checksum_lint.py  # ハーネスのファイルの同一
 uv run python3 scripts/local_quality_gate.py  # 必須の単一ローカル品質ゲート
 ```
 
+道具(`scripts/`・`.claude/hooks/` 等)の単体テストは、上の `uv run pytest` に含まれない。道具を変えたときなどに動かす。条件とコマンドは `scripts/tests/README.md` にある。
+
 ## アプリのテストの置き場
 
-`tests/` 直下の `adapters/`・`automation/`・`hooks/`・`lint/`・`procedures/`・`scripts/` は、ハーネスのテストが使う。同期で正典の内容に置き換わるため、アプリのテストを混ぜない。
+`tests/` 直下の `adapters/`・`automation/`・`lint/`・`procedures/` は、ハーネスのテストが使う。同期で正典の内容に置き換わるため、アプリのテストを混ぜない。
 
 **Python のアプリのテストは `tests/app/` に置く。** 種類で分けるときは、その下に作る(例: `tests/app/unit/`、`tests/app/integration/`)。品質ゲートの pytest・ruff・basedpyright と、外部有料自動化 lint の対象になる。
 

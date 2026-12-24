@@ -26,7 +26,7 @@
 
 ## 修正箇所の一覧
 
-「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した。2つの `.gitignore` の行は v1.13.0 の配布物で再実測した。`.agents/` を外した結果は 2026-12-20 に確かめた）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_metered_automation_lint.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。2026-12-11に、配布しなくなった文書の検査を一覧から外した。
+「落ちる検査」は、配布物から対象を1つずつ外し、品質ゲートの各検査を実行して確かめた結果である（2026-11-29。`docs/`直下の文書の行は2026-12-10に確かめ直した。2つの `.gitignore` の行は v1.13.0 の配布物で再実測した。`.agents/` を外した結果は 2026-12-20 に確かめた）。版が変わると結果も変わるため、外すときはもう一度確かめる。「有料自動化lint」は、`scripts/metered_automation_policy.json`の`include_paths`にあるpathがないために、`scripts/metered_automation_lint.py`が異常終了することを指す。このとき`tests/lint/test_tool_contracts.py`も落ちる。`exclude_paths`のpathは、なくてもエラーにならない。2026-12-11に、配布しなくなった文書の検査を一覧から外した。`CLAUDE.md`・`.claude/`、`.codex`・`.agents`・`.kiro/`と`.github/`の行は、道具の単体テストを毎回のゲートから外した後の配布物で、2026-12-24に確かめ直した。
 
 ハーネスゾーンのファイルを外す・変えると、[差分の記録](#差分の記録)に載せるまで、ハーネスゾーンの同一性の検査（下の「ハーネスゾーンの同一性の検査」）が落ちる。ハーネスゾーン全体に適用するため、一覧の「落ちる検査」には書かない。
 
@@ -36,11 +36,11 @@
 |---|---|
 | `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの。`scripts/`と`tests/`には有料自動化lintの対象も含まれる |
 | `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`scripts/metered_automation_policy.json`の`exclude_paths`、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の4か所に参照が残る（この手順書からの参照を除く）。方針を変えたいときは、正典へ提案する |
-| `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/hooks/`の収集などが落ちる |
+| `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。有料自動化lint、`tests/procedures/test_guard_forbidden_words.py`、`tests/lint/test_type_check_scope.py`などが落ちる |
 | `.gitignore` | 中身はプロジェクトに合わせて編集できる。外すと `tests/lint/test_tool_output_ignored.py::test_generated_files_are_ignored` が落ちる |
 | `.claude/.gitignore` | 外すと `tests/lint/test_tool_output_ignored.py::test_generated_files_are_ignored` と `tests/lint/test_worktree_scan_exclusion.py::test_nested_worktree_checkouts_are_ignored` が落ちる |
 | `README.md` | 中身は書き換えてよい。外すと有料自動化lintが落ちる |
-| `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。`tests/automation/test_workflow_structure.py`が落ちる |
+| `.github/pull_request_template.md` | 検証の証跡と、人の確認が必要な項目を載せる。外しても落ちる検査はない |
 | `.steering/example/` | ステアリングの記入例。新しいステアリングを書くときの見本として残す |
 
 ### 理由があれば外せるもの
@@ -49,7 +49,7 @@
 |---|---|---|---|
 | `.devcontainer/` | 残す | なし | `docs/harness-guide.md`（冒頭の説明、「このテンプレートについて」、前提条件、セットアップ）、`docs/repository-structure.md` |
 | `.mcp.json.example` | 残す | なし | `docs/harness-guide.md`。add-feature手順の記述は、設定の種類を示す例なので変えない |
-| `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラー。状態の扱いは`docs/external-automation-policy.md`） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。PRテンプレートの検査と、旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
+| `.github/workflows/local-quality-gate.yml` | 残す（任意の手動ミラー。状態の扱いは`docs/external-automation-policy.md`） | `tests/automation/test_workflow_structure.py`のワークフローの検査だけを外す。旧名がないことの検査は残す。`.github/`は残すため、有料自動化lintは落ちない | `docs/harness-guide.md`（GitHub Actionsの説明） |
 | `.codex/`と`.agents/`（Codex） | 残す | 有料自動化lint（`.codex`・`.agents`）、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `.kiro/`（Kiro） | 残す | 有料自動化lint（`.kiro`）、`tests/adapters/test_stop_hook_absence.py`、`tests/procedures/test_guard_forbidden_words.py` | `docs/harness-guide.md`（「このテンプレートについて」、「ハーネスの選択」の表と「3ハーネス」の説明、「開発者（ハーネスエンジニア）向け」）。共通の手順書の記述は変えない |
 | `docs/harness-guide.md` | 残す | 有料自動化lint | `README.md` |
