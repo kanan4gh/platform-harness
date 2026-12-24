@@ -39,8 +39,8 @@ _記録なし_
 
 ## フェーズ4: D 派生の同期のレビュー範囲（実装フェーズ / ステップ5）
 
-- [ ] `docs/procedures/derived-project-rollout.md` フェーズ4の3と、`docs/procedures/add-feature.md` ステップ6の1文
-- [ ] D をローカルコミット（`Refs #93`）
+- [x] `docs/procedures/derived-project-rollout.md` フェーズ4の3と、`docs/procedures/add-feature.md` ステップ6の1文
+- [x] D をローカルコミット（`Refs #93`）
 
 ## フェーズ5: 4段検証（ステップ6）
 
