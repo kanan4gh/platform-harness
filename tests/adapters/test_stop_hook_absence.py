@@ -1,4 +1,4 @@
-"""全ハーネスでStopフックを廃止し、非強制リマインドだけを維持する契約。"""
+"""全ハーネスでStopフックを使わない契約。"""
 
 import json
 from pathlib import Path
@@ -6,17 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).parents[2]
 
 
-def test_claude_has_no_stop_hook_and_keeps_post_tool_use_reminder() -> None:
+def test_claude_has_no_stop_hook() -> None:
     settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
-    hooks = settings["hooks"]
-    assert "Stop" not in hooks
-    assert "PostToolUse" in hooks
-    commands = [
-        hook["command"]
-        for group in hooks["PostToolUse"]
-        for hook in group["hooks"]
-    ]
-    assert any("remind_tasklist_update.py" in command for command in commands)
+    assert "Stop" not in settings.get("hooks", {})
 
 
 def test_no_adapter_registers_or_contains_stop_hook() -> None:

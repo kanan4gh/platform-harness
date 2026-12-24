@@ -11,8 +11,8 @@
 - G1: 完了検査対象がcomplete相当
 
 「最新のステアリング」の選択規則は select_latest_steering だけが定める。
-.claude/hooks/remind_tasklist_update.py もこのモジュールを読み込むため、
-フックと同じく標準ライブラリだけを使い、Python 3.9以上で動くように書く。
+手順書は uv を通さず python3 で直接動かす(macOS 標準は 3.9)ため、
+標準ライブラリだけを使い、Python 3.9以上で動くように書く。
 """
 
 from __future__ import annotations

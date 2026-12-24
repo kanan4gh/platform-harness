@@ -29,13 +29,13 @@ _記録なし_
 
 ## フェーズ3: C 更新を促すフックを捨てる（実装フェーズ / ステップ5）
 
-- [ ] `.claude/settings.json` から `hooks` の登録を外す（ほかは変えない）
-- [ ] フックの実装とテストを消し、`.claude/hooks/.gitkeep` を足し、配布の一覧を直す
-- [ ] Python 3.9 の構文検査を `scripts/tests/test_steering_lint.py` へ移し、`scripts/steering_lint.py` のコメントを直す
-- [ ] 毎回のテストを直す: `tests/adapters/test_stop_hook_absence.py`、`tests/lint/test_type_check_scope.py`、`tests/lint/test_tool_output_ignored.py`、`tests/lint/test_worktree_scan_exclusion.py`
-- [ ] 説明を直す: `.claude/README.md`、`CLAUDE.md`、`AGENTS.md`、`.claude/skills/steering/SKILL.md`、`.agents/skills/add-feature/SKILL.md`、`.codex/README.md`、`.kiro/README.md`、`docs/procedures/harness-acceptance.md`（Claude Code の7）、`docs/procedures/add-feature.md`（例だけ）、`scripts/tests/README.md`
-- [ ] `docs/procedures/derived-project-rollout.md` の移行の節に、フックと `.claude/settings.json` の項目を足す
-- [ ] C をローカルコミット（`Refs #93`）
+- [x] `.claude/settings.json` から `hooks` の登録を外す（ほかは変えない）
+- [x] フックの実装とテストを消し、`.claude/hooks/.gitkeep` を足し、配布の一覧を直す
+- [x] Python 3.9 の構文検査を `scripts/tests/test_steering_lint.py` へ移し、`scripts/steering_lint.py` のコメントを直す
+- [x] 毎回のテストを直す: `tests/adapters/test_stop_hook_absence.py`、`tests/lint/test_type_check_scope.py`、`tests/lint/test_tool_output_ignored.py`、`tests/lint/test_worktree_scan_exclusion.py`
+- [x] 説明を直す: `.claude/README.md`、`CLAUDE.md`、`AGENTS.md`、`.claude/skills/steering/SKILL.md`、`.agents/skills/add-feature/SKILL.md`、`.codex/README.md`、`.kiro/README.md`、`docs/procedures/harness-acceptance.md`（Claude Code の7）、`docs/procedures/add-feature.md`（例だけ）、`scripts/tests/README.md`
+- [x] `docs/procedures/derived-project-rollout.md` の移行の節に、フックと `.claude/settings.json` の項目を足す
+- [x] C をローカルコミット（`Refs #93`）
 
 ## フェーズ4: D 派生の同期のレビュー範囲（実装フェーズ / ステップ5）
 
