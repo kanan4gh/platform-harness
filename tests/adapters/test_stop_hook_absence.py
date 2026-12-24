@@ -19,17 +19,9 @@ def test_claude_has_no_stop_hook_and_keeps_post_tool_use_reminder() -> None:
     assert any("remind_tasklist_update.py" in command for command in commands)
 
 
-def test_codex_has_no_hook_registration_or_stop_script() -> None:
+def test_no_adapter_registers_or_contains_stop_hook() -> None:
     assert not (ROOT / ".codex" / "hooks.json").exists()
-    assert not (ROOT / ".codex" / "hooks" / "check_tasklist_complete.py").exists()
-
-
-def test_kiro_cli_has_no_stop_hook_or_stop_script() -> None:
     config = json.loads((ROOT / ".kiro" / "agents" / "sdd.json").read_text(encoding="utf-8"))
     assert "hooks" not in config
-    assert not (ROOT / ".kiro" / "hooks" / "check_tasklist_complete.py").exists()
-
-
-def test_no_adapter_contains_stop_hook_implementation() -> None:
     for adapter in (".claude", ".codex", ".kiro"):
         assert not (ROOT / adapter / "hooks" / "check_tasklist_complete.py").exists()
