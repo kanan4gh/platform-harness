@@ -35,7 +35,7 @@
 | 対象 | 外すと落ちる検査、または外さない理由 |
 |---|---|
 | `AGENTS.md`、`docs/procedures/`、`scripts/`、`tests/`のハーネスのテスト、`pyproject.toml`、`uv.lock` | 規範、手順、品質ゲートそのもの |
-| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`.claude/commands/add-feature.md`、`.claude/skills/development-guidelines/guides/process.md`の3か所に参照が残る（この手順書からの参照を除く）。方針を変えたいときは、正典へ提案する |
+| `docs/external-automation-policy.md` | 外部有料自動化を禁止する方針の正典。外しても落ちる検査はない。外すと、`AGENTS.md`の「品質ゲートと実機受け入れ」、`.claude/skills/development-guidelines/guides/process.md`の2か所に参照が残る（この手順書からの参照を除く）。方針を変えたいときは、正典へ提案する |
 | `CLAUDE.md`、`.claude/` | 使わないハーネスでも、共通の手順とテストが参照する。`tests/procedures/test_guard_forbidden_words.py`、`tests/lint/test_type_check_scope.py`などが落ちる |
 | `.gitignore` | 中身はプロジェクトに合わせて編集できる。外すと `tests/lint/test_tool_output_ignored.py::test_generated_files_are_ignored` が落ちる |
 | `.claude/.gitignore` | 外すと `tests/lint/test_tool_output_ignored.py::test_generated_files_are_ignored` と `tests/lint/test_worktree_scan_exclusion.py::test_nested_worktree_checkouts_are_ignored` が落ちる |

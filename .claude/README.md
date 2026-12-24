@@ -47,7 +47,7 @@
 フックは登録していない。tasklistの更新漏れは、`scripts/steering_state.py`の完了遷移と`scripts/steering_lint.py`の完了検査が止める。`hooks/.gitkeep`は、`pyproject.toml`の型検査の対象にあるフォルダーを残すために置く。
 
 - Stopイベントへは登録しない。応答終了は状態変更や完了判定の契機ではない
-- 派生でフックを足すときは、スクリプト・テスト・`settings.json`の登録をそろえ、フックの不具合で作業を止めない(fail-open)ように書く
+- 派生でフックを足すときは、スクリプト・テスト・`settings.json`の登録をそろえ、フックの不具合で作業を止めない(fail-open)ように書く。`python3`で直接起動するフックは、macOS標準のPython 3.9でも動くように書き、起動して確かめる(構文とimportのエラーはfail-openでは防げない)
 - 初回trust、承認UI、応答の終了非ブロック確認は`docs/procedures/harness-acceptance.md`に従う
 
 ### settings.local.json について
