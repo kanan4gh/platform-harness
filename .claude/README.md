@@ -163,7 +163,7 @@ Claude Code の対話セッションで呼び出します。
 
 [AGENTS.md の「ハーネスの必須コマンド」](../AGENTS.md#ハーネスの必須コマンド)にある `uv run pytest` / `uv run ruff check .` / `uv run basedpyright` などは、ハーネス自身（`scripts/`・`tests/`）を検証するコマンドです。プロダクトが Python 以外でも削除しません。
 
-プロダクトの検査（例: Node.js なら `npm test`、`npm run lint`）は、この一覧に足さず、`docs/development-guidelines.md` のプロダクトの確認コマンドに書きます。[add-feature 手順の段1](../docs/procedures/add-feature.md#段1-静的検証)は、両方を実行します。プロダクトの道具の設定の対象ファイルは、`docs/procedures/add-feature.md` の「プロダクトの道具の導入」にあります。
+プロダクトの検査（例: Node.js なら `npm test`、`npm run lint`）は、この一覧に足さず、`docs/development-guidelines.md` のプロダクトの確認コマンドに書きます。[add-feature 手順の段1](../docs/procedures/add-feature.md#段1-静的検証)は、両方を実行します。プロダクトの道具の設定の対象ファイルは、`docs/procedures/product-tooling.md` にあります。
 
 **注意**: 技術スタック（`docs/architecture.md`）と確認コマンドの不整合は検証層を無効化します。道具を入れる・変えるときは、`docs/procedures/add-feature.md` の「プロダクトの道具の導入」に従って確認コマンドも直してください。
 
