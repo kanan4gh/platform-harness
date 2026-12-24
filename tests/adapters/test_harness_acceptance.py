@@ -34,7 +34,12 @@ def test_acceptance_observes_real_approval_boundaries_and_leaves_no_trust() -> N
     assert order == sorted(order)
     assert "権限モードが既定" in section(text, "実施条件", "権限モードの中立化")
     neutralization = section(text, "権限モードの中立化", "add-feature ステップ8-Bとの接続")
-    for harness in ("Claude Code", "Codex", "Kiro"):
-        assert re.search(rf"(?m)^\| {harness} \| .+ \|$", neutralization), harness
+    for harness, setting in (
+        ("Claude Code", "`--permission-mode manual`"),
+        ("Codex", "`trust_level`"),
+        ("Kiro", "`allowedTools`"),
+    ):
+        assert re.search(rf"(?m)^\| {harness} \| .*{setting}", neutralization), harness
+    assert "`--sandbox read-only`" in neutralization
     assert re.search(r"未中立.*合格.*しない", neutralization)
     assert re.search(r"(?m)^\d+\. .*信頼.*削除", section(text, "後片付け", "誤起動時"))

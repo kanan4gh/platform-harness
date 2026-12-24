@@ -19,6 +19,7 @@ VIOLATION = re.compile(
     | 優先度\s*[(（]\s*高
     # GitHub Actions のトリガーは、手動実行だけを例にする
     | ^[ \t]*["']?on["']?[ \t]*:(?!\s*(?:\#.*\n\s*)?["']?workflow_dispatch\b)
+    | ^(?P<indent>[ \t]+)workflow_dispatch:.*\n(?:(?P=indent)[ \t]+.*\n)*(?P=indent)[\w"']
     """
 )
 
@@ -33,8 +34,11 @@ def skill_texts() -> dict[str, str]:
 
 
 def test_skills_do_not_default_to_norm_violations() -> None:
-    found = {name: VIOLATION.findall(text) for name, text in skill_texts().items()}
-    assert {name: hits for name, hits in found.items() if hits} == {}
+    assert [
+        (name, match.group())
+        for name, text in skill_texts().items()
+        for match in VIOLATION.finditer(text)
+    ] == []
 
 
 def test_typescript_examples_are_marked_as_examples() -> None:

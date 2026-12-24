@@ -69,3 +69,6 @@ def test_codex_and_kiro_follow_the_procedures_and_the_approval_gate() -> None:
             assert procedure in (skills / skill_name / "SKILL.md").read_text(encoding="utf-8")
         add_feature = (skills / "add-feature" / "SKILL.md").read_text(encoding="utf-8")
         assert re.search(r"(?m)^- .*ステップ4\.5.*承認ゲート.*回答を待つ", add_feature), skills
+        assert "/agents/implementation-validator." in add_feature
+        setup = (skills / "setup-project" / "SKILL.md").read_text(encoding="utf-8")
+        assert re.search(r"ステップ0〜7.*承認ゲート.*承認済みドキュメントの訂正", setup), skills

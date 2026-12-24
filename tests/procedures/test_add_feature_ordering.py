@@ -71,6 +71,8 @@ def test_step5_loop_ends_with_the_implementation_phase() -> None:
     lines = step_section(NEUTRAL, "5").splitlines()
     conditions = [line for line in lines if "全タスク" in line and "`[x]`" in line]
     assert conditions and all("実装フェーズの全タスク" in line for line in conditions)
+    checks = [line for line in lines if "未完了タスク" in line and "`[ ]`" in line]
+    assert checks and all("実装フェーズ" in line for line in checks)
 
 
 def test_template_phase_headings_declare_their_owning_step() -> None:

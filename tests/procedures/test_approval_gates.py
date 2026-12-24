@@ -55,25 +55,29 @@ def test_add_feature_waits_for_the_only_approval_gate() -> None:
     assert re.search(r"push[^。]*(行わない|しない)", section(ADD_FEATURE, "## ステップ5:"))
 
 
+G3_ORDER = ("候補ゲート", "候補コミット", "G3実施", "結果記録", "最終ゲート", "記録コミット")
+
+
 @pytest.mark.parametrize(
-    ("path", "heading"),
+    ("path", "heading", "names"),
     [
-        (ADD_FEATURE, "### ステップ8-A"),
-        (ADD_FEATURE, "### ステップ8-B"),
-        (ACCEPTANCE, "## add-feature ステップ8-Bとの接続"),
+        (ADD_FEATURE, "### ステップ8-A", ("最終ゲート",)),
+        (ADD_FEATURE, "### ステップ8-B", G3_ORDER),
+        (ACCEPTANCE, "## add-feature ステップ8-Bとの接続", G3_ORDER),
     ],
 )
-def test_final_gate_precedes_push_and_pr(path: Path, heading: str) -> None:
-    assert_steps_in_order(section(path, heading), r"^\*\*最終ゲート\*\*", r"push|PR\s*を?作成")
+def test_final_gate_precedes_push_and_pr(path: Path, heading: str, names: tuple[str, ...]) -> None:
+    patterns = [rf"^\*\*{name}\*\*" for name in names]
+    assert_steps_in_order(section(path, heading), *patterns, r"push|PR\s*を?作成")
 
 
 def test_setup_project_asks_before_editing_and_pushing() -> None:
     ask = r"ユーザーに.*(確認|回答|承認)"
     assert "回答を得てから" in section(SETUP, "## 承認ゲート")
-    assert_steps_in_order(section(SETUP, "## 承認済みドキュメントの訂正"), ask, "編集し(?!ない)")
-    assert_steps_in_order(
-        section(SETUP, "## ステップ7:"), r"local_quality_gate\.py", ask, "ブランチをpush"
-    )
+    correction = section(SETUP, "## 承認済みドキュメントの訂正")
+    assert_steps_in_order(correction, "承認を求める前に.*編集しない", ask, "承認された.*編集")
+    publish = section(SETUP, "## ステップ7:")
+    assert_steps_in_order(publish, r"local_quality_gate\.py", ask, "承認されたら.*push")
 
 
 def test_rollout_requires_human_gates_before_import() -> None:
@@ -82,8 +86,10 @@ def test_rollout_requires_human_gates_before_import() -> None:
     assert "G0" in phases[0] and "G1" in phases[1]
     assert next(i for i, phase in enumerate(phases) if "取り込み" in phase) > 1
     assert re.search(r"G1.*承認した後", steps(section(ROLLOUT, "## フェーズ1:"))[-1])
-    for gate in ("G0", "G1", "G4"):
-        assert re.search(rf"(?m)^\| {gate} [^|]*\| [^|]+ \|", section(ROLLOUT, "## 人による承認"))
+    assert re.search(r"台帳.*だけで展開を開始しない", section(ROLLOUT, "## 原則"))
+    gates = section(ROLLOUT, "## 人による承認")
+    for gate, decision in (("G0", "remoteを指定"), ("G1", "承認"), ("G4", "レビューしてマージ")):
+        assert re.search(rf"(?m)^\| {gate} [^|]*\| [^|]*{decision}", gates), gate
 
 
 def test_rollout_does_not_overwrite_uncommitted_work() -> None:
@@ -94,10 +100,11 @@ def test_rollout_does_not_overwrite_uncommitted_work() -> None:
 def test_template_distribution_states_conditions_before_external_writes() -> None:
     text = DISTRIBUTION.read_text(encoding="utf-8")
     boundary = section(DISTRIBUTION, "## 実行禁止境界")
-    conditions = " ".join(steps(boundary))
-    assert "マージ済み" in conditions and "release" in conditions
-    writes = re.findall(r"gh repo create|--method PATCH|\bpush -u", text)
-    assert writes and not re.search("|".join(writes), text[: text.index(boundary) + len(boundary)])
+    for condition in ("PR.*マージ済み", "release.*作成済み"):
+        assert any(re.search(condition, step) for step in steps(boundary)), condition
+    writes = re.compile(r"gh (?:repo|release) create|--method (?:PATCH|POST|PUT)|\bpush (?:-u|origin)")
+    boundary_end = text.index(boundary) + len(boundary)
+    assert writes.search(text, boundary_end) and not writes.search(text, 0, boundary_end)
 
 
 def test_claude_adapter_binds_the_procedure_and_approval_tools() -> None:

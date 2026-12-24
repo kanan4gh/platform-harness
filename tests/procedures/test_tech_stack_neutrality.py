@@ -76,6 +76,7 @@ def test_agents_md_lists_every_quality_gate_command() -> None:
     """add-feature の段1は、AGENTS.md の必須コマンドを実行する。"""
     text = AGENTS.read_text(encoding="utf-8")
     listed = text.split("\n## ハーネスの必須コマンド\n", 1)[1].split("\n## ", 1)[0]
+    assert "uv run python3 scripts/local_quality_gate.py" in listed
     for command in load_script("local_quality_gate").COMMANDS:
         script = next((arg for arg in command.argv if arg.startswith("scripts/")), None)
         assert (script or " ".join(command.argv)) in listed, command.name
