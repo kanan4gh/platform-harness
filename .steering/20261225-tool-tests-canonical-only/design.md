@@ -57,7 +57,7 @@
 - **決定**: 新しい節を作らず、`derived-customization.md` の「判断基準」の1（弱める変更はしない・正典へ提案する）に続けて足す
 
 ````markdown
-配布された道具（`scripts/`）は、弱めない変更も派生で行わずに提案する。やむを得ず変えるときは、正典の同期元のタグから`scripts/tests/`（`test_template_distribution.py`を除く）と`tests/lint/test_tool_contracts.py`を一時的に取り出して動かす
+配布された道具（`scripts/`）は、弱めない変更も派生で行わずに提案する。やむを得ず変えるときは、正典の同期元のタグから`scripts/tests/`（`test_template_distribution.py`を除く）と`tests/lint/test_tool_contracts.py`を一時的に同じパスへ取り出し、パスを指定して動かす
 ````
 
 - **依頼書の趣旨から変えた所**: `test_template_distribution.py` を除く。配布しない `build_template_distribution.py` を読めず、フォルダー全体が収集エラーで止まるためである。`test_tool_contracts.py` を加える。ゲートの構成を見るのはこのテストだけである
