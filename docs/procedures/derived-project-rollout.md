@@ -162,7 +162,7 @@ python3 "$sync_tool" apply "$project_checkout" "$template_checkout" "$canonical_
 
 1. 衝突の印が残っていない（`git grep -n --untracked -e '^<<<<<<< ' -e '^>>>>>>> '`）。削除を決めたパス・記録で外したファイルが復活していない。
 2. `python3 scripts/harness_checksum_lint.py` を実行する。コピー漏れは今回の配布版へ戻し、裁定で残した差分は記録を確認する。
-3. 実際に消した旧パス（削除・改名・配布終了）への参照を `git grep -n --untracked -F -e '<旧path>' -- . ':!.steering'` で探して直す。移行の説明と旧パスの不存在を確かめるテストは残す。
+3. 実際に消した旧パス（削除・改名・配布終了）への参照を `git grep -n --untracked -F -e '<旧path>' -- . ':!.steering'` で探して直す。移行の説明と旧パスの不存在を確かめるテストは残す。同期でなくなったフォルダーは、派生の文書でフォルダー名だけを並べた記述も探して直す。
 4. `.python-version` と `uv.lock` は [派生での統合の規則](derived-customization.md#想定済みの差分) に照らす。指定を追加・変更したら `uv python find --system --no-python-downloads --show-version` で選ばれる版を確認する。指定の効力は仮想環境や明示指定がなく `requires-python` が同じ環境で、指定の有無を比較する。必要に応じてシステムの互換版の探索順を変え、効力を判定できない場合は選ばれた版と未確認の理由を記録する。
 
 ### 任意ワークフローの改名（`steering-lint.yml` → `local-quality-gate.yml`）
@@ -210,7 +210,7 @@ v1.11.0で、`AGENTS.md`と`docs/harness-guide.md`はハーネスゾーンにな
 
 ### 道具の単体テストの移動への移行
 
-道具の単体テストは、毎回のゲートの対象外にするため、`tests/hooks/`・`tests/lint/`・`tests/scripts/`から`scripts/tests/`へ移った。前回の配布物に`tests/scripts/`があり、今回の配布物に`scripts/tests/`がある同期では、改名の扱い（「事前の確認と手動経路」）に加えて次を行う。派生が変えても外してもいなければ、することはない。
+道具の単体テストは、毎回のゲートの対象外にするため、`tests/hooks/`・`tests/lint/`・`tests/scripts/`から`scripts/tests/`へ移った。前回の配布物に`tests/scripts/`があり、今回の配布物に`scripts/tests/`がある同期では、改名の扱い（「事前の確認と手動経路」）に加えて次を行う。派生が変えても外してもいなければ、テストについてすることはない。なくなったフォルダーの記述は、「取り込みの事後の確認」の3で直す。
 
 - 移ったテストを派生で変えていた場合は、2段階に分ける。同期 CLI は新パスを自動で追加し、裁定には旧パスだけを出す。
   1. 同期の適用では、旧パスに配布版（削除）を選び、`docs/derived-deviations.md`から旧パスの行を消す。ここで新パスの行を足すと、適用が止まる。

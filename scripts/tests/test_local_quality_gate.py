@@ -358,6 +358,30 @@ def test_worktree_tree_does_not_freshen_split_index(
     assert logged_tree(capsys.readouterr().out) == commit_all(root)
 
 
+@pytest.mark.parametrize("split_index", [False, True])
+def test_worktree_tree_detects_same_size_edit_at_index_timestamp(
+    git_project: Path, capsys: pytest.CaptureFixture[str], split_index: bool
+) -> None:
+    root = git_project
+    timestamp = (1_700_000_000, 1_700_000_000)
+    # ctime cannot be set, so compare only the timestamps controlled here.
+    git(root, "config", "core.trustctime", "false")
+    edited = root / "edited"
+    edited.write_text("before")
+    os.utime(edited, timestamp)
+    git(root, "add", "-A")
+    if split_index:
+        git(root, "config", "core.splitIndex", "true")
+        git(root, "update-index", "--split-index")
+        assert list((root / ".git").glob("sharedindex.*"))
+    edited.write_text("after!")
+    for path in (edited, root / ".git" / "index"):
+        os.utime(path, timestamp)
+    assert gate.run_gate(root, runner=passed) == 0
+    assert logged_tree(capsys.readouterr().out) == commit_all(root)
+    assert git(root, "show", "HEAD:edited") == "after!"
+
+
 def test_worktree_tree_ignores_other_repository_environment(
     git_project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
