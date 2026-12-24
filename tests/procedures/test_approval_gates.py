@@ -102,7 +102,9 @@ def test_template_distribution_states_conditions_before_external_writes() -> Non
     boundary = section(DISTRIBUTION, "## 実行禁止境界")
     for condition in ("PR.*マージ済み", "release.*作成済み"):
         assert any(re.search(condition, step) for step in steps(boundary)), condition
-    writes = re.compile(r"gh (?:repo|release) create|--method (?:PATCH|POST|PUT)|\bpush (?:-u|origin)")
+    writes = re.compile(
+        r"gh (?:repo|release) create|--method (?:PATCH|POST|PUT)|\bpush (?:-u|origin)"
+    )
     boundary_end = text.index(boundary) + len(boundary)
     assert writes.search(text, boundary_end) and not writes.search(text, 0, boundary_end)
 
