@@ -87,7 +87,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 ## フェーズ1: 対象側SDDとG1計画承認
 
 1. 対象側で同期 Issue と `feature/sync-platform-harness-vX-Y-Z` を作り、clean な作業場所で requirements / design / tasklist を作る。
-2. 対象側の `docs/derived-deviations.md` と**同期元release版**の`docs/procedures/derived-customization.md`の「想定済みの差分」を読む。記録がなければ台帳の `Local caution`、展開完了記録、配布物との差分から候補を集める。前回の同期元が v1.15.0 より前、または不明・未展開の派生は、v1.15.0 のタグの[展開手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-project-rollout.md)のフェーズ3にある移行の節と、[カスタマイズ手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-customization.md)の「差分の記録」にある移行の規則も読み、移行に当たる所ではそれを優先する。v1.15.0 より後の版ごとの作業は、手順書ではなく各[リリースノート](https://github.com/kanan4gh/platform-harness/releases)に書くため、前回の次の版（不明・未展開なら v1.15.0）から今回の版まで、すべてのノートを読む（食い違えば新しい版に従う）。
+2. 対象側の `docs/derived-deviations.md` と**同期元release版**の`docs/procedures/derived-customization.md`の「想定済みの差分」を読む。記録がなければ台帳の `Local caution`、展開完了記録、配布物との差分から候補を集める。前回の同期元が v1.15.0 より前、または不明・未展開の派生は、v1.15.0 のタグの[展開手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-project-rollout.md)のフェーズ3にある改名と移行の節と、[カスタマイズ手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-customization.md)の「差分の記録」にある移行の規則も読み、移行に当たる所では本書より優先する。v1.15.0 より後の版ごとの作業は、手順書ではなく各[リリースノート](https://github.com/kanan4gh/platform-harness/releases)に書くため、前回の次の版（不明・未展開なら v1.15.0）から今回の版まで、すべてのノートを読む（食い違えば新しい版に従う）。
 3. フェーズ3の経路に従って、前回配布物からの派生側の変更と、新旧配布物を比べた正典側の更新を調べる。使い捨ての複製（push せず、取り込みにも使わない）で同期を適用し（裁定は案で埋める）、テスト・steering lint・「取り込みの事後の確認」の参照の検索まで動かして、要る直しを洗い出す。手動経路ではできる範囲で行い、試せなかった所を計画に書く。フェーズ2の同期manifest、版ごとの作業、要る直し、bootstrap executor、authority handoff、設定の人の確認の対象（フェーズ4の4）を計画に記録する。
 4. G1 で人が計画を承認した後、取り込みに進む。
 
@@ -155,7 +155,7 @@ python3 "$sync_tool" apply "$project_checkout" "$template_checkout" "$canonical_
 
   2行目は派生の clean checkout で対象パスごとに実行する。差分一覧の削除には改名の旧パスも含まれる。
 - 前回の版だけが既知なら、正典タグの差分や展開記録から候補を絞る。前回が不明なら、今回の manifest の `include_paths` にない正典由来のファイルも調べる。タグと配布物の違いを考慮し、取り込んだか、派生で変えたかが判定できない候補は根拠とともに `Merge manually` に置く。ゾーン宣言のない旧版ではパスごとに分類して G1 で確認する。
-- 配布側で削除・改名・配布終了となったパスは、派生未変更なら削除の候補、派生で変更済みなら裁定にする。改名なら、派生の変更・除外を新しいパスへ引き継ぎ、記録の対象も直す。消すテストのうち、派生に要る確認は `tests/app/` へ移す。例外の派生固有記録・引き継ぐファイルは [統合の規則](derived-customization.md#派生の内容を守るファイル) に従う。削除を決めたパスの差分記録も整理する。
+- 配布側で削除・改名・配布終了となったパスは、派生未変更なら削除の候補、派生で変更済みなら裁定にする。例外の派生固有記録・引き継ぐファイルは [統合の規則](derived-customization.md#派生の内容を守るファイル) に従う。改名なら、派生の変更・除外を新しいパスへ引き継ぎ、記録の対象も直す。消すテストのうち、派生に要る確認は `tests/app/` へ移す。削除を決めたパスの差分記録も整理する。
 - G1 / G2 の決定に従って manifest の範囲を取り込む。対象ファイルが派生・旧配布・新配布のすべてにあれば3者で統合する（例 `git merge-file <派生のファイル> <前回の版> <今回の版>`。派生のファイルに書き込む）。前回の配布物またはそのファイルがなければ今回の配布物と派生の版を比較する。派生の永続文書と固有設定を保持する。出所は配布版を使用する。
 - `.python-version` と `uv.lock` の変更は、G1 前に [統合の規則](derived-customization.md#想定済みの差分) に照らし、統合後の実行要件とロックの作り直しを計画に記録する。
 
