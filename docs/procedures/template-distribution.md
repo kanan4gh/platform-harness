@@ -14,12 +14,10 @@
 
 ## 実行禁止境界
 
-**この手順または配布生成機構を正典化するPRがマージされる前に、`platform-harness-template`の作成、初回push、repository settings変更を実行してはならない。** 正典化PRのレビュー中は、ローカルの一時directoryで生成・検証するところまでを許可する。
+**配布の更新では、次の条件がすべて成立するまで、`platform-harness-template`へのpushとrepository settings変更を実行してはならない。** それまでは、ローカルの一時directoryで生成・検証するところまでを許可する。
 
-次の条件がすべて成立するまで初回公開へ進まない。
-
-1. 正典化PRが`platform-harness`のdefault branchへマージ済みである。
-2. 関連Issueがクローズ済みである。
+1. 配布する変更のPRが`platform-harness`のdefault branchへマージ済みである。
+2. この版で終える関連Issueがクローズ済みである。
 3. マージcommitを含む`platform-harness` releaseとtagが作成済みである。
 4. release tag、commit OID、実行者、実行日を公開記録へ残せる。
 
@@ -43,9 +41,9 @@ git -C "${PUBLISHER_CHECKOUT}" checkout --detach "refs/tags/${SOURCE_TAG}"
 
 1. 上で作成した`PUBLISHER_CHECKOUT`が新しいclean cloneで、originが`kanan4gh/platform-harness`であることを確認する。既存のdirty checkoutを清掃・stash・上書きして使わない。
 2. `git -C "${PUBLISHER_CHECKOUT}" rev-parse --verify "refs/tags/${SOURCE_TAG}^{commit}"`の完全なcommit OIDを記録する。
-3. `gh release view "${SOURCE_TAG}" --repo kanan4gh/platform-harness`でGitHub Releaseの存在を確認する。リリースノートの「G3 未実施」が、[「実施の見送り」](harness-acceptance.md#実施の見送り)の決まりどおり書かれていることも、前の版のリリースノートと、この版に入った作業のrequirements.mdの「G3受け入れの要否判定」に照らして確かめる。
+3. `gh release view "${SOURCE_TAG}" --repo kanan4gh/platform-harness`でGitHub Releaseの存在を確認する。リリースノートの「G3 未実施」が、[「実施の見送り」](harness-acceptance.md#実施の見送り)の決まりどおり書かれていることも、前の版のリリースノートと、この版に入った作業のrequirements.mdの「G3受け入れの要否判定」に照らして確かめる。前の版のtagとの差分に入った、配布物を変えるすべてのPRの「派生で要る作業」（[add-feature 手順](add-feature.md)のステップ4の1。欄がなければ差分から調べる）がノートにあることも確かめ、足りなければノートを直してから進む。
 4. publisher checkoutが記録したrelease tagのdetached HEADに固定され、`git -C "${PUBLISHER_CHECKOUT}" status --porcelain --untracked-files=all`が空であることを確認する。
-5. `gh api repos/kanan4gh/platform-harness-template`と`gh api repos/kanan4gh/platform-harness`で、対象repository・default branch・`is_template`の現在値を記録する。初回で新repositoryがまだ存在しない場合は404だけを想定内とする。
+5. `gh api repos/kanan4gh/platform-harness-template`と`gh api repos/kanan4gh/platform-harness`で、対象repository・default branch・`is_template`の現在値を記録する。
 
 tag、origin、default branch、repository所有者を一意に確認できない場合は停止し、推測で続行しない。
 
@@ -65,7 +63,7 @@ python3 "${PUBLISHER_CHECKOUT}/scripts/build_template_distribution.py" \
 1. `.platform-harness-source.json`の`source_repository`、`source_tag`、`source_commit`、`publisher_repository`、`publisher_revision`がpreflight記録と一致する。チェックサムの記録`harness_checksums`が、manifestの`zones`の`harness`の全ファイルを持ち、生成物の内容と一致する（形は`docs/procedures/derived-customization.md`の「ハーネスゾーンの同一性の検査」。一致は項目5のローカル品質ゲートの検査で確かめる）。
 2. file setがmanifestの`include_paths`とmetadata 1ファイルだけであり、`forbidden_paths`と`forbidden_prefixes`が0件である。
 3. `.steering/`には`example/`の3ファイルだけがあり、日付付きsteeringと蒸留履歴がない。
-4. 同じ入力から別の空directoryへ再生成し、path、内容、実行bitが一致する。生成物のうち実行bit（mode 100755）のファイルの件数を記録し、0件ならそう書く（0件の間は、実行bitの照合に照らす対象がない）。初回公開の項目4と継続更新の項目5の実行bitの照合は、GitHub上のtreeでも同じ件数になることを確かめる。
+4. 同じ入力から別の空directoryへ再生成し、path、内容、実行bitが一致する。生成物のうち実行bit（mode 100755）のファイルの件数を記録し、0件ならそう書く（0件の間は、実行bitの照合に照らす対象がない）。継続更新の項目5の実行bitの照合は、GitHub上のtreeでも同じ件数になることを確かめる。
 5. 使い捨ての検証コピーでローカル品質ゲートを実行する。
    - `cp -Rp "${DISTRIBUTION_OUTPUT}" "${PUBLISH_ROOT}/distribution-check"`で、まだ存在しない別ディレクトリへ生成物をコピーする。以降は検証コピーのルートで実行する。
    - `git init -b main`で初期化し、初回コミット前の状態で検証する。比較基準は`scripts/steering_lint.py`の`changed_completion_targets`の説明にある。
@@ -74,33 +72,6 @@ python3 "${PUBLISHER_CHECKOUT}/scripts/build_template_distribution.py" \
 6. 同じ検証コピーへ新しい日付付きsteeringを追加し、通常の`git add -A`でindexへ入ることを確認する。
 
 検証用fixtureは配布物へ戻さず、検証コピーごと破棄する。生成物そのものへ手修正を加えない。ローカル検証では生成物のディレクトリを作業場所にせず、項目5・6の操作は使い捨ての検証コピーで行う。
-
-## 初回公開
-
-この節は「実行禁止境界」の4条件と共通preflight・ローカル検証を完了した後にだけ実行する。
-
-1. `kanan4gh/platform-harness-template`が存在しないことを再確認する。既に存在する場合は所有者、内容、default branch、settingsを調査し、初回公開として上書きしない。
-2. `gh repo create kanan4gh/platform-harness-template --public --description "Generated distribution of kanan4gh/platform-harness"`で空の配布repositoryを作成する。
-3. 検証済み生成物を次のコマンドで新しいGit repositoryとして初期化し、`.platform-harness-source.json`を含む全ファイルを1 commitにしてpushする。実行直前に`DISTRIBUTION_OUTPUT`とremote URLを再確認する。
-
-```bash
-git -C "${DISTRIBUTION_OUTPUT}" init -b main
-git -C "${DISTRIBUTION_OUTPUT}" config user.name "platform-harness publisher"
-git -C "${DISTRIBUTION_OUTPUT}" config user.email "publisher@example.invalid"
-git -C "${DISTRIBUTION_OUTPUT}" add -A
-git -C "${DISTRIBUTION_OUTPUT}" commit -m "chore: publish ${SOURCE_TAG} template distribution"
-git -C "${DISTRIBUTION_OUTPUT}" remote add origin https://github.com/kanan4gh/platform-harness-template.git
-git -C "${DISTRIBUTION_OUTPUT}" push -u origin main
-```
-
-commit本文または公開記録へsource commit OIDも記録する。
-4. GitHub上の`main` treeとローカル生成物について、file set、blob内容、実行bit、metadataを再照合する。不一致があれば設定変更へ進まない。
-5. `gh api --method PATCH repos/kanan4gh/platform-harness-template -F is_template=true`を実行し、取得し直した`is_template`が`true`であることを確認する。
-6. GitHub上で「Use this template」が利用可能で、既定branchが検証済みcommitを指すことを人が確認する。
-7. 新templateが使用可能になった後に限り、`gh api --method PATCH repos/kanan4gh/platform-harness -F is_template=false`を実行する。旧設定を先に解除しない。
-8. source release、生成metadata、配布commit、settings確認結果、GitHub Actions自動run 0件、従量課金LLM headless mode 0件を公開記録へ残す。
-
-初回公開に失敗した場合は、`platform-harness`の既存template設定を維持する。作成途中の新repositoryを削除して隠蔽せず、`is_template=false`のまま原因と再開条件を記録する。
 
 ## 継続更新
 
@@ -111,7 +82,7 @@ commit本文または公開記録へsource commit OIDも記録する。
 3. `distribution/<source-tag>`形式のfeature branchを最新default branchから作る。
 4. clone内の`.git/`を除くtracked成果物を、検証済み生成物のexact file setへ同期する。削除対象と追加対象を事前に一覧化し、clone外のpathや未確認remoteへ同期しない。
 5. 同期後に生成物とのfile set、blob内容、実行bit、metadataの一致を再検証する。
-6. source tag/commitを本文へ記載したcommitを作り、feature branchをpushしてPRを作成する。commitには作業する人の普段のGitの名義を使い、「初回公開」の専用の名義は使わない。PR本文には生成コマンド、ローカル品質ゲート、決定性比較、禁止path 0件を記録する。
+6. source tag/commitを本文へ記載したcommitを作り、feature branchをpushしてPRを作成する。commitには作業する人の普段のGitの名義を使う。PR本文には生成コマンド、ローカル品質ゲート、決定性比較、禁止path 0件を記録する。
 7. 人がPRをレビュー・マージする。マージ後にdefault branchのmetadataとsource releaseの対応、`is_template=true`を再確認する。確認の後、公開記録を残す。
 8. 7の確認が済んだら、[add-feature 手順](add-feature.md)のステップ8の5と同じく、人の承認を得てからリモートの配布ブランチを削除する。
 
@@ -136,13 +107,13 @@ commit本文または公開記録へsource commit OIDも記録する。
 
 ## 公開記録
 
-初回・更新・ロールバックごとに、`kanan4gh/platform-harness`のsource releaseごとのIssue（題名は`Template distribution record: vX.Y.Z`。`vX.Y.Z`はsource releaseのtag。題名で検索して引く）へ次を残す。ロールバックは、戻した配布物のsource releaseのIssueへ残す。
+更新・ロールバックごとに、`kanan4gh/platform-harness`のsource releaseごとのIssue（題名は`Template distribution record: vX.Y.Z`。`vX.Y.Z`はsource releaseのtag。題名で検索して引く）へ次を残す。ロールバックは、戻した配布物のsource releaseのIssueへ残す。
 
-派生の同期には、この記録の `template commit / PR` にある配布先の公開コミットを使う。配布 PR で公開した場合は、公開記録を作る時点で、PR API が `merged=true` を返し、`merge_commit_sha` が配布先の `main` の実際の先頭を指し、その tree が検証済み配布コミットの tree と一致することを確かめる。3点がそろったマージコミットを公開コミットとして採用する。確認がそろわなければ、同期用の公開コミットが未確定であることを公開記録に記し、差異を解消して公開内容を再検証する。初回の直接公開など公開コミットが1つの場合は、その SHA を使う。両方を記録する場合は役割を明記する。
+派生の同期には、この記録の `template commit / PR` にある配布先の公開コミットを使う。配布 PR で公開した場合は、公開記録を作る時点で、PR API が `merged=true` を返し、`merge_commit_sha` が配布先の `main` の実際の先頭を指し、その tree が検証済み配布コミットの tree と一致することを確かめる。3点がそろったマージコミットを公開コミットとして採用する。確認がそろわなければ、同期用の公開コミットが未確定であることを公開記録に記し、差異を解消して公開内容を再検証する。公開コミットが1つの場合は、その SHA を使う。両方を記録する場合は役割を明記する。
 
 ```markdown
 ## Template distribution record
-- operation: initial / update / rollback
+- operation: update / rollback
 - source release / commit: vX.Y.Z / SHA
 - publisher revision: SHA
 - generated metadata: [内容または配布commitへのリンク]

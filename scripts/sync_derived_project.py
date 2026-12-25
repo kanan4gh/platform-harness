@@ -45,12 +45,12 @@ WORKFLOW_TEST = "tests/automation/test_workflow_structure.py"
 OLD_WORKFLOW = ".github/workflows/steering-lint.yml"
 NEW_WORKFLOW = ".github/workflows/local-quality-gate.yml"
 
-# 根拠 A: derived-customization「Git の除外設定の分離と初期配布の変更」
+# 根拠 A: derived-customization「派生の内容を守るファイル」
 # 根拠 B: derived-customization「想定済みの差分」
-# 根拠 C: derived-project-rollout「任意ワークフローの改名」
+# 根拠 C: v1.15.0 のタグの derived-project-rollout と derived-customization（過去の版の移行）
 #
 # 対象                     | 理由と規則                                | 根拠
-# .gitignore               | 初期値を保持し、Git 除外の分離時だけ裁定する | A
+# .gitignore               | 初期値を保持し、Git 除外の分離時だけ裁定する | A、C
 # README.md                | 初期値を保持し、派生での欠落も保持する       | A
 # docs/derived-deviations.md | 派生の記録は配布終了後も保持する           | A、記入のタイミング
 # .python-version          | 統合後の Python 要件に合う版を確認する       | B
