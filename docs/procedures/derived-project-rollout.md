@@ -87,7 +87,7 @@ activeな移行PRや同じ正典ファイルを変更するbranchがある場合
 ## フェーズ1: 対象側SDDとG1計画承認
 
 1. 対象側で同期 Issue と `feature/sync-platform-harness-vX-Y-Z` を作り、clean な作業場所で requirements / design / tasklist を作る。
-2. 対象側の `docs/derived-deviations.md` と**同期元release版**の`docs/procedures/derived-customization.md`の「想定済みの差分」を読む。記録がなければ台帳の `Local caution`、展開完了記録、配布物との差分から候補を集める。前回の同期元が v1.15.0 より前、または不明・未展開の派生は、v1.15.0 のタグの[展開手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-project-rollout.md)のフェーズ3にある改名と移行の節と、[カスタマイズ手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-customization.md)の「差分の記録」にある移行の規則も読み、移行に当たる所では本書より優先する。v1.15.0 より後の版ごとの作業は、手順書ではなく各[リリースノート](https://github.com/kanan4gh/platform-harness/releases)に書くため、前回の次の版（不明・未展開なら v1.15.0）から今回の版まで、すべてのノートを読む（食い違えば新しい版に従う）。
+2. 対象側の `docs/derived-deviations.md` と**同期元release版**の`docs/procedures/derived-customization.md`の「想定済みの差分」を読む。記録がなければ台帳の `Local caution`、展開完了記録、配布物との差分から候補を集める。前回の同期元が v1.15.0 より前、または不明・未展開の派生は、v1.15.0 のタグの[展開手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-project-rollout.md)のフェーズ3にある改名と移行の節と、[カスタマイズ手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-customization.md)の「差分の記録」にある移行の規則も読み、移行に当たる所では今回の版の手順書より優先する。v1.15.0 より後の版ごとの作業は、手順書ではなく各[リリースノート](https://github.com/kanan4gh/platform-harness/releases)に書くため、前回の次の版（不明・未展開なら v1.15.0）から今回の版まで、すべてのノートを読む（食い違えば新しい版に従う）。
 3. フェーズ3の経路に従って、前回配布物からの派生側の変更と、新旧配布物を比べた正典側の更新を調べる。使い捨ての複製（push せず、取り込みにも使わない）で同期を適用し（裁定は案で埋める）、テスト・steering lint・「取り込みの事後の確認」の参照の検索まで動かして、要る直しを洗い出す。手動経路ではできる範囲で行い、試せなかった所を計画に書く。フェーズ2の同期manifest、版ごとの作業、要る直し、bootstrap executor、authority handoff、設定の人の確認の対象（フェーズ4の4）を計画に記録する。
 4. G1 で人が計画を承認した後、取り込みに進む。
 

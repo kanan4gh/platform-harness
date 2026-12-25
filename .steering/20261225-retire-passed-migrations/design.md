@@ -11,11 +11,11 @@
 - **決定**: `derived-project-rollout.md` の「任意ワークフローの改名」から「Migrate then sync」までを消す。代わりに、フェーズ1の2（計画の前に手順書と記録を読む所）の末尾に次の2文を足す
 
 ````markdown
-前回の同期元が v1.15.0 より前、または不明・未展開の派生は、v1.15.0 のタグの[展開手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-project-rollout.md)のフェーズ3にある改名と移行の節と、[カスタマイズ手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-customization.md)の「差分の記録」にある移行の規則も読み、移行に当たる所では本書より優先する。v1.15.0 より後の版ごとの作業は、手順書ではなく各[リリースノート](https://github.com/kanan4gh/platform-harness/releases)に書くため、前回の次の版（不明・未展開なら v1.15.0）から今回の版まで、すべてのノートを読む（食い違えば新しい版に従う）。
+前回の同期元が v1.15.0 より前、または不明・未展開の派生は、v1.15.0 のタグの[展開手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-project-rollout.md)のフェーズ3にある改名と移行の節と、[カスタマイズ手順](https://github.com/kanan4gh/platform-harness/blob/v1.15.0/docs/procedures/derived-customization.md)の「差分の記録」にある移行の規則も読み、移行に当たる所では今回の版の手順書より優先する。v1.15.0 より後の版ごとの作業は、手順書ではなく各[リリースノート](https://github.com/kanan4gh/platform-harness/releases)に書くため、前回の次の版（不明・未展開なら v1.15.0）から今回の版まで、すべてのノートを読む（食い違えば新しい版に従う）。
 ````
 
 - **依頼書の趣旨に足した所**
-  - 「移行に当たる所では本書より優先する」: タグの規則は、旧版の `AGENTS.md` では差分の記録より優先し、ルートの `.gitignore` は分離のときだけ整理する。今回の版の規則（記録が優先、`.gitignore` は Preserve）と逆になるため
+  - 「移行に当たる所では今回の版の手順書より優先する」: タグの規則は、旧版の `AGENTS.md` では差分の記録より優先し、ルートの `.gitignore` は分離のときだけ整理する。今回の版の規則（記録が優先、`.gitignore` は Preserve）と逆になるため
   - 「食い違えば新しい版に従う」: v1.14.0 のノートは同期の後に `uv run pytest scripts/tests` を動かすよう案内するが、v1.15.0 で対象がなくなった
   - 不明・未展開なら v1.15.0 のノートから: `AGENTS.md` の「補足」の見出しが消えたことなどは、タグの移行の節になく、ノートにだけある
 - **あわせて直す所**: フェーズ1の3と展開完了記録の「版ごとの移行」を「版ごとの作業」にする。フェーズ3の手動経路の「旧世代の派生」に「（フェーズ1の2の移行の節に従う）」を足す（行き先がなくなるため）
@@ -130,7 +130,7 @@
 | 決まり | 扱い |
 |---|---|
 | 旧版の `AGENTS.md`（3行）・`docs/harness-guide.md`（1行）の統合の仕方 | タグ |
-| 4行は差分の記録にも優先する。内容を移す行では、移し先に同じ事実があれば消す。順序は移行の節に従う | タグ（決定1の「本書より優先する」が受ける） |
+| 4行は差分の記録にも優先する。内容を移す行では、移し先に同じ事実があれば消す。順序は移行の節に従う | タグ（決定1の「今回の版の手順書より優先する」が受ける） |
 | 記録が優先する「例外」（C と R に1つずつ） | 不要: 例外は上の4行だけだった |
 | `.python-version`、`uv.lock`、表にない混在ゾーンの扱い | 残す（変えない） |
 | `.gitignore`・`README.md`・`derived-deviations.md` の Preserve、初期値から補う | 残す |
